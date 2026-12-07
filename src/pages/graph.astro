@@ -4,6 +4,7 @@
  * 服务端把 buildWikiGraph() 的结果序列化为 JSON，客户端 canvas 画力导向图：
  * 节点=文章（thinking 紫 / posts 青），边=出链；拖拽/悬停/点击跳转。
  */
+import { url } from "@utils/url-utils";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { buildWikiGraph } from "@utils/wiki-links";
 
@@ -25,7 +26,7 @@ const data = { nodes, edges, broken: graph.broken.length };
 <MainGridLayout title="Wiki Graph" description="双链关系图：文章之间的引用网络" page="graph">
 	<section class="graph-head">
 		<h1>Wiki Graph</h1>
-		<p class="graph-meta"><a href="/wiki/" style="color:var(--primary);text-decoration:none">→ 目录 / Index</a>　
+		<p class="graph-meta"><a href={url("/wiki/")} style="color:var(--primary);text-decoration:none">→ 目录 / Index</a>　
 			{nodes.length} pages · {edges.length} links · {data.broken} broken
 			<span class="graph-legend"><i class="dot dot--thinking"></i>thinking <i class="dot dot--post"></i>posts</span>
 		</p>

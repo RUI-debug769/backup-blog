@@ -31,17 +31,17 @@ test("manual frontmatter wins over every fallback", () => {
 	);
 });
 
-test("explicit assignment returns the content-relative asset path", () => {
+test("explicit assignment returns the configured cover CDN URL", () => {
 	assert.equal(
 		resolvePostCover("post", "", library, { post: "alpha" }),
-		"../../assets/images/post-covers/alpha.webp",
+		"https://gcore.jsdelivr.net/gh/RUI-debug769/image-host@main/images/post-covers/alpha.webp",
 	);
 });
 
 test("fallback uses stable IDs rather than array order", () => {
 	assert.equal(
 		resolvePostCover("hello", "", library, {}),
-		"../../assets/images/post-covers/beta.webp",
+		"https://gcore.jsdelivr.net/gh/RUI-debug769/image-host@main/images/post-covers/beta.webp",
 	);
 });
 

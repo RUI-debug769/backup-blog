@@ -2,6 +2,17 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const id: Translation = {
+	[Key.homeIntroduction]: "Saya membangun alat AI dari filsafat, metode riset, dan matematika, lalu mencatat prosesnya dan pertanyaan tentang kesadaran.",
+	[Key.startReading]: "Mulai membaca",
+	[Key.featuredPosts]: "Artikel pilihan",
+	[Key.skipIntro]: "Lewati pembuka",
+	[Key.playIntro]: "Putar pembuka",
+	[Key.translationUnavailable]: "Halaman ini belum diterjemahkan.",
+	[Key.browseEnglish]: "Jelajahi versi Inggris",
+	[Key.browseChinese]: "Jelajahi versi Tionghoa",
+	[Key.chineseEssay]: "Esai ini tersedia dalam bahasa Tionghoa.",
+	[Key.searchNoResults]: "Tidak ada hasil.",
+	[Key.searchUnavailable]: "Pencarian tidak tersedia. Muat ulang halaman atau buka arsip.",
 	[Key.home]: "Beranda",
 	[Key.about]: "Tentang",
 	[Key.archive]: "Arsip",

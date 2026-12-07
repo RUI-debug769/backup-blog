@@ -2,6 +2,17 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const es: Translation = {
+	[Key.homeIntroduction]: "Convierto la filosofía, la investigación y las matemáticas en herramientas de IA y escribo sobre cómo las construyo y qué me enseñan sobre la mente.",
+	[Key.startReading]: "Empezar a leer",
+	[Key.featuredPosts]: "Artículos destacados",
+	[Key.skipIntro]: "Omitir la introducción",
+	[Key.playIntro]: "Reproducir la introducción",
+	[Key.translationUnavailable]: "Esta página aún no tiene traducción.",
+	[Key.browseEnglish]: "Explorar en inglés",
+	[Key.browseChinese]: "Explorar en chino",
+	[Key.chineseEssay]: "Este artículo está disponible en chino.",
+	[Key.searchNoResults]: "No se encontraron resultados.",
+	[Key.searchUnavailable]: "La búsqueda no está disponible. Recarga la página o consulta el archivo.",
 	[Key.home]: "Inicio",
 	[Key.about]: "Sobre mí",
 	[Key.archive]: "Archivo",

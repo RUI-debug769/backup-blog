@@ -4,6 +4,7 @@
  * HTML 由 scripts/ai_report/run.py 写入 src/data/reports/<id>.html；
  * 没有 HTML 时退回渲染 .md 正文。
  */
+import { url } from "@utils/url-utils";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import Markdown from "@components/content/Markdown.astro";
 import { getCollection, render } from "astro:content";
@@ -37,10 +38,12 @@ const isWeekly =
 	entry.id.includes("weekly");
 const kind = isWeekly ? "Weekly" : "Daily";
 const dateStr = formatDateToYYYYMMDD(published);
-const innerHtml = rawHtml[`/src/data/reports/${entry.id}.html`];
+const innerHtml = import.meta.env.BASE_URL === "/en/"
+	? undefined
+	: rawHtml[`/src/data/reports/${entry.id}.html`];
 ---
 
-<MainGridLayout title={title} description={`${title} — Frontier ${kind}`} page="reports">
+<MainGridLayout title={title} description={`${title} — Frontier ${kind}`} page="reports" translationKey={`reports:${entry.id}`}>
 	<article class="report-article report-warm">
 		<header class="report-article__head">
 			<h1>{title}</h1>
@@ -63,7 +66,7 @@ const innerHtml = rawHtml[`/src/data/reports/${entry.id}.html`];
 		}
 
 		<footer class="report-article__foot">
-			<a href="/reports/" class="report-back">← All reports</a>
+			<a href={url("/reports/")} class="report-back">← All reports</a>
 		</footer>
 	</article>
 </MainGridLayout>

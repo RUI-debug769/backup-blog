@@ -7,36 +7,55 @@ import fs from "node:fs";
 import path from "node:path";
 import { visit } from "unist-util-visit";
 
-let slugMapCache = null;
+const catalogs = new Map();
 
-function getSlugMap() {
-	if (slugMapCache) return slugMapCache;
-	const map = new Map();
-	const roots = [
-		["src/content/thinking", "/thinking/"],
-		["src/content/posts", "/posts/"],
-	];
-	for (const [rel, prefix] of roots) {
-		const dir = path.join(process.cwd(), rel);
+function getCatalog(isEnglish) {
+	const base = isEnglish ? "/en" : "";
+	if (catalogs.has(base)) return catalogs.get(base);
+	const wiki = new Map();
+	const routes = new Map();
+	for (const [section, folder] of [
+		["thinking", "thinking"],
+		["posts", isEnglish ? "posts-en" : "posts"],
+		["reports", isEnglish ? "reports-en" : "reports"],
+	]) {
+		const dir = path.join(process.cwd(), "src/content", folder);
 		if (!fs.existsSync(dir)) continue;
-		for (const f of fs.readdirSync(dir)) {
-			if (!/\.mdx?$/.test(f)) continue;
-			const slug = f.replace(/\.mdx?$/, "");
-			const url = prefix + encodeURIComponent(slug) + "/";
-			map.set(slug, url);
-			const lower = slug.toLowerCase();
-			if (!map.has(lower)) map.set(lower, url);
+		for (const file of fs.readdirSync(dir)) {
+			if (!/\.mdx?$/.test(file)) continue;
+			const slug = file.replace(/\.mdx?$/, "");
+			const href = `${base}/${section}/${encodeURIComponent(slug)}/`;
+			routes.set(`/${section}/${slug}`, href);
+			if (section !== "reports" && !wiki.has(slug.toLowerCase())) {
+				wiki.set(slug.toLowerCase(), href);
+			}
 		}
 	}
-	slugMapCache = map;
-	return map;
+	const catalog = { wiki, routes };
+	catalogs.set(base, catalog);
+	return catalog;
+}
+
+function localizeLinks(tree, routes) {
+	visit(tree, "link", (node) => {
+		const match = node.url.match(/^(\/(?:thinking|posts|reports)\/[^?#]+?)(?:\/)?([?#].*)?$/);
+		if (!match) return;
+		try {
+			const localized = routes.get(decodeURIComponent(match[1]));
+			if (localized) node.url = localized + (match[2] ?? "");
+		} catch {
+			// Invalid escapes are left as authored.
+		}
+	});
 }
 
 const WIKILINK = /\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g;
 
 export function remarkWikilink() {
 	return (tree) => {
-		const map = getSlugMap();
+		const isEnglish = process.env.SITE_LANG === "en";
+		const { wiki, routes } = getCatalog(isEnglish);
+		if (isEnglish) localizeLinks(tree, routes);
 		visit(tree, "text", (node, index, parent) => {
 			if (!parent || typeof index !== "number") return;
 			if (!node.value.includes("[[")) return;
@@ -56,7 +75,7 @@ export function remarkWikilink() {
 				if (m.index > last) parts.push({ type: "text", value: node.value.slice(last, m.index) });
 				const target = m[1].trim();
 				const label = (m[2] ?? target).trim();
-				const url = map.get(target) ?? map.get(target.toLowerCase());
+				const url = wiki.get(target.toLowerCase());
 				parts.push({
 					type: "link",
 					url: url ?? `#missing-${encodeURIComponent(target)}`,

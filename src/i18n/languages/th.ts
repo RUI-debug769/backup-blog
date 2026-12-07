@@ -2,6 +2,17 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const th: Translation = {
+	[Key.homeIntroduction]: "สร้างเครื่องมือ AI จากปรัชญา วิธีวิจัย และคณิตศาสตร์ พร้อมบันทึกการลงมือทำและคำถามเรื่องจิตสำนึก",
+	[Key.startReading]: "เริ่มอ่าน",
+	[Key.featuredPosts]: "บทความแนะนำ",
+	[Key.skipIntro]: "ข้ามบทนำ",
+	[Key.playIntro]: "เล่นบทนำ",
+	[Key.translationUnavailable]: "หน้านี้ยังไม่มีคำแปล",
+	[Key.browseEnglish]: "ดูฉบับภาษาอังกฤษ",
+	[Key.browseChinese]: "ดูฉบับภาษาจีน",
+	[Key.chineseEssay]: "บทความนี้มีให้อ่านเป็นภาษาจีน",
+	[Key.searchNoResults]: "ไม่พบผลการค้นหา",
+	[Key.searchUnavailable]: "ค้นหาไม่ได้ชั่วคราว ลองโหลดใหม่หรือเปิดคลังบทความ",
 	[Key.home]: "หน้าแรก",
 	[Key.about]: "เกี่ยวกับ",
 	[Key.archive]: "คลัง",

@@ -36,7 +36,8 @@ const expand = (): void => {
 };
 
 // 失焦后延迟折叠，允许搜索结果点击先执行
-const handleBlur = (): void => {
+const handleBlur = (event: FocusEvent): void => {
+	if (event.relatedTarget instanceof Element && event.relatedTarget.closest("#search-panel")) return;
 	blurTimer = setTimeout(() => {
 		expanded = false;
 		oncollapse();
@@ -54,25 +55,27 @@ const handleFocus = (): void => {
         class="m3-state-layer absolute right-0 top-0 flex items-center overflow-hidden rounded-full h-10 top-app-bar__search-shell
                {expanded ? 'top-app-bar__search-shell--expanded w-48 bg-(--surface-container-high)' : 'w-10 bg-transparent'}"
         style="transition: width var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate), background-color var(--m3e-duration-short) var(--m3e-easing-standard);"
-        onclick={() => {
-            if (!expanded) expand();
-        }}
     >
-        <Icon
-            icon="material-symbols:search"
-            class="pointer-events-none shrink-0 text-[1.25rem] transition-colors duration-[var(--m3e-duration-short)]
-                   {expanded
-                       ? 'ml-3 text-[var(--on-surface-variant)]'
-                       : 'mx-auto text-[var(--on-surface)]'}"
-        ></Icon>
+        {#if !expanded}
+            <button class="h-full w-full m3-state-layer rounded-full" type="button"
+                aria-label={placeholder} aria-controls={id} aria-expanded={false} onclick={expand}>
+                <Icon icon="material-symbols:search" class="mx-auto text-[1.25rem] text-[var(--on-surface)]" />
+            </button>
+        {:else}
+            <Icon icon="material-symbols:search" class="ml-3 pointer-events-none shrink-0 text-[1.25rem] text-[var(--on-surface-variant)]" />
+        {/if}
         <input
             {id}
             {name}
             {placeholder}
+            aria-label={placeholder}
             bind:value
             tabindex={expanded ? 0 : -1}
             onfocus={handleFocus}
             onblur={handleBlur}
+            onkeydown={(event) => {
+                if (event.key === "Escape") (event.currentTarget as HTMLInputElement).blur();
+            }}
             class="h-full bg-transparent outline-0 text-(--on-surface) caret-(--primary) transition-opacity duration-[var(--m3e-duration-short)]
                    {expanded ? 'w-32 pl-2 opacity-100' : 'w-0 opacity-0'}"
         />

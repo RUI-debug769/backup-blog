@@ -3,26 +3,30 @@
 // 三段式：终端 quine（代码=输出逐字重合）→ glitch 崩解为漫画格 → 少女对话框硬核符号
 // 时长 17s（质数编排：3/5/2/5/2，行号高亮 2/3/5/7/11/13/17）
 // 挂 Swup 容器外（body 直子元素），Swup 切页不销毁不重播
-// sessionStorage 每会话一次；#intro 强制重播；prefers-reduced-motion 直接不播
+// 由浮动按钮主动播放；首页可通过 #intro 打开，尊重减少动态效果偏好。
 // SKIP：点击 / Esc / Enter / Space；播放期隐藏 #navbar 与 #floating-controls
 // window.__introPlayed 播放期间为 true（供彩蛋 canvas 协调）
 // 素材：/assets/chars/godel-gaze.webp（11_v3，凝视终端屏幕）/assets/chars/eyes-only-v2.webp（02 修手版，备用）
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { pathsEqual, url } from "@utils/url-utils";
+
+const isHome = pathsEqual(Astro.url.pathname, url("/"));
 ---
-<script is:inline>
+
+<script is:inline define:vars={{isHome}}>
   (function () {
     var root = document.documentElement;
-    var seen = sessionStorage.getItem("introPlayed") === "1";
-    var force = location.hash === "#intro";
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var play = (!seen || force) && !reduced;
+    var play = isHome && location.hash === "#intro" && !reduced;
     root.classList.add(play ? "intro-on" : "intro-seen");
     if (reduced) root.classList.add("intro-reduced");
   })();
 </script>
 
-<div class="intro" id="intro" aria-hidden="true">
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label={i18n(I18nKey.playIntro)}>
   <!-- 幕1 终端 -->
-  <div class="sr-term" id="srTerm">
+  <div class="sr-term" id="srTerm" aria-hidden="true">
     <div class="sr-term__win">
       <div class="sr-term__bar"><i></i><i></i><i></i><span>murdo@amayo — tty1</span></div>
       <div class="sr-term__body" id="srTermBody"></div>
@@ -36,7 +40,7 @@
   <div class="sr-manga" id="srManga" aria-hidden="true">
     <div class="sr-manga__grid">
       <div class="sr-manga__cell sr-manga__cell--main">
-        <img class="sr-manga__girl" src="/assets/chars/godel-gaze.webp" alt="" draggable="false" />
+        <img class="sr-manga__girl" data-src={url("/assets/chars/godel-gaze.webp")} alt="" draggable="false" />
         <div class="sr-manga__bubble" id="srBubble">
           <p class="sr-manga__bubble-line" data-full="给定可证性谓词 Prov，存在 G 使 G ↔ ¬Prov(⌜G⌝)。"></p>
           <p class="sr-manga__bubble-line" data-full="若 ⊢ G，则 ⊢ ¬Prov(⌜G⌝)，矛盾于一致性。"></p>
@@ -53,13 +57,13 @@
   </div>
 
   <!-- 终幕 -->
-  <div class="sr-title">
-    <h1 class="sr-title__main">MUR DOS LOG</h1>
+  <div class="sr-title" aria-hidden="true">
+    <div class="sr-title__main">MUR DOS LOG</div>
     <p class="sr-title__sub">Intellectual growth should commence at birth and cease only at death.</p>
     <span class="sr-title__hint">— enter —</span>
   </div>
 
-  <button class="sr-skip" id="srSkip" type="button" tabindex="-1">SKIP</button>
+  <button class="sr-skip" id="srSkip" type="button">{i18n(I18nKey.skipIntro)}</button>
 </div>
 
 <style>
@@ -581,7 +585,15 @@
   }
 
   /* ---------- 主流程 ---------- */
+  const skipButton = document.querySelector<HTMLButtonElement>('#srSkip')!;
+  const mangaImage = intro.querySelector<HTMLImageElement>('.sr-manga__girl')!;
+  let returnFocus: HTMLElement | null = null;
+
   async function play() {
+    if (window.__introPlayed) return;
+    const active = document.activeElement;
+    returnFocus = active instanceof HTMLElement && active !== document.body ? active : null;
+    if (!mangaImage.src && mangaImage.dataset.src) mangaImage.src = mangaImage.dataset.src;
     const token = ++runId;
     window.__introPlayed = true;
     termBody.innerHTML = '';
@@ -589,6 +601,7 @@
     intro.className = 'intro';
     rootEl.classList.remove('intro-seen', 'intro-finished');
     rootEl.classList.add('intro-on');
+    skipButton.focus();
 
     // 幕1a：终端亮起 + quine（0–3s，用播放起点对齐刻度）
     const startAt = performance.now();
@@ -631,20 +644,22 @@
     intro.classList.add('is-done');
     rootEl.classList.remove('intro-on');
     rootEl.classList.add('intro-finished');
-    sessionStorage.setItem('introPlayed', '1');
+    (returnFocus ?? document.querySelector<HTMLElement>('.top-app-bar__brand'))?.focus();
+    returnFocus = null;
   }
 
-  document.getElementById('srSkip')!.addEventListener('click', finish);
+  skipButton.addEventListener('click', finish);
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return;
-    if (!rootEl.classList.contains('intro-on') || intro.classList.contains('is-done')) return;
-    e.preventDefault();
-    finish();
+    if (!rootEl.classList.contains('intro-on')) return;
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      skipButton.focus();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      finish();
+    }
   });
-  document.addEventListener('intro:replay', () => {
-    sessionStorage.removeItem('introPlayed');
-    play();
-  });
+  document.addEventListener('intro:replay', play);
 
   if (rootEl.classList.contains('intro-on') && !rootEl.classList.contains('intro-reduced')) {
     requestAnimationFrame(play);

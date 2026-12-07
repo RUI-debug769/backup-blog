@@ -2,6 +2,9 @@
 /**
  * 思考专栏详情页：渲染单篇「X-什么是学习 / X-怎么学习」。
  */
+import { url } from "@utils/url-utils";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import Markdown from "@components/content/Markdown.astro";
 import BacklinksPanel from "@components/molecules/BacklinksPanel.astro";
@@ -17,6 +20,8 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+const isEnglish = import.meta.env.BASE_URL === "/en/";
+const sourcePath = `/thinking/${encodeURIComponent(entry.id)}/`;
 const { Content } = await render(entry);
 const { title, school, voice, source, published } = entry.data;
 const { backlinks, outlinks } = await getWikiConnections(entry.id);
@@ -34,8 +39,9 @@ const dateStr = published
 	: "";
 ---
 
-<MainGridLayout title={title} description={`${title} — 03 Thinking`} page="thinking">
-	<article class="thinking-article">
+<MainGridLayout title={title} description={`${title} — 03 Thinking`} page="thinking" canonicalPath={isEnglish ? sourcePath : undefined} translationKey={isEnglish ? undefined : `thinking:${entry.id}`}>
+	{isEnglish && <p class="mb-4 text-[var(--on-surface-variant)]">{i18n(I18nKey.chineseEssay)}</p>}
+	<article class="thinking-article" lang="zh-CN" data-pagefind-ignore={isEnglish ? "all" : undefined}>
 		<header class="thinking-article__head">
 			<h1>{title}</h1>
 			<div class="thinking-article__meta">
@@ -57,9 +63,9 @@ const dateStr = published
 		<BacklinksPanel {backlinks} {outlinks} />
 
 		<footer class="thinking-article__foot">
-			<a href="/thinking/" class="thinking-back">← All essays</a>
+			<a href={url("/thinking/")} class="thinking-back">← All essays</a>
 			{sibling && (
-				<a href={`/thinking/${encodeURIComponent(sibling.id)}/`} class="thinking-sibling">
+				<a href={url(`/thinking/${encodeURIComponent(sibling.id)}/`)} class="thinking-sibling">
 					Also: {sibling.labelEn} →
 				</a>
 			)}

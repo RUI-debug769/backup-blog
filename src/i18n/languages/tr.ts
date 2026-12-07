@@ -2,6 +2,17 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const tr: Translation = {
+	[Key.homeIntroduction]: "Felsefe, araştırma ve matematikten yapay zekâ araçları üretiyor, geliştirme sürecini ve bilinç üzerine soruları yazıyorum.",
+	[Key.startReading]: "Okumaya başla",
+	[Key.featuredPosts]: "Öne çıkan yazılar",
+	[Key.skipIntro]: "Açılışı atla",
+	[Key.playIntro]: "Açılışı oynat",
+	[Key.translationUnavailable]: "Bu sayfanın çevirisi henüz yok.",
+	[Key.browseEnglish]: "İngilizce sürüme göz at",
+	[Key.browseChinese]: "Çince sürüme göz at",
+	[Key.chineseEssay]: "Bu yazı Çince olarak okunabilir.",
+	[Key.searchNoResults]: "Sonuç bulunamadı.",
+	[Key.searchUnavailable]: "Arama geçici olarak kullanılamıyor. Sayfayı yenileyin veya arşive göz atın.",
 	[Key.home]: "Anasayfa",
 	[Key.about]: "Hakkında",
 	[Key.archive]: "Arşiv",

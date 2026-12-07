@@ -1,24 +1,20 @@
 ---
-/**
- * 中英文切换：链接到同一页面在另一种语言下的镜像。
- * 中文站（base "/"）→ /en<path>；英文站（base "/en/"）→ 去掉 /en 前缀。
- * 静态链接（无 JS 依赖），与双构建镜像一一对应。
- */
+/** 默认跳到另一语言栏目。双语构建确认译文存在后会写入对应页面的链接。 */
 import { siteConfig } from "@/config/siteConfig";
 
-const pathname = Astro.url.pathname;
-const isEn = siteConfig.base === "/en/";
-let href: string;
-if (isEn) {
-	href = pathname.replace(/^\/en(?=\/|$)/, "") || "/";
-} else {
-	href = `/en${pathname === "/" ? "/" : pathname}`;
+interface Props {
+	href?: string;
 }
+
+const isEn = siteConfig.base === "/en/";
+const { href = isEn ? "/" : "/en/" } = Astro.props;
 const label = isEn ? "中文" : "EN";
 const title = isEn ? "切换到中文" : "Switch to English";
 ---
 
 <a
+	id="language-switch"
+	data-language-switch="true"
 	href={href}
 	class="lang-switch m3-state-layer"
 	aria-label={title}

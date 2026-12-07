@@ -3,6 +3,7 @@
  * /wiki/：全站知识索引（Karpathy LLM Wiki 的 index.md 概念）。
  * 结构由链接派生：按连接度排序、孤岛页面单独列出、断链作为 lint 报告。
  */
+import { url } from "@utils/url-utils";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { buildWikiGraph } from "@utils/wiki-links";
 
@@ -29,7 +30,7 @@ const totalLinks = [...graph.outlinks.values()].reduce((s, a) => s + a.length, 0
 		<p class="wiki-meta">
 			{rows.length} pages · {totalLinks} links · {brokenByTarget.size} broken targets · {islands.length} islands
 		</p>
-		<p class="wiki-note"><a href="/graph/" class="wiki-graph-link">→ 关系图 / Graph</a>　
+		<p class="wiki-note"><a href={url("/graph/")} class="wiki-graph-link">→ 关系图 / Graph</a>　
 			目录不按文件夹分类，而由 <code>[[双链]]</code> 的密度派生——连接越多越靠前。孤岛页面（无任何链接）与断链单独列出，供补齐引用。
 		</p>
 	</section>

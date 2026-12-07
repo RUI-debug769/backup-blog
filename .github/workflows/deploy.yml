@@ -31,6 +31,14 @@ jobs:
       - name: Build Astro site
         run: pnpm build:bilingual
 
+      - name: Install Chromium for deployment checks
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Check the built Chinese and English sites
+        env:
+          PLAYWRIGHT_BILINGUAL_BUILD: "true"
+        run: pnpm exec playwright test tests/site/bilingual-build.spec.ts
+
       - name: Add ECS host to known_hosts
         run: |
           mkdir -p ~/.ssh

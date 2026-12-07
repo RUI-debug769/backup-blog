@@ -4,6 +4,7 @@
  * index + backlinks 结构：结构由链接派生，而非目录层级。
  */
 import { getCollection } from "astro:content";
+import { getPostUrl, url } from "./url-utils";
 
 export interface WikiNode {
 	id: string;
@@ -85,18 +86,18 @@ export async function buildWikiGraph(): Promise<WikiGraph> {
 			nodes.set(e.id, {
 				id: e.id,
 				title: e.data.title,
-				url: `/thinking/${encodeURIComponent(e.id)}/`,
+				url: url(`/thinking/${encodeURIComponent(e.id)}/`),
 				kind: "thinking",
 				school: e.data.school || "",
 			});
 			sources.push({ id: e.id, body: (e as { body?: string }).body ?? "" });
 		}
-		const posts = await getCollection("posts");
+		const posts = await getCollection("posts", ({ data }) => !data.draft);
 		for (const e of posts) {
 			nodes.set(e.id, {
 				id: e.id,
 				title: e.data.title,
-				url: `/posts/${encodeURIComponent(e.id)}/`,
+				url: getPostUrl(e),
 				kind: "post",
 			});
 			sources.push({ id: e.id, body: (e as { body?: string }).body ?? "" });

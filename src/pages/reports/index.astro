@@ -3,6 +3,7 @@
  * 前沿日报/周报聚合页：按发布日期倒序列出全部报告。
  * 数据来自 reports collection（scripts/sync-reports.mjs 从 frontier-report 同步）。
  */
+import { url } from "@utils/url-utils";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getCollection } from "astro:content";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
@@ -40,7 +41,7 @@ const weeklyCount = reports.filter((r) => reportKind(r) === "Weekly").length;
 				const kind = reportKind(r);
 				const dateStr = formatDateToYYYYMMDD(r.data.published);
 				return (
-					<a class="reports-item" href={`/reports/${encodeURIComponent(r.id)}/`}>
+					<a class="reports-item" href={url(`/reports/${encodeURIComponent(r.id)}/`)}>
 						<span class={`reports-badge reports-badge--${kind === "Weekly" ? "weekly" : "daily"}`}>{kind}</span>
 						<span class="reports-item__main">
 							<span class="reports-item__title">{r.data.title}</span>

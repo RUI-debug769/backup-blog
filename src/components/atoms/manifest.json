@@ -423,6 +423,15 @@
 			"note": "TopAppBar 自研已够用"
 		},
 		{
+			"name": "LanguageSwitch",
+			"file": "navigation/LanguageSwitch.astro",
+			"category": "navigation",
+			"tier": "A",
+			"source": "原创",
+			"landed": true,
+			"note": "切换博客语言"
+		},
+		{
 			"name": "Menu",
 			"file": "navigation/Menu.svelte",
 			"category": "navigation",

@@ -54,7 +54,7 @@ describe("collections manifest", () => {
 		// describe exactly the same set, with the same glob pattern.
 		const declared = [
 			...contentConfig.matchAll(
-				/glob\(\{\s*base:\s*["']\.\/src\/content\/([a-zA-Z0-9]+)["'],\s*pattern:\s*["']([^"']+)["']/g,
+				/glob\(\{\s*base:\s*(?:localized\(\s*)?["']\.\/src\/content\/([a-zA-Z0-9]+)["']\s*\)?\s*,\s*pattern:\s*["']([^"']+)["']/g,
 			),
 		].map((m) => ({ key: m[1], pattern: m[2] }));
 

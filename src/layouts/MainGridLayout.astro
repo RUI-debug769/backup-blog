@@ -1,4 +1,8 @@
 ---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { url } from "@utils/url-utils";
+import { siteConfig } from "@/config/siteConfig";
 import BannerStage from "@components/organisms/BannerStage.astro";
 import CategoryBar from "@components/organisms/CategoryBar.astro";
 import ContextMenu from "@components/organisms/ContextMenu.svelte";
@@ -38,6 +42,9 @@ interface Props {
 	 *  侧栏据此在站内导航后重新过滤 */
 	page?: SidebarPage;
 	hasComments?: boolean;
+	translationKey?: string;
+	canonicalPath?: string;
+	showReadingLink?: boolean;
 }
 
 const {
@@ -52,7 +59,16 @@ const {
 	postCategory,
 	page,
 	hasComments,
+	translationKey,
+	canonicalPath,
+	showReadingLink,
 } = Astro.props;
+
+const isEnglish = siteConfig.base === "/en/";
+const isDetail = Boolean(translationKey);
+const alternateIndex = page === "post" ? "/archive/" : page === "reports"
+	? "/reports/" : page === "thinking" ? "/thinking/" : "/";
+const alternateSection = url(alternateIndex, isEnglish ? "/" : "/en/");
 
 // 响应式侧栏配置（数据驱动布局）
 const sidebarResponsive = getResponsiveSidebarConfig();
@@ -63,18 +79,18 @@ const secondarySidebarClasses =
 const mainContentClasses = generateMainContentClasses(sidebarResponsive);
 ---
 
-<Layout title={title} banner={banner} ogImage={ogImage} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} page={page}>
+<Layout title={title} banner={banner} ogImage={ogImage} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} page={page} canonicalPath={canonicalPath}>
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
 <header id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
     <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
-        <TopAppBar></TopAppBar>
+        <TopAppBar languageFallback={canonicalPath ?? alternateSection} />
     </div>
 </header>
 
 <!-- Banner -->
-<BannerStage page={page} title={title} description={description} date={bannerDate} />
+<BannerStage page={page} title={title} description={description} date={bannerDate} showReadingLink={showReadingLink} />
 
 <!-- Main content -->
 <div id="main-layout" class="absolute w-full z-30 pointer-events-none">
@@ -94,6 +110,7 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
                     id="swup-container"
                     data-current-post-category={postCategory || ""}
                     data-current-page={page}
+                    data-translation-key={translationKey}
                     data-has-comments={hasComments ? "true" : "false"}
                     data-banner-title={title || ""}
                     data-banner-description={description || ""}
@@ -103,6 +120,16 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
                     <div id="content-wrapper" class="onload-animation">
                         <!-- the overflow-hidden here prevent long text break the layout-->
                         <!-- make id different from windows.swup global property -->
+                        {isDetail && (
+                            <aside hidden data-translation-unavailable="true"
+                                class="mb-4 rounded-[var(--shape-corner-m)] bg-[var(--surface-container)] px-4 py-3 text-[var(--on-surface)]">
+                                {i18n(I18nKey.translationUnavailable)}{" "}
+                                <a class="font-semibold underline" href={alternateSection} data-no-swup>
+                                    {i18n(isEnglish ? I18nKey.browseChinese : I18nKey.browseEnglish)}
+                                </a>
+                            </aside>
+                        )}
+                        <slot name="featured" />
                         <slot></slot>
                         <div class="footer col-span-2 onload-animation hidden lg:block">
                             <Footer></Footer>

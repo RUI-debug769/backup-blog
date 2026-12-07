@@ -3,24 +3,83 @@ import Pagination from "@components/molecules/Pagination.astro";
 import PostPage from "@components/organisms/PostPage.astro";
 import Icosahedron from "@components/easter/Icosahedron.astro";
 import type { GetStaticPaths } from "astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { getPostUrl } from "@utils/url-utils";
 import { postListConfig } from "@/config/postListConfig";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { getSortedPosts } from "../utils/content-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const allBlogPosts = await getSortedPosts();
-	return paginate(allBlogPosts, { pageSize: postListConfig.pageSize });
+	const featuredIds = [
+		"2026-12-07-novelrag",
+		"2026-11-07-diting-write",
+		"2026-11-02-blog-as-graph",
+		"2026-11-20-prompt-evolution-recap",
+	];
+	const byId = new Map(allBlogPosts.map((entry) => [entry.id, entry]));
+	const selectedPosts = featuredIds.flatMap((id) => {
+		const entry = byId.get(id);
+		return entry && !entry.data.encrypted ? [entry] : [];
+	}).slice(0, 3);
+	return paginate(allBlogPosts, {
+		pageSize: postListConfig.pageSize,
+		props: { selectedPosts },
+	});
 }) satisfies GetStaticPaths;
 // https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 
-const { page } = Astro.props;
+const { page, selectedPosts } = Astro.props;
+const featured = page.currentPage === 1 ? selectedPosts : [];
 
 const len = page.data.length;
 ---
 
-<MainGridLayout page="home">
+<MainGridLayout page="home" description={i18n(I18nKey.homeIntroduction)} showReadingLink={featured.length > 0}>
+    {featured.length > 0 && (
+        <section slot="featured" id="featured-posts" aria-labelledby="featured-posts-title">
+            <h2 id="featured-posts-title">{i18n(I18nKey.featuredPosts)}</h2>
+            <ul>
+                {featured.map((entry) => (
+                    <li><a class="m3-state-layer" href={getPostUrl(entry)}>{entry.data.title}</a></li>
+                ))}
+            </ul>
+        </section>
+    )}
     <PostPage page={page}></PostPage>
     <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
     {/* 数学角彩蛋：正二十面体线框 I ≅ A₅ ↪ SO(3)（仅首页） */}
     <Icosahedron class="onload-animation" />
 </MainGridLayout>
+
+<style>
+    #featured-posts {
+        margin-bottom: var(--m3e-space-4);
+        padding: var(--m3e-space-4);
+        scroll-margin-top: 5rem;
+        border-radius: var(--shape-corner-l);
+        background: var(--card-bg);
+    }
+    #featured-posts h2 {
+        margin: 0 0 var(--m3e-space-2);
+        font: var(--m3e-type-title-large);
+    }
+    #featured-posts ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+        gap: var(--m3e-space-2);
+    }
+    #featured-posts a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        height: 100%;
+        padding: var(--m3e-space-2) var(--m3e-space-3);
+        border-radius: var(--shape-corner-m);
+        color: var(--on-secondary-container);
+        background: var(--secondary-container);
+        font: var(--m3e-type-label-large);
+        text-decoration: none;
+    }
+</style>

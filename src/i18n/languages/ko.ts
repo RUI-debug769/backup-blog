@@ -2,6 +2,17 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const ko: Translation = {
+	[Key.homeIntroduction]: "철학, 연구 방법, 수학을 AI 도구로 만들고, 만드는 과정과 의식에 대한 질문을 기록합니다.",
+	[Key.startReading]: "읽기 시작",
+	[Key.featuredPosts]: "추천 글",
+	[Key.skipIntro]: "인트로 건너뛰기",
+	[Key.playIntro]: "인트로 재생",
+	[Key.translationUnavailable]: "이 페이지의 번역이 아직 없습니다.",
+	[Key.browseEnglish]: "영어판 둘러보기",
+	[Key.browseChinese]: "중국어판 둘러보기",
+	[Key.chineseEssay]: "이 글은 중국어로 읽을 수 있습니다.",
+	[Key.searchNoResults]: "검색 결과가 없습니다.",
+	[Key.searchUnavailable]: "검색을 사용할 수 없습니다. 새로고침하거나 보관함을 둘러보세요.",
 	[Key.home]: "홈",
 	[Key.about]: "소개",
 	[Key.archive]: "아카이브",

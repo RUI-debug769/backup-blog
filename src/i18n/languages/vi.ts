@@ -2,6 +2,17 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const vi: Translation = {
+	[Key.homeIntroduction]: "Tôi xây dựng công cụ AI từ triết học, phương pháp nghiên cứu và toán học, rồi ghi lại quá trình cùng những câu hỏi về ý thức.",
+	[Key.startReading]: "Bắt đầu đọc",
+	[Key.featuredPosts]: "Bài viết nổi bật",
+	[Key.skipIntro]: "Bỏ qua phần mở đầu",
+	[Key.playIntro]: "Phát phần mở đầu",
+	[Key.translationUnavailable]: "Trang này chưa có bản dịch.",
+	[Key.browseEnglish]: "Xem bản tiếng Anh",
+	[Key.browseChinese]: "Xem bản tiếng Trung",
+	[Key.chineseEssay]: "Bài viết này có bản tiếng Trung.",
+	[Key.searchNoResults]: "Không tìm thấy kết quả.",
+	[Key.searchUnavailable]: "Tạm thời không thể tìm kiếm. Hãy tải lại trang hoặc xem kho lưu trữ.",
 	[Key.home]: "Trang chủ",
 	[Key.about]: "Giới thiệu",
 	[Key.archive]: "Kho bài",

@@ -3,6 +3,7 @@
  * 思考专栏首页：50 位思想者 × 2 篇（什么是学习 / 怎么学习），按学派分组。
  * 数据来自 thinking collection（Obsidian 03 thinking 导入）。
  */
+import { url } from "@utils/url-utils";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getCollection } from "astro:content";
 
@@ -95,9 +96,9 @@ const total = notes.length;
 								<li>
 									<span class="thinking-who">{p.who}</span>
 									<span class="thinking-links">
-										{p.what && <a href={`/thinking/${encodeURIComponent(p.what.id)}/`}>What</a>}
+										{p.what && <a href={url(`/thinking/${encodeURIComponent(p.what.id)}/`)}>What</a>}
 										{p.what && p.how && <span class="thinking-dot">·</span>}
-										{p.how && <a href={`/thinking/${encodeURIComponent(p.how.id)}/`}>How</a>}
+										{p.how && <a href={url(`/thinking/${encodeURIComponent(p.how.id)}/`)}>How</a>}
 									</span>
 								</li>
 							))}

@@ -16,7 +16,7 @@ import LightDarkSwitch from "./LightDarkSwitch.svelte";
 import LanguageSwitch from "@components/atoms/navigation/LanguageSwitch.astro";
 import Search from "./Search.svelte";
 
-const className = Astro.props.class;
+const { class: className, languageFallback } = Astro.props;
 const links = resolveNavBarLinks(navBarConfig.links);
 const currentPageKey = resolvePageKey(Astro.url);
 
@@ -88,7 +88,7 @@ function isActive(link: (typeof links)[number]): boolean {
 			</div>
 		</nav>
 		<div class:list={["flex-1", siteConfig.topAppBar.contentAlign === "center" && "lg:hidden"]}></div>
-		<LanguageSwitch />
+		<LanguageSwitch href={languageFallback} />
 		<Search client:only="svelte"></Search>
 		<IconButton id="display-settings-switch" label="Display Settings" class="shrink-0">
 			<Icon icon="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
@@ -183,26 +183,21 @@ function isActive(link: (typeof links)[number]): boolean {
 	loadTopAppBar();
 </script>
 
-{import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>
+{import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js'), baseUrl: url("/")}}>
 window.__loadPagefind = function() {
 	if (window.__pagefindLoadingPromise) return window.__pagefindLoadingPromise;
 	window.__pagefindLoadingPromise = (async () => {
 		try {
 			const pagefind = await import(scriptUrl);
 			await pagefind.options({
-				excerptLength: 20
+				excerptLength: 20,
+				baseUrl
 			});
 			window.pagefind = pagefind;
-			document.dispatchEvent(new CustomEvent('pagefindready'));
 			return pagefind;
 		} catch (error) {
 			console.error('Failed to load Pagefind:', error);
-			window.pagefind = {
-				search: () => Promise.resolve({ results: [] }),
-				options: () => Promise.resolve(),
-			};
-			document.dispatchEvent(new CustomEvent('pagefindloaderror'));
-			return window.pagefind;
+			return undefined;
 		}
 	})();
 	return window.__pagefindLoadingPromise;

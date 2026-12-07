@@ -6,7 +6,7 @@ import { siteConfig } from "../../src/config/siteConfig.ts";
 import { resolveFontAssetPath } from "./asset-path.mjs";
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
-const dist = join(projectRoot, "dist");
+const dist = join(projectRoot, process.env.SITE_LANG === "en" ? "dist-en" : "dist");
 const maxTotalBytes = Number(
 	process.env.FONT_MAX_TOTAL_BYTES ?? resolvedFontOptions.budget.maxTotalBytes,
 );

@@ -2,6 +2,17 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const zh_TW: Translation = {
+	[Key.homeIntroduction]: "把哲學、科研方法與數學工具做成 AI 工具，也記錄打造過程和對意識的追問。",
+	[Key.startReading]: "開始閱讀",
+	[Key.featuredPosts]: "精選文章",
+	[Key.skipIntro]: "略過開場",
+	[Key.playIntro]: "播放開場",
+	[Key.translationUnavailable]: "這個頁面暫無譯文。",
+	[Key.browseEnglish]: "瀏覽英文版",
+	[Key.browseChinese]: "瀏覽中文版",
+	[Key.chineseEssay]: "這篇文章目前提供中文原文。",
+	[Key.searchNoResults]: "找不到相關內容。",
+	[Key.searchUnavailable]: "搜尋暫時無法使用。請重新整理頁面或瀏覽彙整。",
 	[Key.home]: "首頁",
 	[Key.about]: "關於",
 	[Key.archive]: "彙整",

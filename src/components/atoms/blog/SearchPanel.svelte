@@ -16,6 +16,7 @@ export interface SearchResultItem {
 
 let {
 	results = [],
+	statusMessage = "",
 	query = $bindable(""),
 	placeholder = "",
 	hideInputOnDesktop = false,
@@ -23,6 +24,7 @@ let {
 	class: className = "",
 }: {
 	results?: SearchResultItem[];
+	statusMessage?: string;
 	query?: string;
 	placeholder?: string;
 	hideInputOnDesktop?: boolean;
@@ -41,6 +43,7 @@ let {
 			<input type="search" bind:value={query} {placeholder} aria-label={placeholder} />
 		</div>
 	{/if}
+	{#if statusMessage}<p class="px-3 py-2" role="status">{statusMessage}</p>{/if}
 	{#each results as item, i (i)}
 		<a class="m3-blog-searchpanel__item" href={item.url}>
 			<span class="m3-blog-searchpanel__title">

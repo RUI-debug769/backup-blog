@@ -25,6 +25,7 @@ declare global {
 		/** Konami 秘籍监听只绑一次（Konami.astro） */
 		__konamiBound?: boolean;
 		__shironeSidebarBound?: boolean;
+		__loadPagefind?: () => Promise<Window["pagefind"]>;
 		pagefind?: {
 			search: (query: string) => Promise<{
 				results: Array<{

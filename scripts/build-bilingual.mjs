@@ -1,27 +1,107 @@
-// Bilingual build: Chinese site at "/", English site mirrored under "/en/".
-// Runs two Astro builds (zh -> dist, en -> dist-en) then merges dist-en into dist/en.
+import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
-import { cpSync, rmSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
-const run = (env = {}) =>
-	execSync("pnpm build", {
+const root = fileURLToPath(new URL("../", import.meta.url));
+function run(command, env = {}) {
+	execSync(`pnpm ${command}`, {
 		cwd: root,
 		stdio: "inherit",
 		env: { ...process.env, ...env },
 	});
+}
 
-console.log("\n=== [1/3] Building Chinese site (base /) ===");
-run(); // default zh_CN -> dist
+function build(lang) {
+	const directory = lang === "en" ? "dist-en" : "dist";
+	const env = { SITE_LANG: lang };
+	run("exec astro build", env);
+	run(`exec pagefind --site ${directory}`, env);
+	run("fonts:check", env);
+	return path.join(root, directory);
+}
 
-console.log("\n=== [2/3] Building English site (base /en/) ===");
-run({ SITE_LANG: "en" }); // en -> dist-en
+const locs = (xml) => Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), ([, loc]) => loc);
+const switchLink = /(<a\b[^>]*\bdata-language-switch="true"[^>]*\bhref=")([^"]+)"/;
+const translationKey = /<main\b[^>]*\bdata-translation-key="([^"]+)"/;
+const unavailableNotice = /(<aside\b[^>]*?) hidden(?=[^>]*\bdata-translation-unavailable="true")/;
+const englishThinkingArticle = /^\/en\/thinking\/.+\/$/;
+const localizedIndexes = new Set(["page:", "page:about/", "page:reports/"]);
 
-console.log("\n=== [3/3] Merging English site into dist/en ===");
-rmSync(path.join(root, "dist", "en"), { recursive: true, force: true });
-cpSync(path.join(root, "dist-en"), path.join(root, "dist", "en"), {
-	recursive: true,
-});
-console.log("Done: zh at /, en at /en/");
+function inventory(directory, base) {
+	const indexFile = path.join(directory, "sitemap-index.xml");
+	const index = readFileSync(indexFile, "utf8");
+	const children = locs(index);
+	const pages = new Map();
+	for (const child of readdirSync(directory).filter((name) => /^sitemap-\d+\.xml$/.test(name))) {
+		const sitemap = path.join(directory, child);
+		let xml = readFileSync(sitemap, "utf8");
+		if (base === "/en/") {
+			// The English shell can display these essays, but their body is the Chinese original.
+			xml = xml.replace(/<url>[\s\S]*?<\/url>/g, (item) => {
+				const [address] = locs(item);
+				return address && englishThinkingArticle.test(new URL(address).pathname) ? "" : item;
+			});
+			writeFileSync(sitemap, xml);
+		}
+		for (const address of locs(xml)) {
+			const url = new URL(address);
+			if (!url.pathname.startsWith(base)) continue;
+			const relative = decodeURIComponent(url.pathname.slice(base.length));
+			const file = path.join(directory, relative, "index.html");
+			const html = readFileSync(file, "utf8");
+			if (!switchLink.test(html)) continue;
+			const explicitKey = html.match(translationKey)?.[1];
+			const key = explicitKey ?? `page:${relative}`;
+			assert(!pages.has(key), `Duplicate translation key ${key}: ${address}`);
+			pages.set(key, { address, pathname: url.pathname, file, html, explicitKey });
+		}
+	}
+	return { pages, index, indexFile, children };
+}
+
+function linkLanguages(zh, en) {
+	const routes = new Set([...zh.pages.values(), ...en.pages.values()].map((page) => page.pathname));
+	for (const [source, target] of [[zh, en], [en, zh]]) {
+		for (const [key, page] of source.pages) {
+			const alternate = target.pages.get(key);
+			let html = page.html;
+			if (alternate) {
+				html = html.replace(switchLink, (_, prefix) => `${prefix}${alternate.pathname}"`);
+				if (page.explicitKey || localizedIndexes.has(key)) {
+					const chinese = zh.pages.get(key).address;
+					const english = en.pages.get(key).address;
+					html = html.replace("</head>",
+						`<link rel="alternate" hreflang="zh-CN" href="${chinese}"><link rel="alternate" hreflang="en" href="${english}"></head>`);
+				}
+			} else if (page.explicitKey) {
+				assert(unavailableNotice.test(html), `Missing translation notice: ${page.pathname}`);
+				html = html.replace(unavailableNotice, "$1");
+			}
+			const href = html.match(switchLink)?.[2];
+			assert(href && routes.has(href), `Invalid language link on ${page.pathname}: ${href}`);
+			if (html !== page.html) writeFileSync(page.file, html);
+		}
+	}
+
+	const entries = en.children.map((loc) => `<sitemap><loc>${loc}</loc></sitemap>`).join("");
+	writeFileSync(zh.indexFile, zh.index.replace("</sitemapindex>", `${entries}</sitemapindex>`));
+	console.log(`Linked language editions and sitemap entries from ${routes.size} published routes`);
+}
+
+run("content:sync");
+if (process.argv.includes("--single")) {
+	build(process.env.SITE_LANG === "en" ? "en" : "zh_CN");
+} else {
+	const dist = build("zh_CN");
+	const distEn = build("en");
+	linkLanguages(inventory(dist, "/"), inventory(distEn, "/en/"));
+	rmSync(path.join(dist, "en"), { recursive: true, force: true });
+	cpSync(distEn, path.join(dist, "en"), { recursive: true });
+	for (const directory of [dist, path.join(dist, "en")]) {
+		const entry = JSON.parse(readFileSync(path.join(directory, "pagefind", "pagefind-entry.json"), "utf8"));
+		assert(Object.values(entry.languages).some(({ page_count }) => page_count > 0), `Empty search index: ${directory}`);
+	}
+	console.log("Built Chinese and English pages and their search indexes");
+}

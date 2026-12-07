@@ -1,4 +1,6 @@
 ---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import { getImage } from "astro:assets";
 import BannerWaves from "@components/molecules/BannerWaves.astro";
 import Icon from "@iconify/svelte";
@@ -8,6 +10,7 @@ import { siteConfig } from "@/config";
 import type { SidebarPage } from "@/types/sidebarConfig";
 
 interface Props {
+	showReadingLink?: boolean;
 	page?: SidebarPage;
 	title?: string;
 	description?: string;
@@ -238,12 +241,19 @@ const initialMobileBanner = page === "home";
 				<img src="/assets/chars/ai.webp" alt="" draggable="false" loading="eager" />
 			</figure>
 			<h1>{siteConfig.banner.homeText.title}</h1>
+			<p class="banner-stage__introduction">{i18n(I18nKey.homeIntroduction)}</p>
 			<p
+				class="banner-stage__quote"
 				aria-label={defaultInitialSubtitle}
 				data-subtitle-state="complete"
 			>
 				{defaultInitialSubtitle}
 			</p>
+			{Astro.props.showReadingLink && (
+				<a class="banner-stage__read m3-state-layer" href="#featured-posts" data-no-swup>
+					{i18n(I18nKey.startReading)}
+				</a>
+			)}
 		</div>
 	)}
 	<div class="banner-stage__copy banner-stage__copy--context" data-banner-context>
@@ -315,7 +325,7 @@ const initialMobileBanner = page === "home";
 		? [...stage.querySelectorAll<HTMLImageElement>(".banner-stage__image")]
 		: [];
 	const subtitle = stage?.querySelector<HTMLParagraphElement>(
-		"[data-banner-home-copy] p",
+		".banner-stage__quote",
 	);
 	const contextTitle = stage?.querySelector<HTMLElement>(
 		"[data-banner-context-title]",
@@ -1072,6 +1082,33 @@ const initialMobileBanner = page === "home";
 			text-align: center
 			text-shadow: 0 2px 12px rgba(0, 0, 0, 0.48)
 			pointer-events: none
+
+		.banner-stage__copy .banner-stage__introduction
+			max-width: 42ch
+			font: var(--m3e-type-body-large)
+
+		.banner-stage__copy .banner-stage__read
+			display: inline-flex
+			align-items: center
+			min-height: 44px
+			margin-top: var(--m3e-space-3)
+			padding: 0 var(--m3e-space-4)
+			border-radius: var(--shape-corner-m)
+			background: var(--primary-container)
+			color: var(--on-primary-container)
+			font: var(--m3e-type-label-large)
+			text-shadow: none
+			text-decoration: none
+			pointer-events: auto
+
+		@media (max-width: 767.98px)
+			.banner-stage__copy--home
+				padding: 3.5rem 1rem 1rem
+			.banner-stage__copy .banner-stage__quote
+				display: none
+			.banner-stage__copy.banner-stage__copy--home h1
+				font: var(--m3e-type-display-small)
+				font-weight: 700
 
 		.banner-stage__copy h1,
 		.banner-stage__context-title

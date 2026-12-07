@@ -5,6 +5,11 @@ import { defineConfig } from "@playwright/test";
  * 说明：测试针对 Astro 开发服务器上的 atoms-*-test 页面（组件库验证页）。
  * 复用系统 Chrome（channel: chrome），避免额外下载浏览器。
  */
+const testBilingualBuild = process.env.PLAYWRIGHT_BILINGUAL_BUILD === "true";
+const astroCommand = testBilingualBuild ? "preview" : "dev";
+const testHost = process.env.PLAYWRIGHT_TEST_HOST ?? "127.0.0.1";
+const baseURL = `http://${testHost === "::1" ? "[::1]" : testHost}:4321`;
+
 export default defineConfig({
 	testDir: "./tests",
 	timeout: 30_000,
@@ -17,21 +22,22 @@ export default defineConfig({
 	retries: 0,
 	reporter: [["list"]],
 	use: {
-		baseURL: "http://localhost:4321",
-		channel: "chrome",
+		baseURL,
+		channel: testBilingualBuild ? undefined : "chrome",
 		viewport: { width: 1280, height: 900 },
 		trace: "retain-on-failure",
 	},
 	webServer: {
 		command:
 			process.platform === "win32"
-				? "pnpm.cmd astro dev --port 4321 --host"
-				: "pnpm astro dev --port 4321 --host",
-		url: "http://localhost:4321",
-		reuseExistingServer: true,
+				? `pnpm.cmd astro ${astroCommand} --port 4321 --host`
+				: `pnpm astro ${astroCommand} --port 4321 --host`,
+		url: baseURL,
+		reuseExistingServer: !testBilingualBuild,
 		timeout: 120_000,
 		env: {
 			ASTRO_DEV_BACKGROUND: "false",
+			ASTRO_PREVIEW_BACKGROUND: "false",
 		},
 	},
 });

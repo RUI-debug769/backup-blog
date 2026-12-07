@@ -50,9 +50,10 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	page?: SidebarPage;
+	canonicalPath?: string;
 }
 
-let { title, banner, ogImage, description, lang, setOGTypeArticle, page } =
+let { title, banner, ogImage, description, lang, setOGTypeArticle, page, canonicalPath } =
 	Astro.props;
 
 const initialPage =
@@ -63,7 +64,7 @@ const initialPage =
 // build constructor before the `astro:config:setup` hook runs. Derive the
 // absolute URL from `Astro.site` ourselves so og/twitter URLs stay correct.
 const canonicalUrl = Astro.site
-	? new URL(Astro.url.pathname + Astro.url.search, Astro.site)
+	? new URL(canonicalPath ?? Astro.url.pathname, Astro.site)
 	: Astro.url;
 function getFirstBannerImage(source: BannerSourceValue | undefined): string {
 	if (!source) return "";
@@ -129,6 +130,7 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		<meta charset="UTF-8" />
 		<meta name="description" content={description || pageTitle}>
 		<meta name="author" content={profileConfig.name}>
+		{initialPage !== "notFound" && <link rel="canonical" href={canonicalUrl.href} />}
 
 		<meta property="og:site_name" content={siteConfig.title}>
 		<meta property="og:url" content={canonicalUrl}>
@@ -286,15 +288,14 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		html[data-wallpaper-mode="banner"] body[data-banner-has-desktop="true"] #top-row { height: calc(var(--banner-stage-height) - 4.5rem); }
 	}
 	@media (max-width: 1023.98px) {
-		:root { --banner-stage-height: max(70vh, 28rem); }
+		:root { --banner-stage-height: clamp(19rem, 48svh, 28rem); }
 		@media (max-width: 479.98px) { :root { --banner-panel-overlap: var(--m3e-space-2); } }
 		@media (min-width: 480px) and (max-width: 767.98px) { :root { --banner-panel-overlap: var(--m3e-space-2); } }
 		html[data-wallpaper-mode="banner"] body[data-current-page="home"][data-banner-has-mobile="true"] #main-layout { top: var(--banner-content-top); }
 		html[data-wallpaper-mode="banner"] body[data-current-page="home"][data-banner-has-mobile="true"] #top-row { height: calc(var(--banner-stage-height) - 4.5rem); }
 		body[data-banner-layout="compact"] #top-row { height: auto; }
 	}
-	@media (min-width: 480px) and (max-width: 767.98px) { :root { --banner-stage-height: max(75vh, 31.25rem); } }
-	@media (min-width: 768px) and (max-width: 1023.98px) { :root { --banner-stage-height: max(70vh, 31.25rem); } }
+	@media (min-width: 768px) and (max-width: 1023.98px) { :root { --banner-stage-height: clamp(24rem, 53svh, 31.25rem); } }
 </style>
 
 <script>

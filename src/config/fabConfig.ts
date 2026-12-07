@@ -57,6 +57,7 @@ export const fabConfig: FabConfig = withUserConfig("fab", {
 			type: "replay",
 			enable: true,
 			devices: ["mobile", "tablet", "desktop"],
+			pages: ["home"],
 		},
 	],
 });
