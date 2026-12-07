@@ -24,7 +24,7 @@
 		"tailwindcss-4"
 	],
 	"scripts": {
-		"dev": "node scripts/content/sync.mjs && astro dev",
+		"dev": "node scripts/fanqie-sync.mjs && node scripts/content/sync.mjs && astro dev",
 		"start": "node scripts/content/sync.mjs && astro dev",
 		"check": "astro check",
 		"content": "node scripts/content/cli.mjs",
@@ -41,10 +41,12 @@
 		"check:font-schema": "node scripts/check-font-schema.mjs",
 		"skills:package": "node scripts/package-skills.mjs",
 		"check:markdown-manifest": "node scripts/check-markdown-manifest.mjs",
-		"anime:sync": "node scripts/anime/sync.mjs",
+		"fanqie:sync": "node scripts/fanqie-sync.mjs",
+    "fanqie:watch": "node scripts/fanqie-sync.mjs --watch",
+    "anime:sync": "node scripts/anime/sync.mjs",
 		"fonts:check": "node scripts/fonts/check-fonts.mjs",
 		"fonts:subset": "node scripts/fonts/subset-fonts.mjs",
-		"build": "node scripts/content/sync.mjs && astro build && npx pagefind --site dist && node scripts/fonts/check-fonts.mjs",
+		"build": "node scripts/fanqie-sync.mjs && node scripts/content/sync.mjs && astro build && npx pagefind --site dist && node scripts/fonts/check-fonts.mjs",
 		"preview": "astro preview",
 		"lighthouse:collect": "lhci collect --config=lighthouserc.cjs",
 		"lighthouse:assert": "lhci assert --config=lighthouserc.cjs",

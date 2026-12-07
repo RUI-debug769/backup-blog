@@ -31,6 +31,7 @@ import { pruneUnavailableNavLinks } from "../utils/nav-utils.ts";
  * 内容仓可用 `config/nav-bar.yaml` 整体替换 `links`，写法见 `NavBarLinkOverride`。
  * 无论哪种来源，指向已关闭功能页面的入口都会在 `navBarConfig` 处被裁掉。
  */
+const NAV_ZH = (process.env.SITE_LANG || "zh_CN").startsWith("zh");
 export const LinkPresets: Record<string, NavBarLink> = {
 	Home: {
 		name: i18n(I18nKey.home),
@@ -45,7 +46,7 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		pageKey: "archive",
 	},
 	Reports: {
-		name: "Reports",
+		name: NAV_ZH ? "报告" : "Reports",
 		url: "/reports/",
 		icon: "material-symbols:schedule-outline-rounded",
 		pageKey: "reports",
@@ -75,13 +76,13 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		pageKey: "books",
 	},
 	Wiki: {
-		name: "Wiki",
+		name: NAV_ZH ? "知识库" : "Wiki",
 		url: "/graph/",
 		icon: "material-symbols:hub-outline-rounded",
 		pageKey: "wiki",
 	},
 	Thinking: {
-		name: "Thinking",
+		name: NAV_ZH ? "思考" : "Thinking",
 		url: "/thinking/",
 		icon: "material-symbols:psychology-outline-rounded",
 		pageKey: "thinking",

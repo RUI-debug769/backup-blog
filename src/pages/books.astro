@@ -5,6 +5,9 @@
  * 筛选：状态 chips + 题材 chips（可组合）+ 搜索框。
  */
 import MainGridLayout from "@layouts/MainGridLayout.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { siteConfig } from "@/config/siteConfig";
 import {
 	booksData,
 	BOOK_STATUS_META,
@@ -12,8 +15,14 @@ import {
 	bookLink,
 } from "../data/books.ts";
 
-const pageTitle = "Books";
-const pageDescription = "书架——在读、读过与想读";
+const zh = siteConfig.lang.startsWith("zh");
+const L = zh
+	? { all: "全部", allTopics: "全部题材", books: "本书", reading: "在读", search: "搜索书名 / 作者…", byStatus: "按状态筛选", byGenre: "按题材筛选" }
+	: { all: "All", allTopics: "{L.allTopics}", books: "books", reading: "reading", search: "Search title / author…", byStatus: "Filter by status", byGenre: "Filter by genre" };
+const statusLabel = (s: keyof typeof BOOK_STATUS_META) =>
+	zh ? BOOK_STATUS_META[s].labelZh : BOOK_STATUS_META[s].label;
+const pageTitle = i18n(I18nKey.books);
+const pageDescription = i18n(I18nKey.booksBanner);
 
 const statusOrder = ["reading", "completed", "planned", "onHold"] as const;
 const books = [...booksData].sort((a, b) => {
@@ -37,20 +46,20 @@ const reading = counts.reading ?? 0;
 				<p class="books-subtitle">{pageDescription}</p>
 			</div>
 			<p class="books-stats">
-				<span class="books-stats__num">{total}</span> books ·
-				<span class="books-stats__num">{reading}</span> reading
+				<span class="books-stats__num">{total}</span> {L.books} ·
+				<span class="books-stats__num">{reading}</span> {L.reading}
 			</p>
 		</header>
 
 		<div class="books-toolbar">
-			<nav class="books-filter" aria-label="Filter by status">
+			<nav class="books-filter" aria-label={L.byStatus}>
 				<button class="books-chip is-active" data-filter="all" data-kind="status">
-					All <span class="books-chip-count">{total}</span>
+					{L.all} <span class="books-chip-count">{total}</span>
 				</button>
 				{
 					statusOrder.map((s) => (
 						<button class="books-chip" data-filter={s} data-kind="status">
-							{BOOK_STATUS_META[s].label}
+							{statusLabel(s)}
 							<span class="books-chip-count">{counts[s]}</span>
 						</button>
 					))
@@ -58,9 +67,9 @@ const reading = counts.reading ?? 0;
 			</nav>
 
 			<div class="books-toolbar__row">
-				<nav class="books-filter books-filter--genres" aria-label="Filter by genre">
+				<nav class="books-filter books-filter--genres" aria-label={L.byGenre}>
 					<button class="books-chip books-chip--genre is-active" data-filter="all" data-kind="genre">
-						All topics
+						{L.allTopics}
 					</button>
 					{
 						genres.map((g) => (
@@ -77,7 +86,7 @@ const reading = counts.reading ?? 0;
 							d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"
 						></path>
 					</svg>
-					<input id="books-search" type="search" placeholder="Search title / author…" autocomplete="off" />
+					<input id="books-search" type="search" placeholder={L.search} autocomplete="off" />
 				</label>
 			</div>
 		</div>
@@ -120,7 +129,7 @@ const reading = counts.reading ?? 0;
 										</span>
 									)}
 									<span class={`book-card__status book-card__status--${book.status}`}>
-										{meta.label}
+										{statusLabel(book.status)}
 									</span>
 								</a>
 							) : (
@@ -140,7 +149,7 @@ const reading = counts.reading ?? 0;
 										</span>
 									)}
 									<span class={`book-card__status book-card__status--${book.status}`}>
-										{meta.label}
+										{statusLabel(book.status)}
 									</span>
 								</div>
 							)}

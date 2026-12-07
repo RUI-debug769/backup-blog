@@ -55,6 +55,8 @@ export const BOOK_STATUS_META: Record<
 	onHold: { label: "On Hold", labelZh: "搁置" },
 };
 
+import fanqieBooks from "./books.fanqie.json";
+
 export const booksData: BookItem[] = [
 	// —— 在读 ——
 	{
@@ -102,6 +104,14 @@ export const booksData: BookItem[] = [
 		genres: ["Neuroscience"],
 	},
 ];
+
+// 番茄小说书架（scripts/fanqie-sync.mjs 自动生成）；手写条目同名时以手写为准
+{
+	const have = new Set(booksData.map((b) => b.title));
+	for (const b of fanqieBooks as BookItem[]) {
+		if (!have.has(b.title)) booksData.push(b);
+	}
+}
 
 /** 取条目稳定 slug（与 scripts/books-sync.mjs 的规则保持一致） */
 export function bookSlug(book: BookItem): string {
