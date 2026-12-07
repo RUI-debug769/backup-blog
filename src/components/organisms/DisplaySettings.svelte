@@ -260,7 +260,8 @@ const stylePreviews = $derived(
 
 <div id="display-setting" class="float-panel float-panel-closed absolute transition-all w-80 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain m3-scroll-contain {className}">
     <PanelStack>
-        <!-- 段一：主题配色（色相 + 风格九宫格 + Color Spec） -->
+        <!-- 段一：主题配色（色相 + 风格九宫格 + Color Spec）；themeColor.fixed 时对访客隐藏。 -->
+        {#if !siteConfig.themeColor.fixed}
         <div class="p-4 flex flex-col gap-3">
             <div class="flex flex-row gap-2 items-center justify-between">
                 <div class="flex gap-2 font-bold text-lg text-[var(--on-surface)] transition relative ml-3">
@@ -326,6 +327,7 @@ const stylePreviews = $derived(
                 </div>
             {/if}
         </div>
+        {/if}
 
         <!-- 段二：界面布局（页面背景 + 列表布局 + 背景纹理） -->
         {#if displayConfig.wallpaperMode || displayConfig.layoutMode || displayConfig.texture}
