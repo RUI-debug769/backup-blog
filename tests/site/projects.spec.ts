@@ -25,11 +25,11 @@ test.describe("项目页", () => {
 		await expect(page.locator('[data-project="kernelpatch"]')).toHaveCount(0);
 		await expect(page.locator(".project-card--featured")).toHaveCount(0);
 
-		const pawmorph = page.locator('[data-project="pawmorph"]');
-		await expect(pawmorph.locator("h2")).toHaveText("PawMorph");
+		const pet3d = page.locator('[data-project="pet-3d-pipeline"]');
+		await expect(pet3d.locator("h2")).toHaveText("宠仙来信 · 3D 宠物建模");
 		await expect(
-			pawmorph.getByRole("link", { name: "访问项目", exact: true }),
-		).toHaveAttribute("href", "/posts/2026-12-07-pawmorph/");
+			pet3d.getByRole("link", { name: "访问项目", exact: true }),
+		).toHaveAttribute("href", "/posts/2026-12-07-pet-3d-tripo/");
 
 		// 无封面项目：渲染图标瓷砖形态（不渲染封面区）
 		const frontier = page.locator('[data-project="frontier-report"]');

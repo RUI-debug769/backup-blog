@@ -9,17 +9,16 @@ const isEnglish = process.env.SITE_LANG === "en";
 
 export const projectsData: ProjectItem[] = [
 	{
-		key: "pawmorph",
-		title: "PawMorph",
+		key: "pet-3d-pipeline",
+		title: isEnglish ? "Pet 3D Avatar Pipeline" : "宠仙来信 · 3D 宠物建模",
 		summary: isEnglish
-			? "Pixel pets from photos. Species templates control the motion while each photo supplies coat colors and markings."
-			: "从宠物照片提取毛色和花纹，用像素模板生成 10 个动作，输出供网页和小程序播放的精灵图集。",
+			? "Tripo multi-view modeling and quadruped animation, with offline GLB baking for existing mini program playback."
+			: "用 Tripo 串起多视角建模、四足绑骨和步态重定向，再把 GLB 离屏烘焙成小程序可播放的精灵条。",
 		category: "lab",
 		phase: "building",
-		technologies: ["Python", "Pillow", "FastAPI"],
-		cover: "/assets/projects/pawmorph/cat-atlas.png",
-		coverAlt: isEnglish ? "PawMorph cat sprite atlas" : "PawMorph 猫模板的动作图集",
-		website: getPostUrlBySlug("2026-12-07-pawmorph"),
+		technologies: ["Tripo", "TripoSR", "Three.js"],
+		icon: "material-symbols:view-in-ar-outline-rounded",
+		website: getPostUrlBySlug("2026-12-07-pet-3d-tripo"),
 		year: "2026",
 	},
 	// ---- 个人仓库（Task 5：从旧站 src/data/github.json 迁移；
