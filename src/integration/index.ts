@@ -370,6 +370,15 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 					integrations,
 					markdown: { processor: processor as never },
 					vite: {
+						// 语言在构建期确定（zh 站 / en 站各构建一次）。客户端代码不能读
+						// `process.env`——Astro 在浏览器包里把它替换成 `{}`，`siteConfig.lang`
+						// 会静默回落到 zh_CN，导致英文站的 Svelte 岛（设置面板、搜索框等）
+						// 渲染成中文。这里把构建时的值以字面量注入客户端与服务端。
+						define: {
+							"process.env.SITE_LANG": JSON.stringify(
+								process.env.SITE_LANG || "zh_CN",
+							),
+						},
 						resolve: {
 							alias: createAliases(paths),
 							// Layout.astro resolves the default color scheme at build

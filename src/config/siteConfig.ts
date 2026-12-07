@@ -27,7 +27,9 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 		reduceMotion: true, // 是否展示减少动效切换
 		texture: true, // 是否展示背景纹理选择
 	},
-	lang: process.env.SITE_LANG || "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
+	// SITE_LANG 由构建脚本注入（zh 站 / en 站各构建一次）；类型收窄到 SiteConfig
+	// 支持的语种联合，避免 process.env 的 string 宽类型破坏配置契约。
+	lang: (process.env.SITE_LANG || "zh_CN") as SiteConfig["lang"], // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	// IANA time zone for precise post and moment timestamps. It is independent of lang.
 	timeZone: "Asia/Shanghai",
 	themeColor: {

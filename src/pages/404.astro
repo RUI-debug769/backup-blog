@@ -60,6 +60,20 @@ import { url } from "@utils/url-utils";
 	</Card>
 </MainGridLayout>
 
+<script is:inline>
+	// 静态托管只有一份根 404.html（中文构建），英文站缺失页面会落到这里，
+	// 导航与文案仍是中文。路径在 /en/ 下时改走英文 404 页，保持界面语言一致。
+	(() => {
+		const { pathname, search, hash } = window.location;
+		if (
+			(pathname === "/en" || pathname.startsWith("/en/")) &&
+			!pathname.endsWith("/404.html")
+		) {
+			window.location.replace(`/en/404.html${search}${hash}`);
+		}
+	})();
+</script>
+
 <style lang="stylus">
 .not-found-card
 	position: relative
