@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { registerPersistentShellSync } from "./feature-page";
 
-const PROJECT_COUNT = 7;
+const PROJECT_COUNT = 6;
 
 test.describe("项目页", () => {
 	test.beforeEach(async ({ page }) => {
@@ -16,7 +16,7 @@ test.describe("项目页", () => {
 		);
 		await expect(page.locator(".page-header__title")).toHaveText("项目");
 		await expect(page.locator(".projects-section__count")).toHaveText(
-			"7 个项目",
+			"6 个项目",
 		);
 
 		// Shirone 作者演示项目已删除，展示自己的项目。
@@ -24,12 +24,6 @@ test.describe("项目页", () => {
 		await expect(page.locator('[data-project="folkpatch"]')).toHaveCount(0);
 		await expect(page.locator('[data-project="kernelpatch"]')).toHaveCount(0);
 		await expect(page.locator(".project-card--featured")).toHaveCount(0);
-
-		const pet3d = page.locator('[data-project="pet-3d-pipeline"]');
-		await expect(pet3d.locator("h2")).toHaveText("宠仙来信 · 3D 宠物建模");
-		await expect(
-			pet3d.getByRole("link", { name: "访问项目", exact: true }),
-		).toHaveAttribute("href", "/posts/2026-12-07-pet-3d-tripo/");
 
 		// 无封面项目：渲染图标瓷砖形态（不渲染封面区）
 		const frontier = page.locator('[data-project="frontier-report"]');

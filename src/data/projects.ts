@@ -3,24 +3,8 @@
  * 页面展示与筛选规则由 src/config/projectsConfig.ts 控制。
  */
 import type { ProjectItem } from "@/types/projectsConfig";
-import { getPostUrlBySlug } from "../utils/url-utils.ts";
-
-const isEnglish = process.env.SITE_LANG === "en";
 
 export const projectsData: ProjectItem[] = [
-	{
-		key: "pet-3d-pipeline",
-		title: isEnglish ? "Pet 3D Avatar Pipeline" : "宠仙来信 · 3D 宠物建模",
-		summary: isEnglish
-			? "Tripo multi-view modeling and quadruped animation, with offline GLB baking for existing mini program playback."
-			: "用 Tripo 串起多视角建模、四足绑骨和步态重定向，再把 GLB 离屏烘焙成小程序可播放的精灵条。",
-		category: "lab",
-		phase: "building",
-		technologies: ["Tripo", "TripoSR", "Three.js"],
-		icon: "material-symbols:view-in-ar-outline-rounded",
-		website: getPostUrlBySlug("2026-12-07-pet-3d-tripo"),
-		year: "2026",
-	},
 	// ---- 个人仓库（Task 5：从旧站 src/data/github.json 迁移；
 	//      Shirone 作者自带的三个演示项目已于 Fix Round 1 删除） ----
 	{
