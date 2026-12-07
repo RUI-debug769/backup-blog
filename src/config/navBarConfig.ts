@@ -163,20 +163,28 @@ export const LinkPresets: Record<string, NavBarLink> = {
 };
 
 const defaultNavBarConfig: NavBarConfig = {
-	// MUR DOS LOG：只保留八个一级入口（Timeline/Devices/Games/Skills/Compass/GitHub 移除）；
-	// 指向未启用页面的入口由 pruneUnavailableNavLinks 自动裁剪。
+	// MUR DOS LOG：顶栏收拢为 7 个一级入口（12 个页面全部保留，相近入口归入下拉子菜单），
+	// 兼顾桌面端单行留白与移动端抽屉分层；指向未启用页面的入口由 pruneUnavailableNavLinks 自动裁剪。
 	links: [
 		LinkPresets.Home,
 		LinkPresets.Archive,
-		LinkPresets.Reports,
-		LinkPresets.Moments,
-		LinkPresets.Anime,
-		LinkPresets.Books,
-		LinkPresets.Thinking,
-		LinkPresets.Wiki,
-		LinkPresets.Albums,
-		LinkPresets.Friends,
+		{
+			name: NAV_ZH ? "知识" : "Notes",
+			icon: "material-symbols:auto-stories-outline-rounded",
+			children: [LinkPresets.Reports, LinkPresets.Thinking, LinkPresets.Wiki],
+		},
+		{
+			name: NAV_ZH ? "生活" : "Life",
+			icon: "material-symbols:interests-outline-rounded",
+			children: [
+				LinkPresets.Moments,
+				LinkPresets.Books,
+				LinkPresets.Anime,
+				LinkPresets.Albums,
+			],
+		},
 		LinkPresets.Projects,
+		LinkPresets.Friends,
 		LinkPresets.About,
 	],
 };
