@@ -45,47 +45,49 @@ function isActive(link: (typeof links)[number]): boolean {
 		</IconButton>
 		<a
 			href={url("/")}
-			class="group flex h-10 min-w-0 max-w-[46vw] sm:max-w-none items-center gap-2 px-2 text-[var(--on-surface)] transition whitespace-nowrap"
+			class="top-app-bar__brand group flex h-10 shrink-0 min-w-0 max-w-[46vw] sm:max-w-none items-center gap-2 px-2 text-[var(--on-surface)] transition whitespace-nowrap"
 		>
 			<span class="h-5 w-1 rounded-full bg-[var(--primary)] transition-all group-hover:h-7"></span>
-			<span class="text-lg font-bold truncate group-hover:text-[var(--primary)]">{siteConfig.title}</span>
+			<span class="text-lg font-bold tracking-tight truncate group-hover:text-[var(--primary)]">{siteConfig.title}</span>
 		</a>
-		<nav class:list={["top-app-bar__nav hidden h-full items-center gap-1", siteConfig.topAppBar.contentAlign === "center" ? "lg:block lg:relative lg:min-w-0 lg:flex-1" : "lg:flex ml-4"]} aria-label="Main navigation" data-arc-nav>
+		<nav class:list={["top-app-bar__nav hidden h-full items-center", siteConfig.topAppBar.contentAlign === "center" ? "lg:flex lg:flex-1 lg:min-w-0 lg:justify-center lg:px-3" : "lg:flex ml-4"]} aria-label="Main navigation">
+			<div class="top-app-bar__nav-track flex items-center gap-0.5 xl:gap-1">
 			{links.map((link) => {
 				const href = link.external ? link.url : hrefFor(link.url);
 				const active = isActive(link);
 				return (
 					<div class="top-app-bar__nav-group" data-nav-group>
 						{link.children ? (
-							<button class:list={[
-								"top-app-bar__nav-link m3-state-layer relative flex h-10 items-center gap-1 px-3 text-sm font-bold text-[var(--on-surface-variant)] transition-colors hover:text-[var(--on-surface)]",
+							<button type="button" class:list={[
+								"top-app-bar__nav-link m3-state-layer relative flex h-9 items-center gap-1.5 rounded-full px-2.5 xl:px-3.5 text-sm font-semibold whitespace-nowrap text-[var(--on-surface-variant)] transition-all hover:text-[var(--on-surface)]",
 								active && "top-app-bar__nav-link--active",
 							]} aria-expanded="false">
-								{link.icon && <Icon icon={link.icon} class="text-[1.1rem]"></Icon>}
-								{link.name}
-								<Icon icon="material-symbols:keyboard-arrow-down-rounded" class="text-[1rem]"></Icon>
+								{link.icon && <Icon icon={link.icon} class="text-[1.05rem] shrink-0"></Icon>}
+								<span>{link.name}</span>
+								<Icon icon="material-symbols:keyboard-arrow-down-rounded" class="top-app-bar__chevron text-[1rem] shrink-0"></Icon>
 							</button>
 						) : (
 							<a href={href} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined}
 								aria-current={active ? "page" : undefined} data-nav-key={link.pageKey ?? ""}
-								class:list={["top-app-bar__nav-link m3-state-layer relative flex h-10 items-center gap-1 px-3 text-sm font-bold text-[var(--on-surface-variant)] transition-colors hover:text-[var(--on-surface)]", active && "top-app-bar__nav-link--active"]}>
-								{link.icon && <Icon icon={link.icon} class="text-[1.1rem]"></Icon>}{link.name}
-								{link.external && <Icon icon="material-symbols:arrow-outward-rounded" class="ml-1 text-[0.875rem]"></Icon>}
+								class:list={["top-app-bar__nav-link m3-state-layer relative flex h-9 items-center gap-1.5 rounded-full px-2.5 xl:px-3.5 text-sm font-semibold whitespace-nowrap text-[var(--on-surface-variant)] transition-all hover:text-[var(--on-surface)]", active && "top-app-bar__nav-link--active"]}>
+								{link.icon && <Icon icon={link.icon} class="text-[1.05rem] shrink-0"></Icon>}<span>{link.name}</span>
+								{link.external && <Icon icon="material-symbols:arrow-outward-rounded" class="ml-0.5 text-[0.875rem] shrink-0"></Icon>}
 							</a>
 						)}
 						{link.children && <div class="top-app-bar__submenu" role="menu">
 							{link.children.map((child) => {
 								const childHref = child.external ? child.url : hrefFor(child.url);
 							return <a href={childHref} target={child.external ? "_blank" : undefined} rel={child.external ? "noopener noreferrer" : undefined} role="menuitem" data-nav-key={child.pageKey ?? ""} class="top-app-bar__submenu-item">
-									{child.icon && <Icon icon={child.icon} class="text-[1.2rem]"></Icon>}{child.name}{child.external && <Icon icon="material-symbols:arrow-outward-rounded" class="ml-auto text-[0.875rem]"></Icon>}
+									{child.icon && <Icon icon={child.icon} class="text-[1.15rem] shrink-0"></Icon>}<span>{child.name}</span>{child.external && <Icon icon="material-symbols:arrow-outward-rounded" class="ml-auto text-[0.875rem] shrink-0"></Icon>}
 								</a>;
 							})}
 						</div>}
 					</div>
 				);
 			})}
+			</div>
 		</nav>
-		<div class="flex-1"></div>
+		<div class:list={["flex-1", siteConfig.topAppBar.contentAlign === "center" && "lg:hidden"]}></div>
 		<LanguageSwitch />
 		<Search client:only="svelte"></Search>
 		<IconButton id="display-settings-switch" label="Display Settings" class="shrink-0">
@@ -226,67 +228,6 @@ if (document.readyState === 'loading') {
 	bindSearchTriggers();
 }
 document.addEventListener('swup:content:replace', bindSearchTriggers);
-
-// Arc navigation: lay out nav items along a downward-opening arc (bowl shape).
-// Radius scales with container width; items shrink when space runs out, so they never overlap.
-function setupArcNav() {
-	const nav = document.querySelector("[data-arc-nav]");
-	if (!nav) return;
-	let natural = 0;
-
-	function clearItems(items) {
-		items.forEach((el) => { el.style.position = ""; el.style.left = ""; el.style.top = ""; el.style.transform = ""; });
-	}
-
-	function layout() {
-		const items = Array.from(nav.children);
-		const n = items.length;
-		if (n < 2) return;
-		if (window.innerWidth < 1024 || getComputedStyle(nav).display === "none") {
-			clearItems(items);
-			return;
-		}
-		// measure natural width in normal flow first (absolute would zero widths)
-		clearItems(items);
-		const avail = nav.clientWidth;
-		nav.style.display = "flex";
-		items.forEach((el) => { el.style.flex = "0 0 auto"; }); // no shrink: measure true widths
-		const widths = items.map((el) => el.offsetWidth);
-		const naturalW = widths.reduce((a, b) => a + b, 0) || avail;
-		nav.style.display = "";
-		items.forEach((el) => { el.style.flex = ""; });
-		const scale = Math.min(1, avail / Math.max(naturalW, 1));
-		const ratio = avail / Math.max(naturalW, 1);
-		const PHI = (ratio >= 1 ? 16 : Math.min(62, 16 + (1 - ratio) * 70)) * Math.PI / 180; // curvature follows width
-		const Rx = avail / (2 * Math.sin(PHI));
-		const Ry = 90; // flatten the arc vertically so it stays inside the top bar
-		const totalW = widths.reduce((a, b) => a + b, 0) || 1;
-		let acc = -PHI;
-		let prevRight = -Infinity;
-		items.forEach((el, i) => {
-			const th = acc + ((widths[i] / totalW) * 2 * PHI) / 2; // width-weighted angle
-			acc += (widths[i] / totalW) * 2 * PHI;
-			let x = Rx * Math.sin(th);
-			const y = Ry * (Math.cos(th) - 1); // bowl: center lowest, edges lift
-			const w = widths[i] * scale;
-			// collision fix: never let this item overlap the previous one
-			if (x - w / 2 < prevRight) x = prevRight + w / 2;
-			prevRight = x + w / 2;
-			el.style.position = "absolute";
-			el.style.left = "50%";
-			el.style.top = "50%";
-			el.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale.toFixed(3)})`;
-		});
-	}
-
-	layout();
-	let t;
-	window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(layout, 60); });
-	document.addEventListener("astro:page-load", layout);
-	if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
-}
-setupArcNav();
-
 </script>}
 
 <style>
@@ -322,13 +263,61 @@ setupArcNav();
 	}
 
 		.top-app-bar--transparent {
-			background: transparent;
+			background: linear-gradient(
+				180deg,
+				rgba(8, 10, 18, 0.56) 0%,
+				rgba(8, 10, 18, 0.22) 72%,
+				transparent 100%
+			);
 			box-shadow: none;
 			backdrop-filter: none;
 			color: white;
 			--on-surface: white;
-			--on-surface-variant: rgba(255, 255, 255, 0.9);
+			--on-surface-variant: rgba(255, 255, 255, 0.88);
 			--primary: white;
+		}
+
+		.top-app-bar--transparent .top-app-bar__brand {
+			text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+		}
+
+		.top-app-bar__nav-track {
+			padding: 0.25rem;
+			border-radius: var(--shape-corner-full, 999px);
+			transition:
+				background-color var(--m3e-duration-medium) var(--m3e-easing-standard),
+				border-color var(--m3e-duration-medium) var(--m3e-easing-standard),
+				box-shadow var(--m3e-duration-medium) var(--m3e-easing-standard),
+				backdrop-filter var(--m3e-duration-medium) var(--m3e-easing-standard);
+		}
+
+		.top-app-bar--transparent .top-app-bar__nav-track {
+			background: rgba(12, 16, 26, 0.36);
+			border: 1px solid rgba(255, 255, 255, 0.14);
+			backdrop-filter: blur(14px) saturate(140%);
+			-webkit-backdrop-filter: blur(14px) saturate(140%);
+			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+		}
+
+		.top-app-bar__nav-link:hover,
+		.top-app-bar__nav-link:focus-visible {
+			background: color-mix(in oklab, var(--on-surface) 8%, transparent);
+			outline: none;
+		}
+
+		.top-app-bar--transparent .top-app-bar__nav-link:hover,
+		.top-app-bar--transparent .top-app-bar__nav-link:focus-visible {
+			background: rgba(255, 255, 255, 0.12);
+		}
+
+		.top-app-bar__chevron {
+			transition: transform var(--m3e-duration-short) var(--m3e-easing-standard);
+		}
+
+		.top-app-bar__nav-group:hover .top-app-bar__chevron,
+		.top-app-bar__nav-group:focus-within .top-app-bar__chevron,
+		.top-app-bar__nav-group--open .top-app-bar__chevron {
+			transform: rotate(180deg);
 		}
 
 			:global(.top-app-bar--transparent .top-app-bar__search-shell--expanded) {
@@ -358,22 +347,14 @@ setupArcNav();
 			color: var(--mc-on-surface);
 		}
 
-		.top-app-bar--transparent .top-app-bar__nav-link--active::after {
-		background: white;
+		.top-app-bar--transparent .top-app-bar__nav-link--active {
+		background: rgba(255, 255, 255, 0.18);
+		color: white;
 	}
 
 	.top-app-bar__nav-link--active {
-		color: var(--primary);
-	}
-
-	.top-app-bar__nav-link--active::after {
-		content: "";
-		position: absolute;
-		inset-inline: 0.75rem;
-		bottom: 0;
-		height: 3px;
-		border-radius: var(--shape-corner-full);
-		background: var(--primary);
+		background: var(--secondary-container);
+		color: var(--on-secondary-container);
 	}
 
 	.top-app-bar__nav-group {
@@ -382,18 +363,31 @@ setupArcNav();
 
 	.top-app-bar__submenu {
 		position: absolute;
-		top: calc(100% - 0.25rem);
-		left: 0;
-		min-width: 12rem;
+		top: calc(100% + 0.5rem);
+		left: 50%;
+		min-width: 11.5rem;
 		padding: 0.375rem;
 		border-radius: var(--shape-corner-l);
-		background: var(--surface-container);
-		box-shadow: var(--m3e-elevation-2);
+		background: color-mix(in oklab, var(--surface-container) 94%, transparent);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
+		border: 1px solid color-mix(in oklab, var(--outline-variant) 45%, transparent);
+		box-shadow: var(--m3e-elevation-3);
 		opacity: 0;
 		visibility: hidden;
-		transform: translateY(-0.25rem) scale(0.98);
-		transform-origin: top left;
+		transform: translate(-50%, -0.25rem) scale(0.97);
+		transform-origin: top center;
 		transition: opacity var(--m3e-duration-short), transform var(--m3e-duration-short), visibility var(--m3e-duration-short);
+	}
+
+	/* 透明悬停桥，避免鼠标从触发按钮滑入子菜单时菜单收起 */
+	.top-app-bar__submenu::before {
+		content: "";
+		position: absolute;
+		top: -0.625rem;
+		left: 0;
+		right: 0;
+		height: 0.625rem;
 	}
 
 	.top-app-bar__nav-group:hover > .top-app-bar__submenu,
@@ -401,19 +395,21 @@ setupArcNav();
 	.top-app-bar__nav-group--open > .top-app-bar__submenu {
 		opacity: 1;
 		visibility: visible;
-		transform: translateY(0) scale(1);
+		transform: translate(-50%, 0) scale(1);
 	}
 
 	.top-app-bar__submenu-item {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		min-height: 2.75rem;
+		min-height: 2.5rem;
 		padding: 0 0.875rem;
 		border-radius: var(--shape-corner-m);
 		color: var(--on-surface);
 		font: var(--m3e-type-label-large);
+		white-space: nowrap;
 		text-decoration: none;
+		transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard);
 	}
 
 	.top-app-bar__submenu-item:hover,
