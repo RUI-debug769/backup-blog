@@ -529,10 +529,22 @@ test.describe("banner wallpaper", () => {
 		await expect(page.locator("#banner-wrapper")).toBeHidden();
 		await expect(page.locator(".banner-waves")).toBeHidden();
 		await expectCompactTop(page);
-		// Solid 模式可在首图请求前隐藏横幅；SSR 候选必须存在，网络发现至多一次。
-		expect(requests.length).toBeLessThanOrEqual(1);
-		if (requests.length === 1)
-			expect(isBannerVariant(requests[0], "desktop")).toBe(true);
+		// Solid 模式可在首图请求前隐藏横幅；SSR 候选必须存在，且只发现首张桌面图。
+		// 同一张图可能以多种候选格式（AVIF/WebP、不同宽度）被请求，按幻灯片去重。
+		const discovered = [
+			...new Set(
+				requests
+					.map((request) => {
+						const match = decodeURIComponent(request).match(
+							/\/banner\/(desktop|mobile)\/(\d+)\.webp/,
+						);
+						return match ? `${match[1]}/${match[2]}` : null;
+					})
+					.filter((slide): slide is string => Boolean(slide)),
+			),
+		];
+		expect(discovered.length).toBeLessThanOrEqual(1);
+		if (discovered.length === 1) expect(discovered[0]).toBe("desktop/1");
 	});
 
 	test("display settings switches modes immediately and persists", async ({

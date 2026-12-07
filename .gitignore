@@ -83,3 +83,6 @@ pw-local.config.ts
 __pycache__/
 *.pyc
 dist-en/
+
+# generated icon collection temp files
+src/generated/*.tmp
