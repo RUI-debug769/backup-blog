@@ -3,8 +3,25 @@
  * 页面展示与筛选规则由 src/config/projectsConfig.ts 控制。
  */
 import type { ProjectItem } from "@/types/projectsConfig";
+import { getPostUrlBySlug } from "../utils/url-utils.ts";
+
+const isEnglish = process.env.SITE_LANG === "en";
 
 export const projectsData: ProjectItem[] = [
+	{
+		key: "pawmorph",
+		title: "PawMorph",
+		summary: isEnglish
+			? "Pixel pets from photos. Species templates control the motion while each photo supplies coat colors and markings."
+			: "从宠物照片提取毛色和花纹，用像素模板生成 10 个动作，输出供网页和小程序播放的精灵图集。",
+		category: "lab",
+		phase: "building",
+		technologies: ["Python", "Pillow", "FastAPI"],
+		cover: "/assets/projects/pawmorph/cat-atlas.png",
+		coverAlt: isEnglish ? "PawMorph cat sprite atlas" : "PawMorph 猫模板的动作图集",
+		website: getPostUrlBySlug("2026-12-07-pawmorph"),
+		year: "2026",
+	},
 	// ---- 个人仓库（Task 5：从旧站 src/data/github.json 迁移；
 	//      Shirone 作者自带的三个演示项目已于 Fix Round 1 删除） ----
 	{

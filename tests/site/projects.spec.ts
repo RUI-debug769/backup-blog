@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { registerPersistentShellSync } from "./feature-page";
 
-const PROJECT_COUNT = 6;
+const PROJECT_COUNT = 7;
 
 test.describe("项目页", () => {
 	test.beforeEach(async ({ page }) => {
@@ -14,16 +14,22 @@ test.describe("项目页", () => {
 			"data-current-page",
 			"projects",
 		);
-		await expect(page.locator(".page-header__title")).toHaveText("Projects");
+		await expect(page.locator(".page-header__title")).toHaveText("项目");
 		await expect(page.locator(".projects-section__count")).toHaveText(
-			"6 projects",
+			"7 个项目",
 		);
 
-		// Shirone 作者演示项目已删除：只剩六个个人 lab 仓库，全部无封面、无 featured
+		// Shirone 作者演示项目已删除，展示自己的项目。
 		await expect(page.locator('[data-project="shirone"]')).toHaveCount(0);
 		await expect(page.locator('[data-project="folkpatch"]')).toHaveCount(0);
 		await expect(page.locator('[data-project="kernelpatch"]')).toHaveCount(0);
 		await expect(page.locator(".project-card--featured")).toHaveCount(0);
+
+		const pawmorph = page.locator('[data-project="pawmorph"]');
+		await expect(pawmorph.locator("h2")).toHaveText("PawMorph");
+		await expect(
+			pawmorph.getByRole("link", { name: "访问项目", exact: true }),
+		).toHaveAttribute("href", "/posts/2026-12-07-pawmorph/");
 
 		// 无封面项目：渲染图标瓷砖形态（不渲染封面区）
 		const frontier = page.locator('[data-project="frontier-report"]');
@@ -31,13 +37,13 @@ test.describe("项目页", () => {
 		await expect(frontier.locator(".project-card__icon")).toBeVisible();
 		await expect(frontier.locator(".project-card__cover")).toHaveCount(0);
 		await expect(frontier.locator('[data-phase="shipped"]')).toHaveText(
-			"Shipped",
+			"已发布",
 		);
 		await expect(frontier.locator(".project-card__technologies li")).toHaveCount(
 			1,
 		);
 		await expect(
-			frontier.getByRole("link", { name: "View source" }),
+			frontier.getByRole("link", { name: "查看源码" }),
 		).toHaveAttribute("href", "https://github.com/RUI-debug769/frontier-report");
 	});
 
