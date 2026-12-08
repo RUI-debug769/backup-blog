@@ -45,6 +45,8 @@ interface Props {
 	translationKey?: string;
 	canonicalPath?: string;
 	showReadingLink?: boolean;
+	/** Full-page artwork with its own navigation and content landmarks. */
+	immersive?: boolean;
 }
 
 const {
@@ -62,6 +64,7 @@ const {
 	translationKey,
 	canonicalPath,
 	showReadingLink,
+	immersive = false,
 } = Astro.props;
 
 const isEnglish = siteConfig.base === "/en/";
@@ -79,10 +82,16 @@ const secondarySidebarClasses =
 const mainContentClasses = generateMainContentClasses(sidebarResponsive);
 ---
 
-<Layout title={title} banner={banner} ogImage={ogImage} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} page={page} canonicalPath={canonicalPath}>
+<Layout title={title} banner={banner} ogImage={ogImage} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} page={page} canonicalPath={canonicalPath} immersive={immersive}>
 
-<!-- Navbar -->
 <slot slot="head" name="head"></slot>
+{immersive ? (
+    <main id="swup-container" data-immersive>
+        <slot />
+    </main>
+) : (
+<Fragment>
+<!-- Navbar -->
 <header id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
     <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
         <TopAppBar languageFallback={canonicalPath ?? alternateSection} />
@@ -157,4 +166,6 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
 	/>
 )}
 
+</Fragment>
+)}
 </Layout>

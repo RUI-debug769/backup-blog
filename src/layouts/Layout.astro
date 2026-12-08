@@ -51,9 +51,10 @@ interface Props {
 	setOGTypeArticle?: boolean;
 	page?: SidebarPage;
 	canonicalPath?: string;
+	immersive?: boolean;
 }
 
-let { title, banner, ogImage, description, lang, setOGTypeArticle, page, canonicalPath } =
+let { title, banner, ogImage, description, lang, setOGTypeArticle, page, canonicalPath, immersive } =
 	Astro.props;
 
 const initialPage =
@@ -239,12 +240,15 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		data-banner-has-desktop={String(hasDesktopBanner)}
 		data-banner-has-mobile={String(hasMobileBanner)}
 	>
-		{/* 自指开场遮罩：body 直子元素，位于 Swup 替换容器(main/#toc)之外，全站只初始化一次 */}
-		<Intro />
-		<Live2DWidget />
-		{/* Task 5 彩蛋：Gray-Scott 斑图背景（暗色）+ Konami 秘籍，Swup 容器外只初始化一次 */}
-		<GrayScott />
-		<Konami />
+		{!immersive && (
+			<Fragment>
+				{/* 自指开场遮罩与彩蛋在 Swup 容器外初始化一次。 */}
+				<Intro />
+				<Live2DWidget />
+				<GrayScott />
+				<Konami />
+			</Fragment>
+		)}
 		<ConfigCarrier></ConfigCarrier>
 		{umamiOptions && <UmamiRuntime />}
 		{textureEnabled && (
@@ -254,7 +258,7 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 				aria-hidden="true"
 			></div>
 		)}
-		<Snackbar client:only="svelte"></Snackbar>
+		{!immersive && <Snackbar client:only="svelte" />}
 		<slot />
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
 	</body>

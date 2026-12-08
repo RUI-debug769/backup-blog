@@ -1,0 +1,44 @@
+CC0 1.0 room assets
+
+props/wooden-bookshelf.glb — Wooden Bookshelf Worn, Ulan Cabanilla
+https://polyhaven.com/a/wooden_bookshelf_worn
+
+props/bound-books.glb — Bound Three - Books, Innerscene
+https://www.innerscene.com/tools/library/3d-parts/bound-three-books-b266be0c
+
+materials/wall.webp — Painted Plaster Wall, Poly Haven
+https://polyhaven.com/a/painted_plaster_wall
+
+materials/floor.webp — Worn Wood Floor, Poly Haven
+https://polyhaven.com/a/wood_floor_worn
+
+materials/walnut.webp — Smoked Walnut Veneer, Poly Haven
+https://polyhaven.com/a/smoked_walnut_veneer
+
+Poly Haven asset license: https://polyhaven.com/license
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+props/book-kit.glb — Room Book Kit, Free Game 3D Assets
+https://3d.freegameui.net/en/models/room-book-kit
+
+props/chair-kit.glb — Office Oa Chair Kit, Free Game 3D Assets
+https://3d.freegameui.net/en/models/office-oa-chair-kit
+
+props/enamel-lamp.glb — Restaurant Enamel Pendant Lamp, Free Game 3D Assets
+https://3d.freegameui.net/en/models/restaurant-enamel-pendant-lamp
+
+props/metal-desk.glb — Metal Office Desk, Ulan Cabanilla
+https://polyhaven.com/a/metal_office_desk
+
+props/monitor-kit.glb — Room Monitor Kit, Free Game 3D Assets
+https://3d.freegameui.net/en/models/room-monitor-kit
+
+props/work-tower.glb — Work Tower - Desktop PC, Innerscene
+https://www.innerscene.com/tools/library/3d-parts/work-tower-desktop-pc-1e7897c7
+
+props/desktop-input.glb — Mechanical keyboard, mouse and large mouse mat, Innerscene
+https://www.innerscene.com/tools/library/3d-parts/mechanical-keyboard-mouse-and-large-mouse-mat-e025cfbe
+
+props/server-cabinet.glb — Data Center Server Rack, Mint
+https://mint.gg/free-3d-models/data-center-server-rack
+Adjusted indicator colors and added an emissive map.
