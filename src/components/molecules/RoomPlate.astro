@@ -17,7 +17,8 @@ const mobile = url("/assets/room/workstation-mobile.webp");
 			alt={i18n(I18nKey.roomViewLabel)}
 			width="1440"
 			height="900"
-			fetchpriority="high"
+			loading="lazy"
+			fetchpriority="low"
 		/>
 	</picture>
 	<h1 class="room-title" lang="en" aria-label={siteConfig.title} data-room-title>

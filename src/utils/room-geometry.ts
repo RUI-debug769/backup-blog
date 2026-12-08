@@ -2,11 +2,11 @@ import {
 	BoxGeometry,
 	BufferGeometry,
 	EdgesGeometry,
+	type Group,
 	LineBasicMaterial,
 	LineSegments,
 	Mesh,
 	MeshStandardMaterial,
-	type Group,
 	type Object3D,
 	Vector3,
 } from "three";
@@ -24,6 +24,13 @@ export const palette = {
 	neon: 0x62f9e5,
 	signal: 0x7fbeff,
 };
+
+// Matching boxes in one room can share static vertex buffers. Scene disposal
+// already deduplicates the geometries attached to the scene graph.
+const roomBoxes = new WeakMap<
+	Object3D,
+	Map<string, { faces: BufferGeometry; edges: EdgesGeometry }>
+>();
 
 export function line(
 	parent: Group,
@@ -49,13 +56,26 @@ export function box(
 	opacity = 0.46,
 	bevel = 0.018,
 ) {
-	const geometry = bevel
-		? new RoundedBoxGeometry(
-				...size,
-				1,
-				Math.min(bevel, Math.min(...size) * 0.34),
-			)
-		: new BoxGeometry(...size);
+	let room = parent;
+	while (room.parent) room = room.parent;
+	let cache = roomBoxes.get(room);
+	if (!cache) {
+		cache = new Map();
+		roomBoxes.set(room, cache);
+	}
+	const key = `${size.join(",")},${bevel}`;
+	let geometry = cache.get(key);
+	if (!geometry) {
+		const faces = bevel
+			? new RoundedBoxGeometry(
+					...size,
+					1,
+					Math.min(bevel, Math.min(...size) * 0.34),
+				)
+			: new BoxGeometry(...size);
+		geometry = { faces, edges: new EdgesGeometry(faces) };
+		cache.set(key, geometry);
+	}
 	const material =
 		typeof fill === "number"
 			? new MeshStandardMaterial({
@@ -64,10 +84,10 @@ export function box(
 					metalness: 0.12,
 				})
 			: fill;
-	const body = new Mesh(geometry, material);
+	const body = new Mesh(geometry.faces, material);
 	body.castShadow = body.receiveShadow = true;
 	const edges = new LineSegments(
-		new EdgesGeometry(geometry),
+		geometry.edges,
 		new LineBasicMaterial({ color: edge, transparent: true, opacity }),
 	);
 	body.position.set(...at);

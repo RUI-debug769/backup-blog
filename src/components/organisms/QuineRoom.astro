@@ -3,24 +3,29 @@ import RoomPlate from "@components/molecules/RoomPlate.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { url } from "@utils/url-utils";
+import firstFrameScript from "@utils/room-first-frame.js?raw";
+
+const stillLabel = `2D · ${i18n(I18nKey.roomStillView)}`;
+const optimized = "/assets/room/optimized";
 ---
 
 <quine-room
 	class="quine-room"
-	data-model={url("/assets/room/atelier-seated.glb")}
+	data-start-model={url("/assets/room/atelier-seated-start.glb")}
+	data-model={url(`${optimized}/atelier-seated.glb`)}
 	data-wall={url("/assets/room/materials/wall.webp")}
 	data-floor={url("/assets/room/materials/floor.webp")}
 	data-wood={url("/assets/room/materials/walnut.webp")}
-	data-shelf={url("/assets/room/props/wooden-bookshelf.glb")}
-	data-books={url("/assets/room/props/bound-books.glb")}
-	data-book-kit={url("/assets/room/props/book-kit.glb")}
-	data-desk={url("/assets/room/props/metal-desk.glb")}
-	data-chair={url("/assets/room/props/chair-kit.glb")}
-	data-lamp={url("/assets/room/props/enamel-lamp.glb")}
-	data-monitors={url("/assets/room/props/monitor-kit.glb")}
-	data-peripherals={url("/assets/room/props/desktop-input.glb")}
-	data-tower={url("/assets/room/props/work-tower.glb")}
-	data-server={url("/assets/room/props/server-cabinet.glb")}
+	data-shelf={url(`${optimized}/wooden-bookshelf.glb`)}
+	data-books={url(`${optimized}/bound-books.glb`)}
+	data-book-kit={url(`${optimized}/book-kit.glb`)}
+	data-desk={url(`${optimized}/metal-desk.glb`)}
+	data-chair={url(`${optimized}/chair-kit.glb`)}
+	data-lamp={url(`${optimized}/enamel-lamp.glb`)}
+	data-monitors={url(`${optimized}/monitor-kit.glb`)}
+	data-peripherals={url(`${optimized}/desktop-input.glb`)}
+	data-tower={url(`${optimized}/work-tower.glb`)}
+	data-server={url(`${optimized}/server-cabinet.glb`)}
 	data-poster-one={url("/assets/room/prints/banner-11.webp")}
 	data-poster-two={url("/assets/room/prints/banner-6.webp")}
 	data-poster-three={url("/assets/room/prints/banner-15.webp")}
@@ -32,14 +37,15 @@ import { url } from "@utils/url-utils";
 		aria-label={i18n(I18nKey.roomViewLabel)}
 		tabindex="-1"
 	></canvas>
+	<canvas class="room-first-canvas" data-room-first-canvas aria-hidden="true"></canvas>
 	<RoomPlate />
 	<div class="room-controls" data-room-controls>
 		<button
 			type="button"
 			class="room-quality room-control m3-state-layer"
-			aria-label={i18n(I18nKey.roomStillView)}
+			aria-label={stillLabel}
 			data-room-quality
-			data-still-label={i18n(I18nKey.roomStillView)}
+			data-still-label={stillLabel}
 			data-3d-label={i18n(I18nKey.roomEnable3d)}
 			hidden
 		>
@@ -51,6 +57,8 @@ import { url } from "@utils/url-utils";
 		</a>
 	</div>
 </quine-room>
+
+<script is:inline type="module" async set:html={firstFrameScript}></script>
 
 <style>
 
@@ -68,7 +76,7 @@ import { url } from "@utils/url-utils";
 	}
 
 
-	.room-canvas {
+	.room-canvas, .room-first-canvas {
 		position: absolute;
 		inset: 0;
 		width: 100%;
@@ -76,6 +84,14 @@ import { url } from "@utils/url-utils";
 		display: block;
 		visibility: hidden;
 		touch-action: none;
+	}
+
+	.quine-room[data-first-frame="ready"]:not([data-render="ready"], [data-render="still"], [data-render="fallback"]) .room-first-canvas {
+		visibility: visible;
+	}
+	:global(html.room-depth-start) .quine-room:not([data-render="still"], [data-render="fallback"]) :global([data-room-poster]),
+	.quine-room[data-first-frame="ready"]:not([data-render="still"], [data-render="fallback"]) :global([data-room-poster]) {
+		display: none;
 	}
 
 	.quine-room[data-render="ready"] .room-canvas { visibility: visible; }
@@ -92,6 +108,7 @@ import { url } from "@utils/url-utils";
 		--room-control-ink: #cafff5;
 		--room-control-edge: #6debd7;
 		--room-control-glass: repeating-linear-gradient(180deg, #041b20 0 3px, #08262b 3px 4px);
+		--room-control-cut: polygon(11% 0, 100% 0, 100% 69%, 89% 100%, 0 100%, 0 28%);
 		--exit-x: 82.6%;
 		--exit-y: 82.4%;
 		position: absolute;
@@ -111,7 +128,9 @@ import { url } from "@utils/url-utils";
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		inline-size: 100%;
 		min-block-size: 48px;
+		padding: 0;
 		border: 0;
 		color: var(--room-control-ink);
 		background: transparent;
@@ -122,35 +141,46 @@ import { url } from "@utils/url-utils";
 	.room-control::after {
 		content: "";
 		position: absolute;
-		inset: var(--control-inset, 7px 0);
-		clip-path: var(--control-shape, polygon(11% 0, 100% 0, 100% 69%, 89% 100%, 0 100%, 0 28%));
+		inset: 7px 0;
+		clip-path: var(--room-control-cut);
 		background: var(--room-control-glass);
-		border: 1px solid var(--control-edge, var(--room-control-edge));
+		border: 1px solid var(--room-control-edge);
 		z-index: -2;
 		pointer-events: none;
 	}
 
 	.room-control::before {
-		inset: var(--control-inset, 7px 0);
-		clip-path: var(--control-shape, polygon(11% 0, 100% 0, 100% 69%, 89% 100%, 0 100%, 0 28%));
+		inset: 7px 0;
+		clip-path: var(--room-control-cut);
 	}
 
 	.room-quality {
-		--control-edge: color-mix(in srgb, var(--room-control-edge) 76%, transparent);
 		position: absolute;
 		inset-inline-end: 0;
 		inset-block-end: 100%;
-		inline-size: 100%;
-		padding: 0;
 	}
 	.room-quality[hidden],
 	.room-quality-label--live,
 	.quine-room[data-render="still"] .room-quality-label--still { display: none; }
 	.quine-room[data-render="still"] .room-quality-label--live { display: inline; }
 	.room-quality-label {
-		font: italic 700 1.3rem / 1 "Room Display", "Arial Black", var(--font-sans, system-ui), sans-serif;
-		letter-spacing: 0.12em;
-		text-shadow: 0 1px #095b57, 0 0 10px #3ce4d3;
+		font: italic 700 1.375rem / 1 "Room Display", "Arial Black", var(--font-sans, system-ui), sans-serif;
+		letter-spacing: 0.065em;
+	}
+	.room-quality-label--still {
+		/* Flat phosphor lettering echoes the terminal screens. */
+		text-shadow: 0 0 8px color-mix(in srgb, var(--room-control-edge) 48%, transparent);
+	}
+	.room-quality-label--live {
+		/* The raised face and stepped edge echo the room's wordmark. */
+		color: #f5e7c6;
+		translate: -1px -1px;
+		text-shadow:
+			0.75px 0.75px #b5946b,
+			1.5px 1.5px #9b7857,
+			2.25px 2.25px #7d5b45,
+			3px 3px #654b3b,
+			0 0 7px color-mix(in srgb, var(--room-control-edge) 30%, transparent);
 	}
 
 	.room-exit-label {
@@ -200,8 +230,7 @@ import { url } from "@utils/url-utils";
 			}, { signal: lifetime.signal });
 
 			const showStill = () => {
-				this.scene?.dispose();
-				this.scene = undefined;
+				this.scene?.setActive(false);
 				this.dataset.render = "still";
 				quality.setAttribute("aria-label", quality.getAttribute("data-3d-label") ?? "");
 				quality.hidden = false;
@@ -210,20 +239,18 @@ import { url } from "@utils/url-utils";
 				this.dataset.render = "loading";
 				quality.setAttribute("aria-label", quality.dataset.stillLabel ?? "");
 				quality.hidden = false;
-				// Give the small, server-rendered room image a chance to paint first.
-				requestAnimationFrame(() => {
-					requestAnimationFrame(() => {
-						if (lifetime.signal.aborted || this.dataset.render !== "loading") return;
-						void import("@utils/room-scene").then(({ mountRoomScene }) => {
-							if (lifetime.signal.aborted || this.dataset.render !== "loading" || this.scene) return;
-							this.scene = mountRoomScene(this, canvas);
-						}).catch(() => {
-							if (lifetime.signal.aborted || this.dataset.render !== "loading") return;
-							this.dataset.render = "fallback";
-							if (document.activeElement === quality) exit?.focus();
-							quality.hidden = true;
-						});
-					});
+				if (this.scene) {
+					this.scene.setActive(true);
+					return;
+				}
+				void import("@utils/room-scene").then(({ mountRoomScene }) => {
+					if (lifetime.signal.aborted || this.dataset.render !== "loading" || this.scene) return;
+					this.scene = mountRoomScene(this, canvas);
+				}).catch(() => {
+					if (lifetime.signal.aborted || this.dataset.render !== "loading") return;
+					this.dataset.render = "fallback";
+					if (document.activeElement === quality) exit?.focus();
+					quality.hidden = true;
 				});
 			};
 			quality.addEventListener("click", () => {

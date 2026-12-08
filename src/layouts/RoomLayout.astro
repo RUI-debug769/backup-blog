@@ -1,0 +1,200 @@
+---
+import Intro from "../components/Intro.astro";
+import {
+	profileConfig,
+	resolveUmamiOptions,
+	siteConfig,
+	umamiConfig,
+} from "@/config";
+import { DARK_MODE, DEFAULT_THEME, LIGHT_MODE } from "../constants/constants";
+import { defaultFavicons } from "../constants/icon";
+import { toAbsoluteUrl, url } from "@utils/url-utils";
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+const pageTitle = `${title} - ${siteConfig.title}`;
+const lang = siteConfig.lang.replace("_", "-");
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const image = toAbsoluteUrl(
+	siteConfig.ogImage || url("/assets/room/workstation.webp"),
+	canonical,
+);
+const favicons = siteConfig.favicon.length ? siteConfig.favicon : defaultFavicons;
+const umami = resolveUmamiOptions(umamiConfig);
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width" />
+		<script is:inline data-room-module="" define:vars={{
+			autoPlay: import.meta.env.PROD, DARK_MODE, DEFAULT_THEME, LIGHT_MODE,
+			model: url("/assets/room/atelier-seated-start.glb"),
+			desktop: url("/assets/room/first-frame-room.v2.gz"),
+			mobile: url("/assets/room/first-frame-mobile.v2.gz"),
+			desktopAnimated: url("/assets/room/first-frame-room.v3.gz"),
+			mobileAnimated: url("/assets/room/first-frame-mobile.v3.gz"),
+		}}>
+			(() => {
+				const root = document.documentElement;
+				let theme = DEFAULT_THEME;
+				let reduced = false;
+				try {
+					theme = localStorage.getItem("theme") || DEFAULT_THEME;
+					reduced = localStorage.getItem("mc-motion") === "reduced";
+				} catch { /* Private mode can restrict storage. */ }
+				root.classList.toggle("motion-reduced", reduced);
+				root.classList.toggle("dark", theme === DARK_MODE ||
+					(theme !== LIGHT_MODE && matchMedia("(prefers-color-scheme: dark)").matches));
+
+				const explicit = location.hash === "#intro";
+				const navigation = performance.getEntriesByType("navigation")[0];
+				const external = !document.referrer || new URL(document.referrer).origin !== location.origin;
+				const direct = autoPlay && !location.hash && external && (!navigation || navigation.type === "navigate");
+				const animate = !reduced && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+				const intro = (explicit || direct) && animate;
+				if (explicit) history.replaceState(history.state, "", location.pathname + location.search);
+				if (intro) root.classList.add("intro-on");
+				if (navigator.connection?.saveData) return;
+				const sceneUrl = document.currentScript?.dataset.roomModule;
+
+				function preloadScene() {
+					if (!sceneUrl) return;
+					const preload = document.createElement("link");
+					preload.rel = "modulepreload";
+					preload.crossOrigin = "anonymous";
+					preload.fetchPriority = "low";
+					preload.href = sceneUrl;
+					document.head.append(preload);
+				}
+
+				function preloadModel() {
+					const preload = document.createElement("link");
+					preload.rel = "preload";
+					preload.as = "fetch";
+					preload.crossOrigin = "anonymous";
+					preload.href = model;
+					document.head.append(preload);
+				}
+
+				if (!window.DecompressionStream || !window.WebGL2RenderingContext) {
+					preloadModel();
+					preloadScene();
+					return;
+				}
+
+				// Have the depth scene ready even if the visitor dismisses the intro.
+				root.classList.add("room-depth-start");
+				const portrait = matchMedia("(max-aspect-ratio: 4/5)").matches;
+				const packet = portrait ? (animate ? mobileAnimated : mobile) : (animate ? desktopAnimated : desktop);
+				let acceptFrame;
+				let frameAvailable = false;
+				const data = new Promise(resolve => { acceptFrame = resolve; });
+				const screens = fetch(packet, { priority: "high" })
+					.then(async response => {
+						if (!response.ok || !response.body) throw new Error("Room depth unavailable");
+						const decoded = response.body.pipeThrough(new DecompressionStream("gzip"));
+						const reader = decoded.getReader();
+						const buffer = new Uint8Array(256 * 1024);
+						const header = new DataView(buffer.buffer);
+						let length = 0;
+						let frameEnd = 0;
+
+						try {
+							for (;;) {
+								const { done, value } = await reader.read();
+								if (done) break;
+								buffer.set(value, length);
+								length += value.length;
+								if (!frameEnd && length >= 8) {
+									const vertices = header.getUint16(0, true) * header.getUint16(2, true);
+									frameEnd = 8 + header.getUint32(4, true) + vertices * 2;
+								}
+								// The snapshot and depth mesh precede the optional screen atlas.
+								if (!frameAvailable && frameEnd && length >= frameEnd) {
+									frameAvailable = true;
+									acceptFrame(buffer.slice(0, frameEnd).buffer);
+								}
+							}
+						} finally {
+							reader.releaseLock();
+						}
+						if (!frameAvailable) throw new Error("Incomplete room depth");
+						return length > frameEnd ? buffer.slice(frameEnd, length).buffer : null;
+					}).then(atlas => {
+						// Overlap the character transfer with loading the full renderer.
+						if (document.querySelector("quine-room")?.dataset.render !== "still") preloadModel();
+						return atlas;
+					}).catch(() => {
+						if (!frameAvailable) {
+							acceptFrame(null);
+							root.classList.remove("room-depth-start");
+						}
+						return null;
+					});
+				window.roomFirstFrame = {
+					portrait,
+					data,
+					screens,
+				};
+				preloadScene();
+				setTimeout(() => {
+					if (!document.querySelector('quine-room[data-first-frame="ready"]')) root.classList.remove("room-depth-start");
+				}, 850);
+			})();
+		</script>
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		<meta name="author" content={profileConfig.name} />
+		<link rel="canonical" href={canonical.href} />
+		<meta property="og:site_name" content={siteConfig.title} />
+		<meta property="og:url" content={canonical.href} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:image" content={image} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={image} />
+		{favicons.map(favicon => (
+			<link rel="icon"
+				href={favicon.src.startsWith("/") ? url(favicon.src) : favicon.src}
+				sizes={favicon.sizes}
+				media={favicon.theme && `(prefers-color-scheme: ${favicon.theme})`}
+			/>
+		))}
+		{umami?.websiteId && umami.scriptUrl && (
+			<script is:inline async src={umami.scriptUrl} data-website-id={umami.websiteId} data-auto-track="true"></script>
+		)}
+	</head>
+	<body>
+		<Intro />
+		<main id="swup-container" data-immersive>
+			<slot />
+		</main>
+	</body>
+</html>
+
+<style is:global>
+	@import "../styles/state-layer.css" layer(components);
+
+	:root {
+		/* This document only needs the motion tokens used by the room and intro. */
+		--m3e-duration-short: 150ms;
+		--m3e-duration-long: 400ms;
+		--m3e-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+		background: #040710;
+		font-size: 14px;
+	}
+	@media (min-width: 768px) {
+		:root { font-size: 16px; }
+	}
+	body { margin: 0; }
+	*, ::before, ::after { box-sizing: border-box; }
+</style>

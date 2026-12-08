@@ -28,27 +28,28 @@ import {
 	WebGLRenderer,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { prefersReducedMotion } from "./motion";
-import { godelStream } from "./room-godel";
-import { box, line, palette, type Position } from "./room-geometry";
-import { bookcases, instrument, shelvedBooks } from "./room-detail";
-import { finishWorkstationPanels, workstationPanels } from "./room-workstation";
 import { deskMug, loadRoomPrint, wallPosters } from "./room-art";
+import { batchRoomProp } from "./room-batching";
+import { bookcases, instrument, shelvedBooks } from "./room-detail";
+import { box, line, type Position, palette } from "./room-geometry";
+import { godelStream } from "./room-godel";
+import { fitCaseLight, fitServerCabinet } from "./room-hardware";
 import {
 	pendantPosition,
+	type RoomSurfaces,
 	roomLighting,
 	roomSurfaces,
 	roomSurvey,
-	type RoomSurfaces,
 	roomWireScan,
 } from "./room-render";
 import { roomWorkflow } from "./room-workflow";
-import { fitCaseLight, fitServerCabinet } from "./room-hardware";
-import { batchRoomProp } from "./room-batching";
+import { finishWorkstationPanels, workstationPanels } from "./room-workstation";
 
 export interface RoomScene {
+	setActive(active: boolean): void;
 	dispose(): void;
 }
 
@@ -525,6 +526,7 @@ export function mountRoomScene(
 	renderer.shadowMap.type = PCFShadowMap;
 	renderer.shadowMap.autoUpdate = false;
 	renderer.shadowMap.needsUpdate = true;
+	const canWarmShaders = renderer.extensions.has("KHR_parallel_shader_compile");
 
 	const scene = new Scene();
 	scene.matrixWorldAutoUpdate = false;
@@ -604,10 +606,12 @@ export function mountRoomScene(
 	let reduced = prefersReducedMotion();
 	let onScreen = false;
 	let contextReady = true;
+	let active = true;
 	let ready = false;
 	let presented = false;
-	let peripheralTimer = 0;
+	let peripheralFrame = 0;
 	let peripheralStarted = false;
+	let worldDirty = false;
 	let interactUntil = 0;
 	let assessAfter = Number.POSITIVE_INFINITY;
 	let slowTime = 0;
@@ -641,6 +645,10 @@ export function mountRoomScene(
 	}
 
 	function render() {
+		if (worldDirty) {
+			scene.updateMatrixWorld(true);
+			worldDirty = false;
+		}
 		// The lens moves a little while the gaze drifts independently past the desk.
 		const drift = reduced ? 0 : Math.sin(clock * 0.28);
 		const lift = reduced ? 0 : Math.sin(clock * 0.37);
@@ -673,6 +681,7 @@ export function mountRoomScene(
 			!width ||
 			!height ||
 			!ready ||
+			!active ||
 			!contextReady ||
 			!onScreen ||
 			document.hidden ||
@@ -728,10 +737,14 @@ export function mountRoomScene(
 		presented = true;
 		if (root.dataset.render === "loading") {
 			root.dataset.render = "ready";
-			if (!peripheralStarted) {
+		}
+		if (!peripheralStarted && !peripheralFrame) {
+			peripheralFrame = requestAnimationFrame(() => {
+				peripheralFrame = 0;
+				if (!active || signal.aborted) return;
 				peripheralStarted = true;
-				peripheralTimer = window.setTimeout(() => void loadPeripherals(), 120);
-			}
+				void loadDetails();
+			});
 		}
 		if (!reduced) invalidate();
 	}
@@ -741,6 +754,7 @@ export function mountRoomScene(
 		if (
 			!frame &&
 			ready &&
+			active &&
 			contextReady &&
 			onScreen &&
 			!document.hidden &&
@@ -803,7 +817,7 @@ export function mountRoomScene(
 
 	function configureMotion() {
 		reduced = prefersReducedMotion();
-		canvas.tabIndex = reduced || !contextReady ? -1 : 0;
+		canvas.tabIndex = reduced || !contextReady || !active ? -1 : 0;
 		if (reduced) {
 			clearPointer();
 			sight.set(0, 0);
@@ -816,7 +830,7 @@ export function mountRoomScene(
 	}
 
 	function point(event: PointerEvent) {
-		if (!event.isPrimary) return;
+		if (!event.isPrimary || !active) return;
 		const bounds = canvas.getBoundingClientRect();
 		const x = Math.max(
 			-1,
@@ -904,7 +918,7 @@ export function mountRoomScene(
 		(event) => {
 			event.preventDefault();
 			contextReady = false;
-			root.dataset.render = "fallback";
+			if (active) root.dataset.render = "fallback";
 			canvas.tabIndex = -1;
 			controls?.style.removeProperty("--exit-x");
 			controls?.style.removeProperty("--exit-y");
@@ -917,7 +931,7 @@ export function mountRoomScene(
 			contextReady = true;
 			renderer.shadowMap.needsUpdate = true;
 			workflow.refresh();
-			root.dataset.render = presented ? "ready" : "loading";
+			if (active) root.dataset.render = "loading";
 			resize();
 			configureMotion();
 		},
@@ -928,41 +942,46 @@ export function mountRoomScene(
 	resize();
 	root.dataset.render = "loading";
 	root.dataset.quality = "full";
-	const modelUrl = root.dataset.model;
 	root.dataset.character = "loading";
 	const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 	root.dataset.props = "loading";
+	function refreshDetails() {
+		worldDirty = true;
+		renderer.shadowMap.needsUpdate = true;
+		invalidate();
+	}
+
 	const load = async (
 		url: string | undefined,
 		place: (model: Group) => void,
+		priority: RequestPriority = "low",
 	) => {
-		if (!url) return;
+		if (!url) return false;
 		try {
-			const response = await fetch(url, { signal });
-			if (!response.ok) return;
+			const response = await fetch(url, { signal, priority });
+			if (!response.ok) return false;
 			const { scene: model } = await loader.parseAsync(
 				await response.arrayBuffer(),
 				"",
 			);
-			return () => {
-				if (signal.aborted) {
-					disposeWorld(model, workflow);
-					return false;
-				}
-				model.traverse((object) => {
-					if (object instanceof Mesh)
-						object.castShadow = object.receiveShadow = true;
-				});
-				try {
-					place(model);
-					return true;
-				} catch {
-					if (!model.parent) disposeWorld(model, workflow);
-					return false;
-				}
-			};
+			if (signal.aborted) {
+				disposeWorld(model, workflow);
+				return false;
+			}
+			model.traverse((object) => {
+				if (object instanceof Mesh)
+					object.castShadow = object.receiveShadow = true;
+			});
+			try {
+				place(model);
+				refreshDetails();
+				return true;
+			} catch {
+				if (!model.parent) disposeWorld(model, workflow);
+				return false;
+			}
 		} catch {
-			return;
+			return false;
 		}
 	};
 
@@ -1022,10 +1041,14 @@ export function mountRoomScene(
 				chairFrame.visible = false;
 				batchRoomProp(model);
 			}),
-			load(root.dataset.monitors, (model) => {
-				finishWorkstationPanels(model, panels);
-				for (const { panel } of panels) scan.outline(panel);
-			}),
+			load(
+				root.dataset.monitors,
+				(model) => {
+					finishWorkstationPanels(model, panels);
+					for (const { panel } of panels) scan.outline(panel);
+				},
+				"auto",
+			),
 			load(root.dataset.lamp, (model) => {
 				model.position.set(1.69 - 0.6 * 2.38, 2.47 - 0.7 * 1.028, -1.18);
 				model.scale.set(2.38, 1.028, 2.38);
@@ -1047,10 +1070,9 @@ export function mountRoomScene(
 				batchRoomProp(model);
 			}),
 		]);
-		return props.map((place) => place?.()).every(Boolean);
+		return props.every(Boolean);
 	}
 
-	let primaryPropsReady = false;
 	async function loadPeripherals() {
 		const props = await Promise.all([
 			load(root.dataset.peripherals, (model) => {
@@ -1075,12 +1097,16 @@ export function mountRoomScene(
 				room.add(model);
 				batchRoomProp(model);
 			}),
-			load(root.dataset.bookKit, (model) => {
-				shelvedBooks(
-					model,
-					shelves.map(({ shelf }) => shelf),
-				);
-			}),
+			load(
+				root.dataset.bookKit,
+				(model) => {
+					shelvedBooks(
+						model,
+						shelves.map(({ shelf }) => shelf),
+					);
+				},
+				"auto",
+			),
 			load(root.dataset.tower, (model) => {
 				model.position.set(2.77, -0.015, -1.43);
 				model.rotation.y = -0.09;
@@ -1108,26 +1134,23 @@ export function mountRoomScene(
 						paper.map = paper.emissiveMap = image;
 						paper.needsUpdate = true;
 						frame.visible = true;
+						refreshDetails();
 					},
 				),
 			),
 			loadRoomPrint(root.dataset.mug, signal, (image) => {
 				mug.applyArt(image);
+				refreshDetails();
 			}),
 		]);
-		const installed = props.map((part) =>
-			typeof part === "function" ? part() : part,
-		);
-		if (signal.aborted) return;
-		root.dataset.props =
-			primaryPropsReady && installed.every(Boolean) ? "ready" : "fallback";
-		scene.updateMatrixWorld(true);
-		renderer.shadowMap.needsUpdate = true;
-		assessAfter = performance.now() + 600;
-		invalidate();
+		return props.every(Boolean);
 	}
 
-	async function loadCharacter() {
+	let character: Group | undefined;
+	async function loadCharacter(
+		modelUrl: string | undefined,
+		detail: "preview" | "ready",
+	) {
 		if (!modelUrl) throw new Error("Missing room character URL");
 		const response = await fetch(modelUrl, { signal });
 		if (!response.ok) throw new Error("Room character request failed");
@@ -1139,6 +1162,11 @@ export function mountRoomScene(
 		}
 		// The export is seat-aligned. Its +Z front points toward the desk here.
 		workflow.setCharacter(model);
+		if (character) {
+			character.removeFromParent();
+			disposeWorld(character, workflow);
+		}
+		character = model;
 		model.position.y = -0.014;
 		model.rotation.y = Math.PI;
 		model.traverse((object) => {
@@ -1146,30 +1174,51 @@ export function mountRoomScene(
 				object.castShadow = object.receiveShadow = true;
 		});
 		chair.add(model);
+		scene.updateMatrixWorld(true);
 		renderer.shadowMap.needsUpdate = true;
-		root.dataset.character = "ready";
+		root.dataset.character = detail;
+		if (detail === "preview" && canWarmShaders)
+			await renderer.compileAsync(model, camera, scene);
 		invalidate();
 	}
-	const character = loadCharacter().catch(() => {
-		if (signal.aborted) return;
-		root.dataset.character = "unavailable";
-		workflow.modelFailed();
-	});
-	void Promise.all([loadPrimary(), surfaces.ready, character]).then(
-		([props]) => {
-			if (signal.aborted) return;
-			primaryPropsReady = props;
-			ready = true;
-			scene.updateMatrixWorld(true);
-			renderer.shadowMap.needsUpdate = true;
+	async function loadDetails() {
+		void loadCharacter(root.dataset.model, "ready").catch(() => {
+			if (signal.aborted || character) return;
+			root.dataset.character = "unavailable";
+			workflow.modelFailed();
 			invalidate();
-		},
-	);
+		});
+		const loaded = await Promise.all([loadPrimary(), loadPeripherals()]);
+		if (signal.aborted) return;
+		root.dataset.props = loaded.every(Boolean) ? "ready" : "fallback";
+		assessAfter = performance.now() + 600;
+		refreshDetails();
+	}
+	// Let the GPU build the room materials while the first character is in flight.
+	// A failed preload or unsupported extension still uses the standard draw path.
+	void Promise.allSettled([
+		loadCharacter(root.dataset.startModel, "preview"),
+		canWarmShaders ? renderer.compileAsync(scene, camera) : undefined,
+	]).then(() => {
+		if (signal.aborted) return;
+		ready = true;
+		scene.updateMatrixWorld(true);
+		invalidate();
+	});
 
 	return {
+		setActive(value) {
+			active = value;
+			cancelAnimationFrame(frame);
+			frame = 0;
+			lastFrame = nextFrame = 0;
+			canvas.tabIndex = value && !reduced && contextReady ? 0 : -1;
+			if (value && !contextReady) root.dataset.render = "fallback";
+			invalidate();
+		},
 		dispose() {
 			cancelAnimationFrame(frame);
-			clearTimeout(peripheralTimer);
+			cancelAnimationFrame(peripheralFrame);
 			events.abort();
 			canvas.tabIndex = -1;
 			controls?.style.removeProperty("--exit-x");

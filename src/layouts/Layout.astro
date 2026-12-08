@@ -3,7 +3,6 @@ import { Font } from "astro:assets";
 import Snackbar from "@components/atoms/overlay/Snackbar.svelte";
 import ConfigCarrier from "@components/system/ConfigCarrier.astro";
 import UmamiRuntime from "@components/system/UmamiRuntime.astro";
-import Intro from "../components/Intro.astro";
 import Live2DWidget from "../components/Live2DWidget.astro";
 	import GrayScott from "../components/easter/GrayScott.astro";
 	import Konami from "../components/easter/Konami.astro";
@@ -51,10 +50,9 @@ interface Props {
 	setOGTypeArticle?: boolean;
 	page?: SidebarPage;
 	canonicalPath?: string;
-	immersive?: boolean;
 }
 
-let { title, banner, ogImage, description, lang, setOGTypeArticle, page, canonicalPath, immersive } =
+let { title, banner, ogImage, description, lang, setOGTypeArticle, page, canonicalPath } =
 	Astro.props;
 
 const initialPage =
@@ -122,7 +120,6 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 const homeUrl = url("/");
 const roomUrl = url("/room/");
 const isHome = pathsEqual(Astro.url.pathname, homeUrl);
-const isRoom = pathsEqual(Astro.url.pathname, roomUrl);
 ---
 
 <!DOCTYPE html>
@@ -155,6 +152,21 @@ const isRoom = pathsEqual(Astro.url.pathname, roomUrl);
 		{absoluteOgImage && <meta name="twitter:image" content={absoluteOgImage} />}
 
 		<meta name="viewport" content="width=device-width" />
+		{isHome && (
+			<script is:inline define:vars={{ roomUrl, autoPlay: import.meta.env.PROD }}>
+				(() => {
+					if (location.hash === "#blog") {
+						history.replaceState(history.state, "", location.pathname + location.search);
+						return;
+					}
+					const explicit = location.hash === "#intro";
+					const navigation = performance.getEntriesByType("navigation")[0];
+					const external = !document.referrer || new URL(document.referrer).origin !== location.origin;
+					const direct = autoPlay && !location.hash && external && (!navigation || navigation.type === "navigate");
+					if (explicit || direct) location.replace(`${roomUrl}${location.search}#intro`);
+				})();
+			</script>
+		)}
 		<meta name="generator" content={Astro.generator} />
 		<style is:inline set:html={defaultSchemeStyle}></style>
 		{fontRoleStyle && <style is:inline set:html={fontRoleStyle}></style>}
@@ -226,30 +238,6 @@ const isRoom = pathsEqual(Astro.url.pathname, roomUrl);
 			offset = offset - offset % 4;
 			document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
 		</script>
-		{(isHome || isRoom) && (
-			<script is:inline define:vars={{ isHome, roomUrl, autoPlay: import.meta.env.PROD }}>
-				(() => {
-					if (isHome && location.hash === "#blog") {
-						history.replaceState(history.state, "", location.pathname + location.search);
-						return;
-					}
-					const explicit = location.hash === "#intro";
-					const navigation = performance.getEntriesByType("navigation")[0];
-					const external = !document.referrer || new URL(document.referrer).origin !== location.origin;
-					const direct = autoPlay && !location.hash && external && (!navigation || navigation.type === "navigate");
-					if (!explicit && !direct) return;
-					if (isHome) {
-						location.replace(`${roomUrl}${location.search}#intro`);
-						return;
-					}
-					if (explicit) history.replaceState(history.state, "", location.pathname + location.search);
-					const root = document.documentElement;
-					if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !root.classList.contains("motion-reduced")) {
-						root.classList.add("intro-on");
-					}
-				})();
-			</script>
-		)}
 		<style define:vars={{
 			configHue,
 			'page-width': resolvePageWidth(),
@@ -268,14 +256,9 @@ const isRoom = pathsEqual(Astro.url.pathname, roomUrl);
 		data-banner-has-desktop={String(hasDesktopBanner)}
 		data-banner-has-mobile={String(hasMobileBanner)}
 	>
-		{isRoom && <Intro />}
-		{!immersive && (
-			<Fragment>
-				<Live2DWidget />
-				<GrayScott />
-				<Konami />
-			</Fragment>
-		)}
+		<Live2DWidget />
+		<GrayScott />
+		<Konami />
 		<ConfigCarrier></ConfigCarrier>
 		{umamiOptions && <UmamiRuntime />}
 		{textureEnabled && (
@@ -285,7 +268,7 @@ const isRoom = pathsEqual(Astro.url.pathname, roomUrl);
 				aria-hidden="true"
 			></div>
 		)}
-		{!immersive && <Snackbar client:only="svelte" />}
+		<Snackbar client:only="svelte" />
 		<slot />
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
 	</body>

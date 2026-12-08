@@ -48,8 +48,17 @@ export function roomCharacterPreview(width: number, height: number) {
 	let compact = false;
 	let triangles = 0;
 	let previousView: CharacterView | undefined;
+	let previewRequested = false;
 
 	function setModel(model: Group) {
+		worker?.terminate();
+		worker = undefined;
+		preview?.light.dispose();
+		preview = undefined;
+		previewRequested = false;
+		actor.clear();
+		parts.length = 0;
+		triangles = 0;
 		const copy = model.clone();
 		const bounds = new Box3().setFromObject(copy);
 		const center = bounds.getCenter(new Vector3());
@@ -129,7 +138,6 @@ export function roomCharacterPreview(width: number, height: number) {
 		}
 	}
 
-	let previewRequested = false;
 	function render(
 		renderer: WebGLRenderer,
 		time: number,

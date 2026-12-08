@@ -154,7 +154,7 @@ export function workstationPanels(
 
 		const placeholder = box(
 			panel,
-			[0, 0, -0.012],
+			[0, 0, -0.012 * scale],
 			[0.62 * scale, 0.37 * scale, 0.045 * scale],
 			0x242c34,
 			palette.outline,

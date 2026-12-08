@@ -2,13 +2,12 @@
 import QuineRoom from "@components/organisms/QuineRoom.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
+import RoomLayout from "@layouts/RoomLayout.astro";
 ---
 
-<MainGridLayout
+<RoomLayout
 	title={i18n(I18nKey.roomTitle)}
 	description={i18n(I18nKey.roomDescription)}
-	immersive
 >
 	<QuineRoom />
-</MainGridLayout>
+</RoomLayout>

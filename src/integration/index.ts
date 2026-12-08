@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -159,6 +160,8 @@ function createMusicSidebarPlugin(
  */
 export function shirones(options: ShironesOptions = {}): AstroIntegration {
 	let paths: ResolvedShironesPaths;
+	let roomModule: string | undefined;
+	let roomAssetPrefix = "/";
 	// Mutable holder shared by config:setup (which builds the registry) and
 	// server:setup (which rebuilds it when an override file changes in dev).
 	const registryRef: OverrideRegistryRef = { overrides: new Map() };
@@ -455,6 +458,40 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 				}
 			},
 
+			"astro:config:done": ({ config }) => {
+				const prefix = config.build.assetsPrefix;
+				roomAssetPrefix =
+					(typeof prefix === "string"
+						? prefix
+						: prefix?.js || prefix?.fallback) || config.base;
+			},
+
+			"astro:build:setup": ({ updateConfig }) => {
+				const entry = normalisePath(
+					join(paths.packageSrc, "utils/room-scene.ts"),
+				);
+				updateConfig({
+					plugins: [
+						{
+							name: "shirones:room-preload",
+							applyToEnvironment: (environment) =>
+								environment.name === "client",
+							generateBundle(_options, bundle) {
+								for (const file of Object.values(bundle)) {
+									if (
+										file.type === "chunk" &&
+										file.moduleIds.some((id) => normalisePath(id) === entry)
+									) {
+										roomModule = file.fileName;
+										break;
+									}
+								}
+							},
+						},
+					],
+				});
+			},
+
 			"astro:server:setup": ({ server }) => {
 				// Editing a config file must invalidate the Node-side bundle
 				// cache in every mode.
@@ -484,6 +521,24 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 			},
 
 			"astro:build:done": async ({ dir, logger }) => {
+				if (roomModule) {
+					// Use the actual client filename, including its cache hash. The
+					// attribute is only present in the room's own inline loader.
+					const marker = 'data-room-module=""';
+					const href = encodeURI(
+						`${roomAssetPrefix.replace(/\/+$/, "")}/${roomModule}`,
+					).replaceAll("&", "&amp;");
+					for (const name of ["room/index.html", "room.html"]) {
+						const destination = new URL(name, dir);
+						if (!existsSync(destination)) continue;
+						const html = await readFile(destination, "utf8");
+						if (!html.includes(marker)) continue;
+						await writeFile(
+							destination,
+							html.replace(marker, () => `data-room-module="${href}"`),
+						);
+					}
+				}
 				// The theme's own repository keeps its `pagefind --site dist` CLI
 				// build step, which honours the repository's `pagefind.yml`
 				// (workers, exclusions, ...). Indexing here as well would build

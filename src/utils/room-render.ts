@@ -2,6 +2,7 @@ import {
 	AdditiveBlending,
 	BufferGeometry,
 	Color,
+	DataTexture,
 	EdgesGeometry,
 	Float32BufferAttribute,
 	Frustum,
@@ -12,8 +13,8 @@ import {
 	Mesh,
 	MeshStandardMaterial,
 	type Object3D,
-	PlaneGeometry,
 	type PerspectiveCamera,
+	PlaneGeometry,
 	PointLight,
 	RepeatWrapping,
 	ShaderMaterial,
@@ -95,6 +96,19 @@ export function roomSurfaces(
 		url: string | undefined;
 		coatings: [MeshStandardMaterial, number, number, number][];
 	}[];
+	// Match the shader variant of the real textures from the first compile.
+	// White color and constant height leave these materials untextured in appearance.
+	const neutral = new DataTexture(Uint8Array.of(255, 255, 255, 255), 1, 1);
+	neutral.colorSpace = SRGBColorSpace;
+	neutral.needsUpdate = true;
+	let neutralUsers = 0;
+	for (const { coatings } of sources) {
+		for (const [material, , , bump] of coatings) {
+			material.map = material.bumpMap = neutral;
+			material.bumpScale = bump;
+			neutralUsers++;
+		}
+	}
 	root.dataset.surfaces = "loading";
 	const ready = Promise.all(
 		sources.map(async ({ url, coatings }) => {
@@ -112,12 +126,11 @@ export function roomSurfaces(
 				texture.colorSpace = SRGBColorSpace;
 				texture.wrapS = texture.wrapT = RepeatWrapping;
 				texture.anisotropy = 4;
-				for (const [i, [material, u, v, bump]] of coatings.entries()) {
+				for (const [i, [material, u, v]] of coatings.entries()) {
 					const map = i ? texture.clone() : texture;
 					map.repeat.set(u, v);
 					material.map = material.bumpMap = map;
-					material.bumpScale = bump;
-					material.needsUpdate = true;
+					if (--neutralUsers === 0) neutral.dispose();
 				}
 				redraw();
 				return true;
@@ -197,6 +210,7 @@ export function roomWireScan(room: Object3D) {
 	const viewport = { value: new Vector2(1, 1) };
 	const probe = { value: new Vector4(0.5, 0.5, 0, 150) };
 	const outlines: LineSegments[] = [];
+	const strokes = new Map<string, ShaderMaterial>();
 	const scanFrustum = new Frustum();
 	const projection = new Matrix4();
 	let active = false;
@@ -208,22 +222,27 @@ export function roomWireScan(room: Object3D) {
 		)
 			return;
 		const previous = object.material;
-		const color = previous.color.clone().lerp(new Color(0x60eadd), 0.73);
-		object.material = new ShaderMaterial({
-			uniforms: {
-				viewport,
-				probe,
-				stroke: { value: color },
-				opacity: { value: Math.min(1, 0.45 + previous.opacity) },
-			},
-			vertexShader: `
+		const { r, g, b } = previous.color;
+		const opacity = Math.min(1, 0.45 + previous.opacity);
+		const key = `${r},${g},${b},${opacity}`;
+		let material = strokes.get(key);
+		if (!material) {
+			const color = previous.color.clone().lerp(new Color(0x60eadd), 0.73);
+			material = new ShaderMaterial({
+				uniforms: {
+					viewport,
+					probe,
+					stroke: { value: color },
+					opacity: { value: opacity },
+				},
+				vertexShader: `
 				void main() {
 					gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 					// Lift the survey lines a fraction above the corresponding surface.
 					gl_Position.z -= 0.0002 * gl_Position.w;
 				}
 			`,
-			fragmentShader: `
+				fragmentShader: `
 				uniform vec2 viewport;
 				uniform vec4 probe;
 				uniform vec3 stroke;
@@ -237,10 +256,13 @@ export function roomWireScan(room: Object3D) {
 					#include <colorspace_fragment>
 				}
 			`,
-			transparent: true,
-			depthWrite: false,
-			blending: AdditiveBlending,
-		});
+				transparent: true,
+				depthWrite: false,
+				blending: AdditiveBlending,
+			});
+			strokes.set(key, material);
+		}
+		object.material = material;
 		previous.dispose();
 		object.visible = false;
 		outlines.push(object);

@@ -1,0 +1,40 @@
+/* State overlay sits above the control surface and below its label. */
+.m3-state-layer {
+    position: relative;
+    isolation: isolate;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: background-color, color, border-color, box-shadow, opacity, transform;
+    transition-duration: var(--m3e-duration-short);
+    transition-timing-function: var(--m3e-easing-standard);
+}
+.m3-state-layer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--m3e-state-color, var(--on-surface)) var(--m3e-state-hover-alpha, 8%), transparent);
+    opacity: 0;
+    transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard);
+    pointer-events: none;
+}
+.m3-state-layer:hover::before {
+    opacity: 1;
+}
+.m3-state-layer:focus-within::before,
+.m3-state-layer:focus-visible::before {
+    opacity: 1;
+    background: color-mix(in oklab, var(--m3e-state-color, var(--on-surface)) var(--m3e-state-focus-alpha, 10%), transparent);
+}
+.m3-state-layer:active::before {
+    opacity: 1;
+    background: color-mix(in oklab, var(--m3e-state-color, var(--on-surface)) var(--m3e-state-pressed-alpha, 12%), transparent);
+}
+.m3-state-layer:focus-visible {
+    outline: 2px solid var(--m3e-focus-outline, var(--primary));
+    outline-offset: 2px;
+}
+.m3-state-layer[disabled] {
+    pointer-events: none;
+    opacity: 0.38;
+}
