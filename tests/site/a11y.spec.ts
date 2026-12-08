@@ -67,8 +67,6 @@ async function openSitePage(
 		},
 		{ theme, ...(layout ? { "post-list-mode": layout } : {}) },
 	);
-	// intro 在测试中自然出现：其根元素永久 aria-hidden、SKIP 按钮 tabindex=-1
-	// （见 Intro.astro / commit 80fc301），装饰性遮罩不进 AT 树，axe 不会报 region 违规。
 	await page.route("https://api.github.com/**", (route) =>
 		route.fulfill({
 			status: 200,
@@ -76,7 +74,8 @@ async function openSitePage(
 			body: JSON.stringify(GITHUB_MOCK),
 		}),
 	);
-	await page.goto(path, { waitUntil: "domcontentloaded" });
+	// Test the reading page reached after the room's Skip link.
+	await page.goto(path === "/" ? "/#blog" : path, { waitUntil: "domcontentloaded" });
 	// 等待配色就绪（默认配色为静态 CSS；非默认配色由 HCT 写入 :root）
 	await page.waitForFunction(() => {
 		const root = document.documentElement;

@@ -8,6 +8,7 @@ import {
 	prefersReducedMotion,
 	revealIn,
 } from "@utils/motion";
+import { url } from "@utils/url-utils";
 
 interface FabControllerState {
 	tocOpen: boolean;
@@ -289,9 +290,8 @@ class FabController {
 		}
 	}
 
-	/** 播放开场动画：派发 intro:replay 事件（Intro.astro 监听） */
 	public replayIntro(): void {
-		document.dispatchEvent(new CustomEvent("intro:replay"));
+		window.location.assign(`${url("/room/")}#intro`);
 	}
 
 	public syncPageState(): void {

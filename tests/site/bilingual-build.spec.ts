@@ -24,7 +24,7 @@ for (const edition of [
 	{ base: "/en", label: "Search", path: "/en/posts/" },
 ]) {
 	test(`finds the published article in the ${edition.label} index`, async ({ page }) => {
-		await page.goto(`${edition.base}/`);
+		await page.goto(`${edition.base}/#blog`);
 		await page.locator(".top-app-bar__search-shell button").click();
 		await page.locator("#search-input-desktop").fill("Seedream");
 		const result = page.locator("#search-panel").getByRole("link")
@@ -37,7 +37,7 @@ for (const edition of [
 }
 
 test("switches translations and provides a fallback for the untranslated article", async ({ page }) => {
-	await page.goto("/");
+	await page.goto("/#blog");
 	await expect(page.locator("#featured-posts a")).toHaveCount(3);
 	await page.locator(`#featured-posts a[href="${chineseOnlyPost}"]`).click();
 	await expect(page).toHaveURL(new RegExp(`${chineseOnlyPost}$`));
@@ -73,36 +73,72 @@ test("keeps English report navigation in English", async ({ page }) => {
 test("shows the reading shortcut on a phone and plays the intro on demand", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.setViewportSize({ width: 412, height: 839 });
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "connection", { value: { saveData: true } });
+	});
 	await page.goto(chineseOnlyPost);
 	await expect(page.locator("#intro")).toBeHidden();
-	await page.goto("/");
+	await page.goto("/", { referer: page.url() });
 	const reading = page.getByRole("link", { name: "开始阅读" });
 	await expect(reading).toBeInViewport();
 	const replay = page.getByRole("button", { name: "播放开场" });
 	await replay.click();
-	const skip = page.getByRole("button", { name: "跳过开场" });
-	await expect(skip).toBeFocused();
+	await expect(page.locator("#intro")).toBeFocused();
 	await page.keyboard.press("Escape");
 	await expect(page.locator("#intro")).toBeHidden();
-	await expect(replay).toBeFocused();
+	await expect(page).toHaveURL(/\/room\/$/);
+	await expect(page.getByRole("link", { name: /^Skip/ })).toBeFocused();
+	await page.keyboard.press("Enter");
+	await expect(page).toHaveURL(new URL("/", page.url()).href);
 	await reading.click();
 	await expect(page.locator("#featured-posts")).toBeInViewport();
 });
 
-test("reveals the room as the last scene of the opening", async ({ page }) => {
+test("opens a wordless comic from the homepage, then waits in the room for Skip", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.addInitScript(() => {
 		Object.defineProperty(navigator, "connection", { value: { saveData: true } });
 	});
-	await page.goto("/#intro");
-	await expect(page.locator("#intro")).toHaveClass(/scene-manga/, { timeout: 15_000 });
-	await expect(page.locator("#intro")).toHaveClass(/scene-room/, { timeout: 18_000 });
+	await page.goto("/", { referer: "https://example.com/", waitUntil: "commit" });
 	await expect(page).toHaveURL(/\/room\/$/);
+	const comic = page.locator(".scene-manga .sr-manga");
+	await expect(comic).toBeVisible({ timeout: 12_000 });
+	await expect(comic).toHaveText("");
+	await expect(comic.locator("img")).toHaveAttribute("src", /intro-manga-ink\.webp$/);
+	await expect(page.getByRole("link", { name: /^Skip/ })).toHaveCount(0);
+	await expect(page.locator("#intro")).toBeHidden();
 	await expect(page.getByRole("button", { name: "启用 3D" })).toBeVisible();
+	const skip = page.getByRole("link", { name: /^Skip/ });
+	await expect(skip).not.toBeFocused();
+	await skip.click();
+	await expect(page).toHaveURL(new URL("/", page.url()).href);
+	await expect(page.getByRole("link", { name: "开始阅读" })).toBeVisible();
+	await page.reload();
+	await expect(page.locator("#intro")).toHaveCount(0);
+});
+
+test("direct room URLs use the portrait comic on a phone and reveal the same room", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "connection", { value: { saveData: true } });
+	});
+	await page.goto("/room/");
+	const image = page.locator(".scene-manga [data-intro-image]");
+	await expect(image).toBeVisible({ timeout: 12_000 });
+	await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.currentSrc))
+		.toMatch(/intro-manga-ink-mobile\.webp$/);
+	await expect(page.locator("#intro")).toBeHidden();
+	await expect(page).toHaveURL(/\/room\/$/);
+	await expect(page.getByRole("link", { name: /^Skip/ })).toBeVisible();
 });
 
 test("opens the localized room directly when motion is reduced", async ({ page }) => {
-	await page.goto("/en/#intro");
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/en/", { waitUntil: "commit" });
 	await expect(page).toHaveURL(/\/en\/room\/$/);
 	await expect(page.locator("quine-room")).toBeVisible();
+	await expect(page.locator("#intro")).toBeHidden();
+	await page.getByRole("link", { name: /^Skip/ }).click();
+	await expect(page).toHaveURL(/\/en\/$/);
 });

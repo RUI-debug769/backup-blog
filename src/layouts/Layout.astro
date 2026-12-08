@@ -119,6 +119,10 @@ const siteLang = lang.replace("_", "-");
 const fontRoleStyle = createFontRoleStyle(resolvedFontOptions);
 const configuredFontRoles = getConfiguredFontRoles(resolvedFontOptions);
 const defaultSchemeStyle = createDefaultSchemeStyle();
+const homeUrl = url("/");
+const roomUrl = url("/room/");
+const isHome = pathsEqual(Astro.url.pathname, homeUrl);
+const isRoom = pathsEqual(Astro.url.pathname, roomUrl);
 ---
 
 <!DOCTYPE html>
@@ -222,6 +226,30 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 			offset = offset - offset % 4;
 			document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
 		</script>
+		{(isHome || isRoom) && (
+			<script is:inline define:vars={{ isHome, roomUrl, autoPlay: import.meta.env.PROD }}>
+				(() => {
+					if (isHome && location.hash === "#blog") {
+						history.replaceState(history.state, "", location.pathname + location.search);
+						return;
+					}
+					const explicit = location.hash === "#intro";
+					const navigation = performance.getEntriesByType("navigation")[0];
+					const external = !document.referrer || new URL(document.referrer).origin !== location.origin;
+					const direct = autoPlay && !location.hash && external && (!navigation || navigation.type === "navigate");
+					if (!explicit && !direct) return;
+					if (isHome) {
+						location.replace(`${roomUrl}${location.search}#intro`);
+						return;
+					}
+					if (explicit) history.replaceState(history.state, "", location.pathname + location.search);
+					const root = document.documentElement;
+					if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !root.classList.contains("motion-reduced")) {
+						root.classList.add("intro-on");
+					}
+				})();
+			</script>
+		)}
 		<style define:vars={{
 			configHue,
 			'page-width': resolvePageWidth(),
@@ -240,10 +268,9 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		data-banner-has-desktop={String(hasDesktopBanner)}
 		data-banner-has-mobile={String(hasMobileBanner)}
 	>
+		{isRoom && <Intro />}
 		{!immersive && (
 			<Fragment>
-				{/* 自指开场遮罩与彩蛋在 Swup 容器外初始化一次。 */}
-				<Intro />
 				<Live2DWidget />
 				<GrayScott />
 				<Konami />

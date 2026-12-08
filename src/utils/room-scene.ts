@@ -517,7 +517,6 @@ export function mountRoomScene(
 	root: HTMLElement,
 	canvas: HTMLCanvasElement,
 	onSlow: () => void,
-	revealCompleteRoom = false,
 ): RoomScene {
 	const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
 	renderer.setClearColor(new Color(palette.air), 0);
@@ -617,6 +616,31 @@ export function mountRoomScene(
 	const scales = [1, 0.78, 0.56];
 	let lastPointer: { x: number; at: number } | undefined;
 
+	function introCoversRoom() {
+		const { classList } = document.documentElement;
+		return (
+			classList.contains("intro-on") && !classList.contains("intro-releasing")
+		);
+	}
+
+	function projectRoomControls() {
+		if (!controls) return;
+		portalScreen
+			.set(portal.position.x, 0.64, portal.position.z)
+			.project(camera);
+		const padding = width <= 540 ? 56 : 69;
+		const x = Math.min(
+			width - padding,
+			Math.max(padding, (portalScreen.x + 1) * width * 0.5),
+		);
+		const y = Math.min(
+			height - 27,
+			Math.max(27, (1 - portalScreen.y) * height * 0.5),
+		);
+		controls.style.setProperty("--exit-x", `${Math.round(x)}px`);
+		controls.style.setProperty("--exit-y", `${Math.round(y)}px`);
+	}
+
 	function render() {
 		// The lens moves a little while the gaze drifts independently past the desk.
 		const drift = reduced ? 0 : Math.sin(clock * 0.28);
@@ -633,23 +657,8 @@ export function mountRoomScene(
 		);
 		camera.lookAt(lookAt);
 		camera.updateMatrixWorld();
-
-		if (controls) {
-			portalScreen
-				.set(portal.position.x, 0.64, portal.position.z)
-				.project(camera);
-			const padding = width <= 540 ? 56 : 69;
-			const x = Math.min(
-				width - padding,
-				Math.max(padding, (portalScreen.x + 1) * width * 0.5),
-			);
-			const y = Math.min(
-				height - 27,
-				Math.max(27, (1 - portalScreen.y) * height * 0.5),
-			);
-			controls.style.setProperty("--exit-x", `${x.toFixed(1)}px`);
-			controls.style.setProperty("--exit-y", `${y.toFixed(1)}px`);
-		}
+		if (controls && !controls.matches(":hover, :focus-within"))
+			projectRoomControls();
 
 		stream.uniforms.clock.value = reduced ? 0 : clock;
 		stream.uniforms.wake.value.copy(wake);
@@ -667,7 +676,8 @@ export function mountRoomScene(
 			!ready ||
 			!contextReady ||
 			!onScreen ||
-			document.hidden
+			document.hidden ||
+			(presented && introCoversRoom())
 		)
 			return;
 		const interacting = now < interactUntil;
@@ -729,7 +739,15 @@ export function mountRoomScene(
 	}
 
 	function invalidate() {
-		if (!frame && ready && contextReady && onScreen && !document.hidden) {
+		// Paint the first frame behind the room's own intro, then pause until the curtain lifts.
+		if (
+			!frame &&
+			ready &&
+			contextReady &&
+			onScreen &&
+			!document.hidden &&
+			(!presented || !introCoversRoom())
+		) {
 			frame = requestAnimationFrame(animate);
 		}
 	}
@@ -772,6 +790,12 @@ export function mountRoomScene(
 		portal.position.set(portrait ? 1.13 : 2.3, 0, portrait ? 2.31 : -0.15);
 		camera.fov = portrait ? 67 : 53;
 		camera.updateProjectionMatrix();
+		if (contextReady) {
+			camera.position.copy(origin);
+			camera.lookAt(gaze);
+			camera.updateMatrixWorld();
+			projectRoomControls();
+		}
 		setResolution();
 		stream.uniforms.frameAspect.value = camera.aspect;
 		stream.uniforms.portrait.value = portrait ? 1 : 0;
@@ -896,6 +920,7 @@ export function mountRoomScene(
 			renderer.shadowMap.needsUpdate = true;
 			workflow.refresh();
 			root.dataset.render = presented ? "ready" : "loading";
+			resize();
 			configureMotion();
 		},
 		{ signal },
@@ -1003,12 +1028,6 @@ export function mountRoomScene(
 				finishWorkstationPanels(model, panels);
 				for (const { panel } of panels) scan.outline(panel);
 			}),
-			load(root.dataset.peripherals, (model) => {
-				model.position.set(-0.66, 1.472, 0.459);
-				model.scale.setScalar(1.74);
-				desk.add(model);
-				keyboard.visible = mouseFrame.visible = false;
-			}),
 			load(root.dataset.lamp, (model) => {
 				model.position.set(1.69 - 0.6 * 2.38, 2.47 - 0.7 * 1.028, -1.18);
 				model.scale.set(2.38, 1.028, 2.38);
@@ -1036,6 +1055,12 @@ export function mountRoomScene(
 	let primaryPropsReady = false;
 	async function loadPeripherals() {
 		const props = await Promise.all([
+			load(root.dataset.peripherals, (model) => {
+				model.position.set(-0.66, 1.472, 0.459);
+				model.scale.setScalar(1.74);
+				desk.add(model);
+				keyboard.visible = mouseFrame.visible = false;
+			}),
 			load(root.dataset.shelf, (model) => {
 				model.scale.set(1.34, 1.74, 1.27);
 				const twins = [model, model.clone()];
@@ -1133,14 +1158,9 @@ export function mountRoomScene(
 		workflow.modelFailed();
 	});
 	void Promise.all([loadPrimary(), surfaces.ready, character]).then(
-		async ([props]) => {
+		([props]) => {
 			if (signal.aborted) return;
 			primaryPropsReady = props;
-			if (revealCompleteRoom) {
-				peripheralStarted = true;
-				await loadPeripherals();
-				if (signal.aborted) return;
-			}
 			ready = true;
 			scene.updateMatrixWorld(true);
 			renderer.shadowMap.needsUpdate = true;

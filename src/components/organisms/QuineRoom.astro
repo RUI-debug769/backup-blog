@@ -51,7 +51,7 @@ import { url } from "@utils/url-utils";
 			</span>
 			<span data-room-quality-label>{i18n(I18nKey.roomStillView)}</span>
 		</button>
-		<a class="room-exit room-control m3-state-layer" href={url("/")} aria-label={`Skip · ${i18n(I18nKey.backToHome)}`} data-room-exit data-no-swup>
+		<a class="room-exit room-control m3-state-layer" href={`${url("/")}#blog`} aria-label={`Skip · ${i18n(I18nKey.backToHome)}`} data-room-exit data-no-swup>
 			<span class="room-exit-label">SKIP <span aria-hidden="true">⟫</span></span>
 		</a>
 	</div>
@@ -106,6 +106,7 @@ import { url } from "@utils/url-utils";
 		inline-size: 116px;
 		z-index: 2;
 	}
+	:global(html.intro-on) .room-controls { visibility: hidden; }
 
 	.room-control {
 		--m3e-state-color: var(--room-control-ink);
@@ -199,15 +200,15 @@ import { url } from "@utils/url-utils";
 			const quality = this.querySelector<HTMLButtonElement>("[data-room-quality]");
 			const qualityLabel = quality?.querySelector("[data-room-quality-label]");
 			if (!canvas || !quality || !qualityLabel) return;
-			let revealCompleteRoom = location.hash === "#reveal";
-			if (revealCompleteRoom)
+			if (location.hash === "#reveal")
 				history.replaceState(history.state, "", location.pathname + location.search);
 			const lifetime = new AbortController();
 			this.lifetime = lifetime;
 			mountRoomWordmark(this, lifetime.signal);
 			const exit = this.querySelector<HTMLAnchorElement>("[data-room-exit]");
 			window.addEventListener("keydown", (event) => {
-				if (event.key === "Escape" && !event.defaultPrevented) exit?.click();
+				if (event.key === "Escape" && !event.defaultPrevented &&
+					!document.documentElement.classList.contains("intro-on")) exit?.click();
 			}, { signal: lifetime.signal });
 
 			const showStill = () => {
@@ -226,8 +227,7 @@ import { url } from "@utils/url-utils";
 						if (lifetime.signal.aborted || this.dataset.render !== "loading") return;
 						void import("@utils/room-scene").then(({ mountRoomScene }) => {
 							if (lifetime.signal.aborted || this.dataset.render !== "loading" || this.scene) return;
-							this.scene = mountRoomScene(this, canvas, () => { quality.hidden = false; }, revealCompleteRoom);
-							revealCompleteRoom = false;
+							this.scene = mountRoomScene(this, canvas, () => { quality.hidden = false; });
 						}).catch(() => {
 							if (lifetime.signal.aborted || this.dataset.render !== "loading") return;
 							this.dataset.render = "fallback";

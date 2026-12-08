@@ -4,34 +4,23 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { url } from "@utils/url-utils";
 
-interface Props {
-	deferred?: boolean;
-}
-
-const { deferred = false } = Astro.props;
 const words = siteConfig.title.trim().split(/\s+/);
-const Title = deferred ? "div" : "h1";
 const desktop = url("/assets/room/workstation.webp");
 const mobile = url("/assets/room/workstation-mobile.webp");
 ---
 
 <div class="room-plate">
 	<picture class="room-fallback" data-room-poster>
-		<source
-			media="(max-aspect-ratio: 4/5)"
-			srcset={deferred ? undefined : mobile}
-			data-srcset={deferred ? mobile : undefined}
-		/>
+		<source media="(max-aspect-ratio: 4/5)" srcset={mobile} />
 		<img
-			src={deferred ? undefined : desktop}
-			data-src={deferred ? desktop : undefined}
-			alt={deferred ? "" : i18n(I18nKey.roomViewLabel)}
+			src={desktop}
+			alt={i18n(I18nKey.roomViewLabel)}
 			width="1440"
 			height="900"
-			fetchpriority={deferred ? "low" : "high"}
+			fetchpriority="high"
 		/>
 	</picture>
-	<Title class="room-title" lang="en" aria-label={siteConfig.title} data-room-title={!deferred || undefined}>
+	<h1 class="room-title" lang="en" aria-label={siteConfig.title} data-room-title>
 		{words.map((word) => (
 			<span class="room-title-word" aria-hidden="true">
 				{Array.from(word, (letter) => (
@@ -41,7 +30,7 @@ const mobile = url("/assets/room/workstation-mobile.webp");
 				))}
 			</span>
 		))}
-	</Title>
+	</h1>
 </div>
 
 <style>
