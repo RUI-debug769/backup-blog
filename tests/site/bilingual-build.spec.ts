@@ -107,8 +107,13 @@ test("opens a wordless comic from the homepage, then waits in the room for Skip"
 	await expect(comic.locator("img")).toHaveAttribute("src", /intro-manga-ink\.webp$/);
 	await expect(page.getByRole("link", { name: /^Skip/ })).toHaveCount(0);
 	await expect(page.locator("#intro")).toBeHidden();
-	await expect(page.getByRole("button", { name: "启用 3D" })).toBeVisible();
+	const mode = page.getByRole("button", { name: "启用 3D" });
+	await expect(mode.getByText("3D", { exact: true })).toBeVisible();
 	const skip = page.getByRole("link", { name: /^Skip/ });
+	const skipBounds = await skip.boundingBox();
+	const modeBounds = await mode.boundingBox();
+	expect(modeBounds?.width).toBe(skipBounds?.width);
+	expect(modeBounds?.height).toBe(skipBounds?.height);
 	await expect(skip).not.toBeFocused();
 	await skip.click();
 	await expect(page).toHaveURL(new URL("/", page.url()).href);

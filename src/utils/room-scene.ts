@@ -516,7 +516,6 @@ function disposeWorld(world: Group, screens: ReturnType<typeof roomWorkflow>) {
 export function mountRoomScene(
 	root: HTMLElement,
 	canvas: HTMLCanvasElement,
-	onSlow: () => void,
 ): RoomScene {
 	const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
 	renderer.setClearColor(new Color(palette.air), 0);
@@ -712,7 +711,6 @@ export function mountRoomScene(
 					root.dataset.quality = quality === 1 ? "balanced" : "low";
 					setResolution();
 					stream.setDensity(quality === 1 ? 0.7 : 0.49);
-					onSlow();
 				}
 			}
 		}

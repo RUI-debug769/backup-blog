@@ -1,5 +1,4 @@
 ---
-import Icon from "@components/atoms/display/Icon.svelte";
 import RoomPlate from "@components/molecules/RoomPlate.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
@@ -38,18 +37,14 @@ import { url } from "@utils/url-utils";
 		<button
 			type="button"
 			class="room-quality room-control m3-state-layer"
+			aria-label={i18n(I18nKey.roomStillView)}
 			data-room-quality
 			data-still-label={i18n(I18nKey.roomStillView)}
 			data-3d-label={i18n(I18nKey.roomEnable3d)}
 			hidden
 		>
-			<span class="room-quality-icon room-quality-icon--still" aria-hidden="true">
-				<Icon icon="material-symbols:image-outline-rounded" />
-			</span>
-			<span class="room-quality-icon room-quality-icon--live" aria-hidden="true">
-				<Icon icon="material-symbols:view-in-ar-rounded" />
-			</span>
-			<span data-room-quality-label>{i18n(I18nKey.roomStillView)}</span>
+			<span class="room-quality-label room-quality-label--still" aria-hidden="true">2D</span>
+			<span class="room-quality-label room-quality-label--live" aria-hidden="true">3D</span>
 		</button>
 		<a class="room-exit room-control m3-state-layer" href={`${url("/")}#blog`} aria-label={`Skip · ${i18n(I18nKey.backToHome)}`} data-room-exit data-no-swup>
 			<span class="room-exit-label">SKIP <span aria-hidden="true">⟫</span></span>
@@ -141,28 +136,22 @@ import { url } from "@utils/url-utils";
 	}
 
 	.room-quality {
-		--control-inset: 10px 0 5px;
-		--control-shape: polygon(10px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 10px) 100%, 0 100%, 0 8px);
-		--control-edge: color-mix(in srgb, var(--room-control-edge) 58%, transparent);
+		--control-edge: color-mix(in srgb, var(--room-control-edge) 76%, transparent);
 		position: absolute;
 		inset-inline-end: 0;
 		inset-block-end: 100%;
-		gap: 0.32rem;
-		padding: 5px 0.62rem 0;
-		white-space: nowrap;
-		font: var(--m3e-type-label-medium);
+		inline-size: 100%;
+		padding: 0;
 	}
 	.room-quality[hidden],
-	.room-quality-icon--live,
-	.quine-room[data-render="still"] .room-quality-icon--still { display: none; }
-	.room-quality-icon,
-	.quine-room[data-render="still"] .room-quality-icon--live {
-		align-items: center;
-		font-size: 1.05rem;
-		line-height: 1;
+	.room-quality-label--live,
+	.quine-room[data-render="still"] .room-quality-label--still { display: none; }
+	.quine-room[data-render="still"] .room-quality-label--live { display: inline; }
+	.room-quality-label {
+		font: italic 700 1.3rem / 1 "Room Display", "Arial Black", var(--font-sans, system-ui), sans-serif;
+		letter-spacing: 0.12em;
+		text-shadow: 0 1px #095b57, 0 0 10px #3ce4d3;
 	}
-	.room-quality-icon--still,
-	.quine-room[data-render="still"] .room-quality-icon--live { display: inline-flex; }
 
 	.room-exit-label {
 		font: 650 0.76rem / 1 "JetBrains Mono Variable", ui-monospace, monospace;
@@ -198,8 +187,7 @@ import { url } from "@utils/url-utils";
 		connectedCallback() {
 			const canvas = this.querySelector("canvas");
 			const quality = this.querySelector<HTMLButtonElement>("[data-room-quality]");
-			const qualityLabel = quality?.querySelector("[data-room-quality-label]");
-			if (!canvas || !quality || !qualityLabel) return;
+			if (!canvas || !quality) return;
 			if (location.hash === "#reveal")
 				history.replaceState(history.state, "", location.pathname + location.search);
 			const lifetime = new AbortController();
@@ -215,19 +203,20 @@ import { url } from "@utils/url-utils";
 				this.scene?.dispose();
 				this.scene = undefined;
 				this.dataset.render = "still";
+				quality.setAttribute("aria-label", quality.getAttribute("data-3d-label") ?? "");
 				quality.hidden = false;
-				qualityLabel.textContent = quality.getAttribute("data-3d-label");
 			};
 			const launch = () => {
 				this.dataset.render = "loading";
-				qualityLabel.textContent = quality.dataset.stillLabel ?? "";
+				quality.setAttribute("aria-label", quality.dataset.stillLabel ?? "");
+				quality.hidden = false;
 				// Give the small, server-rendered room image a chance to paint first.
 				requestAnimationFrame(() => {
 					requestAnimationFrame(() => {
 						if (lifetime.signal.aborted || this.dataset.render !== "loading") return;
 						void import("@utils/room-scene").then(({ mountRoomScene }) => {
 							if (lifetime.signal.aborted || this.dataset.render !== "loading" || this.scene) return;
-							this.scene = mountRoomScene(this, canvas, () => { quality.hidden = false; });
+							this.scene = mountRoomScene(this, canvas);
 						}).catch(() => {
 							if (lifetime.signal.aborted || this.dataset.render !== "loading") return;
 							this.dataset.render = "fallback";
