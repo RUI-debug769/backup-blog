@@ -10,6 +10,8 @@ export const th: Translation = {
 	[Key.roomTitle]: "ห้องควิน",
 	[Key.roomDescription]: "โต๊ะทำงานสี่จอ ตู้เซิร์ฟเวอร์ และสายธารของเลขเกอเดิล",
 	[Key.roomViewLabel]: "ห้องทำงานสามมิติที่มีสี่จอแสดงโปรแกรมแก้ไขโมเดล เทอร์มินัล คิวเรนเดอร์ และกราฟระบบ",
+	[Key.roomStillView]: "ภาพนิ่ง",
+	[Key.roomEnable3d]: "เปิด 3D",
 	[Key.translationUnavailable]: "หน้านี้ยังไม่มีคำแปล",
 	[Key.browseEnglish]: "ดูฉบับภาษาอังกฤษ",
 	[Key.browseChinese]: "ดูฉบับภาษาจีน",

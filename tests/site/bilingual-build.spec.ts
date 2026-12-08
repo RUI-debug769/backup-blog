@@ -71,6 +71,7 @@ test("keeps English report navigation in English", async ({ page }) => {
 });
 
 test("shows the reading shortcut on a phone and plays the intro on demand", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.setViewportSize({ width: 412, height: 839 });
 	await page.goto(chineseOnlyPost);
 	await expect(page.locator("#intro")).toBeHidden();
@@ -86,4 +87,22 @@ test("shows the reading shortcut on a phone and plays the intro on demand", asyn
 	await expect(replay).toBeFocused();
 	await reading.click();
 	await expect(page.locator("#featured-posts")).toBeInViewport();
+});
+
+test("reveals the room as the last scene of the opening", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "connection", { value: { saveData: true } });
+	});
+	await page.goto("/#intro");
+	await expect(page.locator("#intro")).toHaveClass(/scene-manga/, { timeout: 15_000 });
+	await expect(page.locator("#intro")).toHaveClass(/scene-room/, { timeout: 18_000 });
+	await expect(page).toHaveURL(/\/room\/$/);
+	await expect(page.getByRole("button", { name: "启用 3D" })).toBeVisible();
+});
+
+test("opens the localized room directly when motion is reduced", async ({ page }) => {
+	await page.goto("/en/#intro");
+	await expect(page).toHaveURL(/\/en\/room\/$/);
+	await expect(page.locator("quine-room")).toBeVisible();
 });

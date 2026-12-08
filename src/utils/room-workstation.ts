@@ -7,6 +7,7 @@ import {
 	type Texture,
 	Vector4,
 } from "three";
+import { batchRoomProp } from "./room-batching";
 import { box, palette } from "./room-geometry";
 import {
 	characterWindow,
@@ -173,6 +174,7 @@ export function finishWorkstationPanels(
 		if (/^MON_(?:DisplayGlass|Base|Foot|Neck|TiltHinge)/.test(part.name))
 			part.visible = false;
 	}
+	batchRoomProp(source);
 	for (const [i, { panel, placeholder, scale }] of panels.entries()) {
 		const frame = i ? source.clone() : source;
 		frame.scale.setScalar(scale);

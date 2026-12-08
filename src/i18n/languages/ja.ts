@@ -10,6 +10,8 @@ export const ja: Translation = {
 	[Key.roomTitle]: "クワインの部屋",
 	[Key.roomDescription]: "4画面のワークステーション、サーバーラック、流れるゲーデル数。",
 	[Key.roomViewLabel]: "4台の画面に3Dエディター、ターミナル、レンダリングキュー、システムグラフが表示される作業室。",
+	[Key.roomStillView]: "静止画",
+	[Key.roomEnable3d]: "3D を有効にする",
 	[Key.translationUnavailable]: "このページの翻訳はまだありません。",
 	[Key.browseEnglish]: "英語版を見る",
 	[Key.browseChinese]: "中国語版を見る",

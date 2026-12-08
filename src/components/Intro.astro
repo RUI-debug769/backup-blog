@@ -1,30 +1,32 @@
 ---
 // 自指开场动画（intro overlay）——「自指的机器 → 自指的少女」
-// 三段式：终端 quine（代码=输出逐字重合）→ glitch 崩解为漫画格 → 少女对话框硬核符号
+// 终端 quine → glitch 崩解为漫画格 → 少女对话框 → 工作室定格 → 实时房间
 // 时长 17s（质数编排：3/5/2/5/2，行号高亮 2/3/5/7/11/13/17）
 // 挂 Swup 容器外（body 直子元素），Swup 切页不销毁不重播
 // 由浮动按钮主动播放；首页可通过 #intro 打开，尊重减少动态效果偏好。
 // SKIP：点击 / Esc / Enter / Space；播放期隐藏 #navbar 与 #floating-controls
 // window.__introPlayed 播放期间为 true（供彩蛋 canvas 协调）
-// 素材：/assets/chars/godel-gaze.webp（11_v3，凝视终端屏幕）/assets/chars/eyes-only-v2.webp（02 修手版，备用）
+// 漫画按工作室的横屏和竖屏机位绘制，淡入同构图的实景定格。
+import RoomPlate from "@components/molecules/RoomPlate.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { pathsEqual, url } from "@utils/url-utils";
 
 const isHome = pathsEqual(Astro.url.pathname, url("/"));
+const roomUrl = url("/room/");
 ---
 
 <script is:inline define:vars={{isHome}}>
   (function () {
     var root = document.documentElement;
-    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var play = isHome && location.hash === "#intro" && !reduced;
-    root.classList.add(play ? "intro-on" : "intro-seen");
-    if (reduced) root.classList.add("intro-reduced");
+    var requested = isHome && location.hash === "#intro";
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      || root.classList.contains("motion-reduced");
+    root.classList.add(requested && !reduced ? "intro-on" : "intro-seen");
   })();
 </script>
 
-<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label={i18n(I18nKey.playIntro)}>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label={i18n(I18nKey.playIntro)} data-room-url={roomUrl} data-home-url={url("/")}>
   <!-- 幕1 终端 -->
   <div class="sr-term" id="srTerm" aria-hidden="true">
     <div class="sr-term__win">
@@ -38,9 +40,12 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
 
   <!-- 幕3 漫画格 -->
   <div class="sr-manga" id="srManga" aria-hidden="true">
+    <picture class="sr-manga__art" data-intro-image>
+      <source media="(max-aspect-ratio: 4/5)" data-srcset={url("/assets/room/intro-manga-mobile.webp")} />
+      <img data-src={url("/assets/room/intro-manga.webp")} alt="" draggable="false" width="1440" height="900" />
+    </picture>
     <div class="sr-manga__grid">
       <div class="sr-manga__cell sr-manga__cell--main">
-        <img class="sr-manga__girl" data-src={url("/assets/chars/godel-gaze.webp")} alt="" draggable="false" />
         <div class="sr-manga__bubble" id="srBubble">
           <p class="sr-manga__bubble-line" data-full="给定可证性谓词 Prov，存在 G 使 G ↔ ¬Prov(⌜G⌝)。"></p>
           <p class="sr-manga__bubble-line" data-full="若 ⊢ G，则 ⊢ ¬Prov(⌜G⌝)，矛盾于一致性。"></p>
@@ -56,11 +61,8 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
     </div>
   </div>
 
-  <!-- 终幕 -->
-  <div class="sr-title" aria-hidden="true">
-    <div class="sr-title__main">MUR DOS LOG</div>
-    <p class="sr-title__sub">Intellectual growth should commence at birth and cease only at death.</p>
-    <span class="sr-title__hint">— enter —</span>
+  <div class="sr-room" aria-hidden="true">
+    <RoomPlate deferred />
   </div>
 
   <button class="sr-skip" id="srSkip" type="button">{i18n(I18nKey.skipIntro)}</button>
@@ -82,10 +84,6 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
     --sr-output: #8b9bff;
     --sr-prime-text: #fff;
     --sr-prime-output: #c9d4ff;
-    --sr-title-bg: radial-gradient(ellipse at center, rgba(20, 22, 36, 0.94) 0%, #07080d 74%);
-    --sr-title-text: #f2f3fa;
-    --sr-title-sub: rgba(232, 233, 240, 0.55);
-    --sr-title-hint: rgba(232, 233, 240, 0.28);
     --sr-skip-text: rgba(232, 233, 240, 0.4);
     --sr-skip-border: rgba(232, 233, 240, 0.18);
     --sr-skip-hover: #fff;
@@ -114,14 +112,11 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
     --sr-output: #4a5cc8;
     --sr-prime-text: #0a0c14;
     --sr-prime-output: #3a4a9f;
-    --sr-title-bg: radial-gradient(ellipse at center, rgba(244, 243, 238, 0.94) 0%, #f4f3ee 74%);
-    --sr-title-text: #12131a;
-    --sr-title-sub: rgba(18, 19, 26, 0.6);
-    --sr-title-hint: rgba(18, 19, 26, 0.35);
     --sr-skip-text: rgba(18, 19, 26, 0.5);
     --sr-skip-border: rgba(18, 19, 26, 0.25);
     --sr-skip-hover: #000;
   }
+  :global(html.intro-on) { overflow: hidden; scrollbar-gutter: auto; }
   :global(html.intro-on) .intro { display: block; }
   :global(html.intro-on #navbar),
   :global(html.intro-on #floating-controls) { display: none !important; }
@@ -202,75 +197,54 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
   .intro.scene-glitch .sr-glitch { opacity: 1; }
 
   /* ============ 幕3 漫画格 ============ */
-  /* 主题变量：默认深夜暗调（与终端段一致），html:not(.dark) 时纸白。可调节=跟随站点明暗 */
   .sr-manga {
-    --manga-bg: #10121b;
-    --manga-cell: #171a26;
-    --manga-ink: #e8e9f0;
-    --manga-line: #e8e9f0;
-    --manga-bubble-bg: #1b1d2a;
-    --manga-bubble-ink: #e8e9f0;
-    --manga-shadow: rgba(0, 0, 0, 0.5);
-    --manga-side-bg1: rgba(232, 233, 240, 0.06);
-    --manga-side-bg2: rgba(232, 233, 240, 0.05);
+    --manga-bg: #090d10;
+    --manga-line: #d1d5d2;
+    --manga-bubble-bg: #eae7dc;
+    --manga-bubble-ink: #161b1e;
+    --manga-shadow: #070a0db3;
     position: absolute;
     inset: 0;
     background: var(--manga-bg);
     opacity: 0;
     transition: opacity 0.7s ease;
-    display: flex;
-    align-items: stretch;
-    justify-content: stretch;
-  }
-  :global(html:not(.dark)) .sr-manga {
-    --manga-bg: #f4f3ee;
-    --manga-cell: #ffffff;
-    --manga-ink: #12131a;
-    --manga-line: #12131a;
-    --manga-bubble-bg: #ffffff;
-    --manga-bubble-ink: #12131a;
-    --manga-shadow: rgba(18, 19, 26, 0.16);
-    --manga-side-bg1: rgba(18, 19, 26, 0.08);
-    --manga-side-bg2: rgba(18, 19, 26, 0.05);
   }
   .intro.scene-manga .sr-manga { opacity: 1; }
+  .sr-manga__art,
+  .sr-manga__art img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .sr-manga__grid {
-    flex: 1;
+    position: absolute;
+    inset: clamp(9px, 2vmin, 24px);
     display: grid;
-    grid-template-columns: 1fr 0.42fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 10px;
-    padding: 12px;
-    background: var(--manga-bg);
-  }
-  .sr-manga__cell {
-    border: 2px solid var(--manga-line);
-    background: var(--manga-cell);
-    position: relative;
-    overflow: hidden;
-    border-radius: 4px;
-    box-shadow: 4px 4px 0 var(--manga-shadow);
+    grid-template-columns: minmax(0, 1fr) clamp(9rem, 22vw, 17rem);
+    grid-template-rows: repeat(2, clamp(2.65rem, 8vh, 4.5rem));
+    padding: clamp(0.55rem, 1.5vw, 1rem);
+    column-gap: 1rem;
+    row-gap: 0.55rem;
+    border: 1px solid color-mix(in srgb, var(--manga-line) 44%, transparent);
     opacity: 0;
-    transform: translateY(18px) scale(0.985);
-    transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: opacity var(--m3e-duration-long) var(--m3e-easing-standard);
   }
-  .intro.scene-manga .sr-manga__cell--main { opacity: 1; transform: none; transition-delay: 0.1s; }
-  .intro.scene-manga .sr-manga__cell--side:nth-child(2) { opacity: 1; transform: none; transition-delay: 0.32s; }
-  .intro.scene-manga .sr-manga__cell--side:nth-child(3) { opacity: 1; transform: none; transition-delay: 0.52s; }
-  .sr-manga__cell--main {
-    grid-row: 1 / 3;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
+  .intro.scene-manga .sr-manga__grid { opacity: 1; }
+  .intro.scene-panel-out .sr-manga__grid { opacity: 0; }
+  .sr-manga__cell {
+    min-width: 0;
+    position: relative;
   }
+  .sr-manga__cell--main { grid-row: 1 / 3; }
   .sr-manga__cell--side {
     display: flex;
     align-items: center;
     justify-content: center;
-    background:
-      radial-gradient(120px 60px at 70% 30%, var(--manga-side-bg1), transparent 70%),
-      repeating-linear-gradient(45deg, transparent 0 6px, var(--manga-side-bg2) 6px 8px),
-      var(--manga-cell);
+    border: 1px solid color-mix(in srgb, var(--manga-line) 55%, transparent);
+    background: repeating-linear-gradient(180deg, #0b1419e8 0 3px, #121e23e8 3px 4px);
   }
   .sr-manga__cell-label {
     font-family: "Fusion Pixel", ui-monospace, monospace;
@@ -290,25 +264,13 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
     text-align: center;
     font-family: ui-monospace, monospace;
   }
-  .sr-manga__girl {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    transform: translateX(-50%);
-    height: 100%;
-    object-fit: contain;
-    /* 透明底立绘直接显示：不加 mix-blend-mode，人物在任何底色上都不被染色 */
-    pointer-events: none;
-    user-select: none;
-    filter: contrast(1.04);
-  }
-
   /* 对话框（漫画气泡，硬核符号） */
   .sr-manga__bubble {
     position: absolute;
-    top: 6%;
-    left: 5%;
-    max-width: 46%;
+    top: 0;
+    left: 0;
+    max-width: min(100%, 29rem);
+    margin: 0;
     background: var(--manga-bubble-bg);
     border: 2.5px solid var(--manga-bubble-ink);
     border-radius: 14px;
@@ -326,55 +288,30 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
   .sr-manga__bubble::after {
     content: "";
     position: absolute;
-    right: -14px;
-    bottom: 26%;
-    width: 24px;
-    height: 24px;
+    left: 24%;
+    bottom: -10px;
+    width: 18px;
+    height: 18px;
     background: var(--manga-bubble-bg);
     border-right: 2.5px solid var(--manga-bubble-ink);
     border-bottom: 2.5px solid var(--manga-bubble-ink);
-    transform: rotate(-45deg);
+    transform: rotate(45deg);
   }
   .sr-manga__bubble-line { margin: 0; white-space: pre-wrap; min-height: 1.85em; }
   .sr-manga__bubble-line + .sr-manga__bubble-line { margin-top: 8px; }
   .sr-manga__bubble-line::after { content: ""; display: inline-block; width: 0.55em; }
   .sr-manga__bubble-line.typing::after { content: "▍"; animation: sr-blink 0.7s steps(1) infinite; }
 
-  /* ============ 终幕 ============ */
-  .sr-title {
+  /* The last frame uses the exact composition painted by the destination route. */
+  .sr-room {
     position: absolute;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    background: var(--sr-title-bg);
+    isolation: isolate;
+    background: #040710;
     opacity: 0;
-    transition: opacity 0.9s ease;
+    transition: opacity calc(2 * var(--m3e-duration-long)) var(--m3e-easing-standard);
   }
-  .intro.scene-title .sr-title { opacity: 1; }
-  .sr-title__main {
-    margin: 0;
-    font-size: clamp(2.6rem, 9.5vmin, 6.5rem);
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--sr-title-text);
-    text-shadow: 0 0 40px rgba(150, 170, 255, 0.22);
-  }
-  .sr-title__sub {
-    margin: 1.4rem 0 0;
-    font-size: clamp(0.8rem, 2.2vmin, 1.05rem);
-    color: var(--sr-title-sub);
-    letter-spacing: 0.06em;
-    max-width: 78vw;
-  }
-  .sr-title__hint {
-    margin-top: 3rem;
-    font-size: 0.72rem;
-    letter-spacing: 0.4em;
-    color: var(--sr-title-hint);
-  }
+  .intro.scene-room .sr-room { opacity: 1; }
 
   /* SKIP */
   .sr-skip {
@@ -391,26 +328,33 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
     border-radius: 6px;
     padding: 8px 14px 8px 16px;
     cursor: pointer;
-    transition: color 0.2s, border-color 0.2s;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+  .intro.scene-manga .sr-skip {
+    --sr-skip-text: #d1dfdf;
+    --sr-skip-border: #77989c;
+    --sr-skip-hover: #fff;
+    background-color: #0b161ce8;
   }
   .sr-skip:hover { color: var(--sr-skip-hover); border-color: var(--sr-skip-text); }
+  .sr-skip:focus-visible { outline: 2px solid var(--sr-skip-text); outline-offset: 3px; }
   :global(html:not(.intro-on)) .sr-skip { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .sr-term__body::after, .sr-manga__bubble-line::after { animation: none; }
-    .sr-term, .sr-manga, .sr-title, .sr-manga__cell, .sr-manga__bubble { transition: none; }
+    .sr-term, .sr-manga, .sr-room, .sr-manga__cell, .sr-manga__bubble { transition: none; }
   }
 
   @media (max-width: 640px) {
-    .sr-manga__grid { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
-    .sr-manga__cell--main { grid-row: auto; min-height: 58vh; }
+    .sr-manga__grid { grid-template-columns: 1fr; }
     .sr-manga__cell--side { display: none; }
-    .sr-manga__bubble { max-width: 86%; top: 4%; left: 6%; }
-    .sr-manga__bubble::after { right: auto; left: 30%; top: 100%; transform: rotate(45deg); }
+    .sr-manga__bubble { top: 0.25rem; left: 0.2rem; }
   }
 </style>
 
 <script>
+  import { prefersReducedMotion } from "@utils/motion";
+
   const intro = document.getElementById('intro')!;
   const rootEl = document.documentElement;
   const termBody = document.getElementById('srTermBody')!;
@@ -426,11 +370,11 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
     termBody.appendChild(d);
     return d;
   }
-  async function typeIn(el: HTMLElement, text: string, speed = 26) {
+  async function typeIn(el: HTMLElement, text: string, speed: number, token: number) {
     for (const ch of text) {
+      if (token !== runId) return;
       el.textContent += ch;
       await wait(speed + Math.random() * 16);
-      if (el.dataset.killed) return;
     }
   }
 
@@ -444,56 +388,55 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
   const PRIME_LINES = new Set([2, 3, 5, 7, 11, 13, 17]);
   let lineNo = 0;
 
-  async function sceneQuine() {
+  async function sceneQuine(token: number) {
     // $ cat quine.py  （读源码）
     lineNo++;
     ln(`<span class="p">murdo@amayo:~$</span> <span class="c">cat quine.py</span>`, PRIME_LINES.has(lineNo));
-    await wait(420); if (!window.__introPlayed) return;
+    await wait(420); if (token !== runId) return;
     lineNo++;
     ln(`<span class="o">${QUINE_SRC}</span>`, PRIME_LINES.has(lineNo));
-    await wait(300); if (!window.__introPlayed) return;
+    await wait(300); if (token !== runId) return;
     lineNo++;
     ln(`<span class="o">${QUINE_CALL}</span>`, PRIME_LINES.has(lineNo));
-    await wait(500); if (!window.__introPlayed) return;
+    await wait(500); if (token !== runId) return;
 
     // $ python3 quine.py  （运行，输出逐字与源码重合）
     lineNo++;
     ln(`<span class="p">murdo@amayo:~$</span> <span class="c">python3 quine.py</span>`, PRIME_LINES.has(lineNo));
-    await wait(520); if (!window.__introPlayed) return;
+    await wait(520); if (token !== runId) return;
     lineNo++;
     const o1 = ln(`<span class="o"></span>`, PRIME_LINES.has(lineNo));
-    await typeIn(o1.querySelector('.o') as HTMLElement, QUINE_OUT_A, 18);
-    if (!window.__introPlayed) return;
+    await typeIn(o1.querySelector('.o') as HTMLElement, QUINE_OUT_A, 18, token);
+    if (token !== runId) return;
     lineNo++;
     const o2 = ln(`<span class="o"></span>`, PRIME_LINES.has(lineNo));
-    await typeIn(o2.querySelector('.o') as HTMLElement, QUINE_OUT_B, 18);
-    if (!window.__introPlayed) return;
+    await typeIn(o2.querySelector('.o') as HTMLElement, QUINE_OUT_B, 18, token);
+    if (token !== runId) return;
     await wait(400);
   }
 
-  async function sceneFormal() {
+  async function sceneFormal(token: number) {
     lineNo++;
     ln(`<span class="p">murdo@amayo:~$</span> <span class="c">python3 -c 'godel(∃x¬(x=0))'</span>`, PRIME_LINES.has(lineNo));
-    await wait(600); if (!window.__introPlayed) return;
+    await wait(600); if (token !== runId) return;
     lineNo++;
     ln(`<span class="o">${GODEL_SEQ}</span>`, PRIME_LINES.has(lineNo));
-    await wait(700); if (!window.__introPlayed) return;
+    await wait(700); if (token !== runId) return;
     lineNo++;
     const g = ln(`<span class="o"></span>`, PRIME_LINES.has(lineNo));
-    await typeIn(g.querySelector('.o') as HTMLElement, GODEL_NUM, 6);
-    if (!window.__introPlayed) return;
+    await typeIn(g.querySelector('.o') as HTMLElement, GODEL_NUM, 6, token);
+    if (token !== runId) return;
     await wait(900);
   }
 
   /* ---------- glitch 崩解 → 漫画格 ---------- */
-  function glitchIntoManga(): Promise<void> {
+  function glitchIntoManga(token: number): Promise<void> {
     return new Promise((resolve) => {
       const ctx = glitchCv.getContext('2d');
       if (!ctx) { resolve(); return; }
       const w = (glitchCv.width = innerWidth);
       const h = (glitchCv.height = innerHeight);
       // 读主题变量调色板，转场颜色全程跟随明暗
-      const csIntro = getComputedStyle(intro);
       const gv = (el: HTMLElement, name: string, fb: string) =>
         (getComputedStyle(el).getPropertyValue(name) || fb).trim();
       const mangaEl = document.getElementById('srManga')!;
@@ -521,7 +464,7 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
       const DUR = 2000;
       const SLICES = 12;
       (function frame(now: number) {
-        if (!window.__introPlayed) { resolve(); return; }
+        if (token !== runId) { resolve(); return; }
         const t = (now - t0) / DUR;
         ctx.fillStyle = C.bg;
         ctx.fillRect(0, 0, w, h);
@@ -563,7 +506,7 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
   }
 
   /* ---------- 少女对话框打字机（气泡随打字开始才浮现，逐字打出） ---------- */
-  async function typeBubble() {
+  async function typeBubble(token: number) {
     const bubble = document.getElementById('srBubble');
     const lines = Array.from(document.querySelectorAll<HTMLElement>('.sr-manga__bubble-line'));
     // 清空残留（重播时上一次的成品文字），保证每次从空开始逐字
@@ -572,10 +515,11 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
     if (bubble) bubble.classList.add('show');
     await wait(240);
     for (const el of lines) {
+      if (token !== runId) return;
       const full = el.dataset.full || '';
       el.classList.add('typing');
       for (let i = 0; i <= full.length; i++) {
-        if (!window.__introPlayed) { el.classList.remove('typing'); return; }
+        if (token !== runId) { el.classList.remove('typing'); return; }
         el.textContent = full.slice(0, i);
         await wait(15 + Math.random() * 9);   // 加速：三句控制在幕3 的 5s 窗口内
       }
@@ -586,14 +530,47 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
 
   /* ---------- 主流程 ---------- */
   const skipButton = document.querySelector<HTMLButtonElement>('#srSkip')!;
-  const mangaImage = intro.querySelector<HTMLImageElement>('.sr-manga__girl')!;
+  const roomUrl = intro.dataset.roomUrl!;
   let returnFocus: HTMLElement | null = null;
+  let inertContent: HTMLElement | null = null;
+  let roomFrame: Promise<unknown> | undefined;
+
+  function prepareFrame(selector: string) {
+    const frame = intro.querySelector(selector)!;
+    const source = frame.querySelector("source")!;
+    const image = frame.querySelector("img")!;
+    source.srcset = source.dataset.srcset!;
+    image.src = image.dataset.src!;
+    return image.decode();
+  }
+
+  function isHomeBookmark() {
+    return location.pathname === intro.dataset.homeUrl && location.hash === "#intro";
+  }
 
   async function play() {
     if (window.__introPlayed) return;
+    const fromHomeBookmark = isHomeBookmark();
+    if (prefersReducedMotion()) {
+      if (fromHomeBookmark) location.replace(roomUrl);
+      else location.assign(roomUrl);
+      return;
+    }
+    if (fromHomeBookmark)
+      history.replaceState(history.state, "", location.pathname + location.search);
+
     const active = document.activeElement;
     returnFocus = active instanceof HTMLElement && active !== document.body ? active : null;
-    if (!mangaImage.src && mangaImage.dataset.src) mangaImage.src = mangaImage.dataset.src;
+    roomFrame ??= Promise.allSettled([
+      prepareFrame("[data-intro-image]"),
+      prepareFrame(".sr-room"),
+      document.fonts.load('italic 700 1rem "Room Display"'),
+    ]);
+    const content = document.getElementById("swup-container");
+    if (content && !content.inert) {
+      content.inert = true;
+      inertContent = content;
+    }
     const token = ++runId;
     window.__introPlayed = true;
     termBody.innerHTML = '';
@@ -606,20 +583,20 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
     // 幕1a：终端亮起 + quine（0–3s，用播放起点对齐刻度）
     const startAt = performance.now();
     intro.classList.add('scene-term');
-    await sceneQuine(); if (token !== runId) return;
+    await sceneQuine(token); if (token !== runId) return;
     const padTo3s = Math.max(0, 3000 - (performance.now() - startAt));
-    await wait(padTo3s);
+    await wait(padTo3s); if (token !== runId) return;
 
     // 幕1b：形式化推导（3–8s）
-    await sceneFormal(); if (token !== runId) return;
+    await sceneFormal(token); if (token !== runId) return;
     const padTo8s = Math.max(0, 8000 - (performance.now() - startAt));
-    await wait(padTo8s);
+    await wait(padTo8s); if (token !== runId) return;
 
     // 转场：崩解为纸（8–10s）
     intro.classList.add('scene-glitch');
-    await glitchIntoManga(); if (token !== runId) return;
+    await glitchIntoManga(token); if (token !== runId) return;
     const padTo10s = Math.max(0, 10000 - (performance.now() - startAt));
-    await wait(padTo10s);
+    await wait(padTo10s); if (token !== runId) return;
 
     // 幕3：少女登场 + 对话框（10–15s）
     intro.classList.remove('scene-term', 'scene-glitch');
@@ -627,15 +604,18 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
     glitchCv.getContext('2d')?.clearRect(0, 0, glitchCv.width, glitchCv.height);
     await wait(700);
     if (token !== runId) return;
-    await typeBubble(); if (token !== runId) return;
+    await typeBubble(token); if (token !== runId) return;
     const padTo15s = Math.max(0, 15000 - (performance.now() - startAt));
-    await wait(padTo15s);
+    await wait(padTo15s); if (token !== runId) return;
 
-    // 终幕（15–17s）
-    intro.classList.add('scene-title');
-    await wait(2000);
+    // 先让漫画淡入房间定格，再在同一构图内切到交互页面。
+    intro.classList.add('scene-panel-out');
+    await Promise.race([roomFrame, wait(1100)]);
+    await wait(360);
     if (token !== runId) return;
-    finish();
+    intro.classList.add('scene-room');
+    await wait(1150);
+    if (token === runId) location.assign(`${roomUrl}#reveal`);
   }
 
   function finish() {
@@ -644,7 +624,9 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
     intro.classList.add('is-done');
     rootEl.classList.remove('intro-on');
     rootEl.classList.add('intro-finished');
-    (returnFocus ?? document.querySelector<HTMLElement>('.top-app-bar__brand'))?.focus();
+    if (inertContent) inertContent.inert = false;
+    inertContent = null;
+    (returnFocus ?? document.querySelector<HTMLElement>('.top-app-bar__brand'))?.focus({ preventScroll: true });
     returnFocus = null;
   }
 
@@ -660,8 +642,18 @@ const isHome = pathsEqual(Astro.url.pathname, url("/"));
     }
   });
   document.addEventListener('intro:replay', play);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && rootEl.classList.contains('intro-on')) finish();
+  });
 
-  if (rootEl.classList.contains('intro-on') && !rootEl.classList.contains('intro-reduced')) {
-    requestAnimationFrame(play);
+  function playHomeBookmark() {
+    if (isHomeBookmark()) void play();
   }
+
+  window.addEventListener('hashchange', playHomeBookmark);
+  document.addEventListener('swup:page:view', playHomeBookmark);
+  document.addEventListener('swup:visit:start', () => {
+    if (window.__introPlayed) finish();
+  });
+  requestAnimationFrame(playHomeBookmark);
 </script>

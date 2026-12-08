@@ -44,16 +44,25 @@ const steps = [
 	[4, "[export] demo pass complete."],
 ] as const;
 
-function screenCanvas(width = screenSize.width, height = screenSize.height) {
+function screenCanvas() {
 	const canvas = document.createElement("canvas");
-	canvas.width = width;
-	canvas.height = height;
+	canvas.width = screenSize.width;
+	canvas.height = screenSize.height;
 	const context = canvas.getContext("2d");
 	if (!context) throw new Error("Display textures require Canvas 2D");
 	const texture = new CanvasTexture(canvas);
 	texture.colorSpace = SRGBColorSpace;
 	texture.anisotropy = 4;
-	return { context, texture };
+	return {
+		context,
+		texture,
+		setScale(scale: number) {
+			texture.dispose();
+			canvas.width = screenSize.width * scale;
+			canvas.height = screenSize.height * scale;
+			context.setTransform(scale, 0, 0, scale, 0, 0);
+		},
+	};
 }
 
 function label(
@@ -99,7 +108,7 @@ function titleBar(
 	title: string,
 	accent: string,
 ) {
-	const width = ctx.canvas.width;
+	const { width } = screenSize;
 	rect(ctx, "#171c26", 0, 0, width, 39);
 	rect(ctx, accent, 14, 12, 15, 15);
 	label(ctx, title, 41, 27, 19, "#e0e7f0");
@@ -116,8 +125,12 @@ function titleBar(
 	ctx.stroke();
 }
 
-function terminal(ctx: CanvasRenderingContext2D, clock: number, step: number) {
-	const { width, height } = ctx.canvas;
+function terminal(
+	ctx: CanvasRenderingContext2D,
+	cursor: boolean,
+	step: number,
+) {
+	const { width, height } = screenSize;
 	rect(ctx, "#111723", 0, 0, width, height);
 	titleBar(ctx, "mur@atelier  —  Terminal", "#6bbb9e");
 	rect(ctx, "#20273a", 0, 39, width, 38);
@@ -144,7 +157,7 @@ function terminal(ctx: CanvasRenderingContext2D, clock: number, step: number) {
 	}
 	rect(ctx, "#354252", width - 13, 292, 5, 108);
 	mono(ctx, "mur@atelier:~/atelier$", 22, 452, 20, "#a7d4ad");
-	if (clock % 0.86 < 0.56) rect(ctx, "#a7d4ad", 291, 433, 11, 23);
+	if (cursor) rect(ctx, "#a7d4ad", 291, 433, 11, 23);
 	rect(ctx, "#20273a", 0, 479, width, 33);
 	label(ctx, "Local shell   /   UTF-8", 17, 502, 17, "#aabdd2");
 	label(ctx, "pty 03", width - 83, 502, 17, "#aabdd2");
@@ -360,10 +373,21 @@ export function roomWorkflow(renderer: WebGLRenderer) {
 	const right = screenCanvas();
 	const charts = screenCanvas();
 	const queue = screenCanvas();
+	const displays = [left, right, charts, queue];
 	const character = roomCharacterPreview(488, 256);
-	let previousFrame = -1;
-	let previousMotion: boolean | undefined;
+	let previousStep = -1;
+	let previousCursor = false;
+	let previousEditor = -1;
+	let previousCharts = -1;
+	let previousPreview = -1;
+	let previousView: CharacterView | undefined;
+	let compact = false;
 	let failed = false;
+
+	function refresh() {
+		previousStep = previousEditor = previousCharts = previousPreview = -1;
+		previousView = undefined;
+	}
 
 	return {
 		terminal: left.texture,
@@ -373,35 +397,54 @@ export function roomWorkflow(renderer: WebGLRenderer) {
 		character: character.texture,
 		setCharacter(model: Group) {
 			character.setModel(model);
-			previousFrame = -1;
+			previousEditor = previousPreview = -1;
 		},
 		modelFailed() {
 			failed = true;
-			previousFrame = -1;
+			previousEditor = -1;
 		},
-		render(clock: number, reduced: boolean) {
+		render(clock: number, reduced: boolean, economical: boolean) {
+			if (economical !== compact) {
+				compact = economical;
+				for (const display of displays) display.setScale(compact ? 0.75 : 1);
+				refresh();
+			}
 			const time = reduced ? 9.55 : clock + 8.95;
-			const frame = Math.floor(time * 10);
-			if (frame === previousFrame && reduced === previousMotion) return;
-			previousFrame = frame;
-			previousMotion = reduced;
 			const step = Math.floor(time / 0.72) % steps.length;
-			terminal(left.context, time, step);
-			editor(right.context, time, step, character.triangles, failed);
-			telemetry(charts.context, time);
-			renderQueue(queue.context, step);
-			left.texture.needsUpdate = right.texture.needsUpdate = true;
-			charts.texture.needsUpdate = queue.texture.needsUpdate = true;
-			character.render(renderer, time, stages[steps[step][0]].view);
+			const cursor = time % 0.86 < 0.56;
+			const editorFrame = Math.floor(time * (compact ? 5 : 10));
+			const chartsFrame = Math.floor(time * (compact ? 3 : 6));
+			const previewFrame = Math.floor(time * (compact ? 4 : 8));
+			const view = stages[steps[step][0]].view;
+			if (step !== previousStep || cursor !== previousCursor) {
+				terminal(left.context, cursor, step);
+				left.texture.needsUpdate = true;
+				previousCursor = cursor;
+			}
+			if (step !== previousStep || editorFrame !== previousEditor) {
+				editor(right.context, time, step, character.triangles, failed);
+				right.texture.needsUpdate = true;
+				previousEditor = editorFrame;
+			}
+			if (chartsFrame !== previousCharts) {
+				telemetry(charts.context, time);
+				charts.texture.needsUpdate = true;
+				previousCharts = chartsFrame;
+			}
+			if (step !== previousStep) {
+				renderQueue(queue.context, step);
+				queue.texture.needsUpdate = true;
+				previousStep = step;
+			}
+			if (previewFrame !== previousPreview || view !== previousView) {
+				character.render(renderer, time, view, economical);
+				previousPreview = previewFrame;
+				previousView = view;
+			}
 		},
-		refresh() {
-			previousFrame = -1;
-		},
+		refresh,
 		dispose() {
-			left.texture.dispose();
-			right.texture.dispose();
-			charts.texture.dispose();
-			queue.texture.dispose();
+			for (const { texture } of displays) texture.dispose();
 			character.dispose();
 		},
 	};

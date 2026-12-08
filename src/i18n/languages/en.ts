@@ -10,6 +10,8 @@ export const en: Translation = {
 	[Key.roomTitle]: "The Quine Room",
 	[Key.roomDescription]: "A four-screen workstation, a server cabinet and a stream of Gödel numbers.",
 	[Key.roomViewLabel]: "3D studio with four monitors showing a model editor, terminal, render queue and system charts.",
+	[Key.roomStillView]: "Still view",
+	[Key.roomEnable3d]: "Enable 3D",
 	[Key.translationUnavailable]: "No translation is available for this page.",
 	[Key.browseEnglish]: "Explore in English",
 	[Key.browseChinese]: "浏览中文版",

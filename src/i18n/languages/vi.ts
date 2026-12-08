@@ -10,6 +10,8 @@ export const vi: Translation = {
 	[Key.roomTitle]: "Căn phòng Quine",
 	[Key.roomDescription]: "Bàn làm việc bốn màn hình, tủ máy chủ và dòng số Gödel.",
 	[Key.roomViewLabel]: "Phòng làm việc 3D với bốn màn hình hiển thị trình dựng mô hình, thiết bị đầu cuối, hàng đợi kết xuất và biểu đồ hệ thống.",
+	[Key.roomStillView]: "Ảnh tĩnh",
+	[Key.roomEnable3d]: "Bật 3D",
 	[Key.translationUnavailable]: "Trang này chưa có bản dịch.",
 	[Key.browseEnglish]: "Xem bản tiếng Anh",
 	[Key.browseChinese]: "Xem bản tiếng Trung",

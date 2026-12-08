@@ -1,6 +1,8 @@
 import {
 	AmbientLight,
 	Box3,
+	BufferAttribute,
+	BufferGeometry,
 	Color,
 	DirectionalLight,
 	GridHelper,
@@ -39,6 +41,11 @@ export function roomCharacterPreview(width: number, height: number) {
 	const clay = new MeshStandardMaterial({ color: 0xb1ada3, roughness: 0.78 });
 	const wire = new MeshBasicMaterial({ color: 0x83c9b9, wireframe: true });
 	const parts: { mesh: Mesh; original: Material | Material[] }[] = [];
+	let preview:
+		| { mesh: Mesh; full: BufferGeometry; light: BufferGeometry }
+		| undefined;
+	let worker: Worker | undefined;
+	let compact = false;
 	let triangles = 0;
 	let previousView: CharacterView | undefined;
 
@@ -73,7 +80,75 @@ export function roomCharacterPreview(width: number, height: number) {
 		previousView = undefined;
 	}
 
-	function render(renderer: WebGLRenderer, time: number, view: CharacterView) {
+	function preparePreview() {
+		// The seated export uses a single textured mesh. Share its vertices and
+		// material with the in-screen copy, and simplify only the triangle index.
+		const mesh = parts.length === 1 ? parts[0].mesh : undefined;
+		const full = mesh?.geometry;
+		const index = full?.index;
+		const position = full?.getAttribute("position");
+		if (
+			!mesh ||
+			!full ||
+			!index ||
+			!(position instanceof BufferAttribute) ||
+			!(position.array instanceof Float32Array) ||
+			index.count < 90_000
+		)
+			return;
+
+		try {
+			const job = new Worker(
+				new URL("./room-preview-worker.ts", import.meta.url),
+				{ type: "module" },
+			);
+			worker = job;
+			const finish = () => {
+				job.terminate();
+				worker = undefined;
+			};
+			job.onerror = finish;
+			job.onmessage = (event: MessageEvent<Uint32Array | null>) => {
+				finish();
+				if (!event.data) return;
+				const light = new BufferGeometry();
+				for (const [name, attribute] of Object.entries(full.attributes))
+					light.setAttribute(name, attribute);
+				light.setIndex(new BufferAttribute(event.data, 1));
+				preview = { mesh, full, light };
+			};
+			const indices = new Uint32Array(index.array);
+			const positions = new Float32Array(position.array);
+			job.postMessage({ indices, positions }, [
+				indices.buffer,
+				positions.buffer,
+			]);
+		} catch {
+			worker?.terminate();
+			worker = undefined;
+		}
+	}
+
+	let previewRequested = false;
+	function render(
+		renderer: WebGLRenderer,
+		time: number,
+		view: CharacterView,
+		economical: boolean,
+	) {
+		if (compact !== economical) {
+			compact = economical;
+			target.setSize(
+				compact ? width / 2 : width,
+				compact ? height / 2 : height,
+			);
+		}
+		if (economical && parts.length && !previewRequested) {
+			previewRequested = true;
+			preparePreview();
+		}
+		if (preview)
+			preview.mesh.geometry = economical ? preview.light : preview.full;
 		actor.rotation.y = Math.sin(time * 0.52 - 4.8) * 0.76;
 		if (view !== previousView) {
 			previousView = view;
@@ -99,6 +174,8 @@ export function roomCharacterPreview(width: number, height: number) {
 		render,
 		dispose() {
 			// Both views share the asset. The room owns its geometry, textures and materials.
+			worker?.terminate();
+			preview?.light.dispose();
 			actor.clear();
 			clay.dispose();
 			wire.dispose();

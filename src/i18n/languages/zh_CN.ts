@@ -10,6 +10,8 @@ export const zh_CN: Translation = {
 	[Key.roomTitle]: "自指的房间",
 	[Key.roomDescription]: "四屏工作站、服务器机柜与流动的哥德尔数。",
 	[Key.roomViewLabel]: "三维工作室，四块屏幕显示角色建模、终端、渲染队列和系统图表。",
+	[Key.roomStillView]: "静态画面",
+	[Key.roomEnable3d]: "启用 3D",
 	[Key.translationUnavailable]: "这页暂无译文。",
 	[Key.browseEnglish]: "浏览英文版",
 	[Key.browseChinese]: "浏览中文版",

@@ -10,6 +10,8 @@ export const tr: Translation = {
 	[Key.roomTitle]: "Quine Odası",
 	[Key.roomDescription]: "Dört ekranlı çalışma masası, bir sunucu kabini ve akan Gödel sayıları.",
 	[Key.roomViewLabel]: "Dört ekranda model düzenleyici, terminal, işleme kuyruğu ve sistem grafikleri gösterilen 3B çalışma odası.",
+	[Key.roomStillView]: "Sabit görünüm",
+	[Key.roomEnable3d]: "3B’yi aç",
 	[Key.translationUnavailable]: "Bu sayfanın çevirisi henüz yok.",
 	[Key.browseEnglish]: "İngilizce sürüme göz at",
 	[Key.browseChinese]: "Çince sürüme göz at",

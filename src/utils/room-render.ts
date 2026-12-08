@@ -4,6 +4,7 @@ import {
 	Color,
 	EdgesGeometry,
 	Float32BufferAttribute,
+	Frustum,
 	HemisphereLight,
 	LineBasicMaterial,
 	LineSegments,
@@ -12,6 +13,7 @@ import {
 	MeshStandardMaterial,
 	type Object3D,
 	PlaneGeometry,
+	type PerspectiveCamera,
 	PointLight,
 	RepeatWrapping,
 	ShaderMaterial,
@@ -94,7 +96,7 @@ export function roomSurfaces(
 		coatings: [MeshStandardMaterial, number, number, number][];
 	}[];
 	root.dataset.surfaces = "loading";
-	void Promise.all(
+	const ready = Promise.all(
 		sources.map(async ({ url, coatings }) => {
 			if (!url) return false;
 			let imageUrl: string | undefined;
@@ -129,7 +131,7 @@ export function roomSurfaces(
 		if (!signal.aborted)
 			root.dataset.surfaces = loaded.every(Boolean) ? "ready" : "fallback";
 	});
-	return { plaster, ceiling, planks, oak, walnut };
+	return { plaster, ceiling, planks, oak, walnut, ready };
 }
 
 export type RoomSurfaces = ReturnType<typeof roomSurfaces>;
@@ -195,7 +197,9 @@ export function roomWireScan(room: Object3D) {
 	const viewport = { value: new Vector2(1, 1) };
 	const probe = { value: new Vector4(0.5, 0.5, 0, 150) };
 	const outlines: LineSegments[] = [];
-	let visible = false;
+	const scanFrustum = new Frustum();
+	const projection = new Matrix4();
+	let active = false;
 
 	function useScan(object: Object3D) {
 		if (
@@ -238,7 +242,7 @@ export function roomWireScan(room: Object3D) {
 			blending: AdditiveBlending,
 		});
 		previous.dispose();
-		object.visible = visible;
+		object.visible = false;
 		outlines.push(object);
 	}
 	room.traverse(useScan);
@@ -274,11 +278,43 @@ export function roomWireScan(room: Object3D) {
 			model.add(lines);
 			useScan(lines);
 		},
-		updateVisibility() {
-			const active = probe.value.z >= 0.015;
-			if (active === visible) return;
-			visible = active;
-			for (const outline of outlines) outline.visible = visible;
+		updateVisibility(camera: PerspectiveCamera) {
+			const { x, y, z, w } = probe.value;
+			if (z < 0.015) {
+				if (!active) return;
+				active = false;
+				for (const outline of outlines) outline.visible = false;
+				return;
+			}
+			active = true;
+			// Cull outlines outside the probe's pixel bounds before submitting them.
+			// The fragment mask still defines the exact circular edge and falloff.
+			const sx = viewport.value.x / (2 * (w + 2));
+			const sy = viewport.value.y / (2 * (w + 2));
+			projection
+				.set(
+					sx,
+					0,
+					0,
+					sx * (1 - 2 * x),
+					0,
+					sy,
+					0,
+					sy * (1 - 2 * y),
+					0,
+					0,
+					1,
+					0,
+					0,
+					0,
+					0,
+					1,
+				)
+				.multiply(camera.projectionMatrix)
+				.multiply(camera.matrixWorldInverse);
+			scanFrustum.setFromProjectionMatrix(projection);
+			for (const outline of outlines)
+				outline.visible = scanFrustum.intersectsObject(outline);
 		},
 	};
 }

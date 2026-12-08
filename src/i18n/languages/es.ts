@@ -10,6 +10,8 @@ export const es: Translation = {
 	[Key.roomTitle]: "La sala del quine",
 	[Key.roomDescription]: "Una estación de cuatro pantallas, un armario de servidores y un flujo de números de Gödel.",
 	[Key.roomViewLabel]: "Estudio 3D con cuatro monitores que muestran un editor de modelos, una terminal, una cola de renderizado y gráficos del sistema.",
+	[Key.roomStillView]: "Vista estática",
+	[Key.roomEnable3d]: "Activar 3D",
 	[Key.translationUnavailable]: "Esta página aún no tiene traducción.",
 	[Key.browseEnglish]: "Explorar en inglés",
 	[Key.browseChinese]: "Explorar en chino",

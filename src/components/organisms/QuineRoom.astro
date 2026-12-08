@@ -1,10 +1,9 @@
 ---
-import { siteConfig } from "@/config/siteConfig";
+import Icon from "@components/atoms/display/Icon.svelte";
+import RoomPlate from "@components/molecules/RoomPlate.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { url } from "@utils/url-utils";
-
-const words = siteConfig.title.trim().split(/\s+/);
 ---
 
 <quine-room
@@ -27,39 +26,38 @@ const words = siteConfig.title.trim().split(/\s+/);
 	data-poster-two={url("/assets/room/prints/banner-6.webp")}
 	data-poster-three={url("/assets/room/prints/banner-15.webp")}
 	data-mug={url("/assets/room/prints/anon-mug.webp")}
-	style={`--room-still: url("${url("/assets/room/workstation.webp")}"); --room-still-mobile: url("${url("/assets/room/workstation-mobile.webp")}")`}
 >
-	<div class="room-fallback" role="img" aria-label={i18n(I18nKey.roomViewLabel)}></div>
 	<canvas
 		class="room-canvas"
 		role="img"
 		aria-label={i18n(I18nKey.roomViewLabel)}
 		tabindex="-1"
 	></canvas>
-	<h1 class="room-title" lang="en" aria-label={siteConfig.title} data-room-title>
-		{words.map((word) => (
-			<span class="room-title-word" aria-hidden="true">
-				{Array.from(word, (letter) => (
-					<span class="room-title-slot">
-						<span class="room-title-letter" data-room-letter>{letter}</span>
-					</span>
-				))}
+	<RoomPlate />
+	<div class="room-controls" data-room-controls>
+		<button
+			type="button"
+			class="room-quality room-control m3-state-layer"
+			data-room-quality
+			data-still-label={i18n(I18nKey.roomStillView)}
+			data-3d-label={i18n(I18nKey.roomEnable3d)}
+			hidden
+		>
+			<span class="room-quality-icon room-quality-icon--still" aria-hidden="true">
+				<Icon icon="material-symbols:image-outline-rounded" />
 			</span>
-		))}
-	</h1>
-	<a class="room-exit" href={url("/")} aria-label={`Skip · ${i18n(I18nKey.backToHome)}`} data-room-exit data-no-swup>
-		<span class="room-exit-label">SKIP <span aria-hidden="true">⟫</span></span>
-	</a>
+			<span class="room-quality-icon room-quality-icon--live" aria-hidden="true">
+				<Icon icon="material-symbols:view-in-ar-rounded" />
+			</span>
+			<span data-room-quality-label>{i18n(I18nKey.roomStillView)}</span>
+		</button>
+		<a class="room-exit room-control m3-state-layer" href={url("/")} aria-label={`Skip · ${i18n(I18nKey.backToHome)}`} data-room-exit data-no-swup>
+			<span class="room-exit-label">SKIP <span aria-hidden="true">⟫</span></span>
+		</a>
+	</div>
 </quine-room>
 
 <style>
-	@font-face {
-		font-family: "Room Display";
-		src: url("../../assets/fonts/chakra-petch-bold-italic.woff2") format("woff2");
-		font-style: italic;
-		font-weight: 700;
-		font-display: swap;
-	}
 
 	:global(html:has(#swup-container[data-immersive])) { scrollbar-gutter: auto; }
 
@@ -74,95 +72,97 @@ const words = siteConfig.title.trim().split(/\s+/);
 			radial-gradient(ellipse at 78% 39%, #102731 0, #040710 70%);
 	}
 
-	/* The overlay stays legible over both the live scene and its still image. */
-	.room-title {
-		position: absolute;
-		inset-block-start: 21.8%;
-		inset-inline-start: 49.8%;
-		display: flex;
-		gap: 0.23em;
-		margin: 0;
-		color: #f5e7c6;
-		font-family: "Room Display", "Arial Black", var(--font-sans, system-ui), sans-serif;
-		font-size: clamp(2.9rem, 6.2vw, 7.5rem);
-		font-style: italic;
-		font-weight: 700;
-		line-height: 0.99;
-		letter-spacing: -0.035em;
-		pointer-events: none;
-		z-index: 1;
-	}
 
-	.room-title-word { display: inline-flex; white-space: nowrap; }
-	.room-title-slot { display: inline-block; }
-	.room-title-letter {
-		display: block;
-		text-shadow: 0 2px #774b34, 0 4px 22px #080c0bd6;
-	}
-	.room-title-letter[data-moving] {
-		text-shadow:
-			var(--echo-x) var(--echo-y) 2px #df8458,
-			calc(-1 * var(--echo-x)) calc(-1 * var(--echo-y)) 2px #74c7ba,
-			0 4px 22px #080c0bd6;
-	}
-
-	@media (max-width: 820px), (max-aspect-ratio: 1/1) {
-		.room-title {
-			inset-inline-start: 50%;
-			inset-block-start: 22.5%;
-			transform: translateX(-50%);
-			font-size: clamp(1.8rem, 10.3vw, 4.5rem);
-		}
-	}
-
-	.room-fallback,
 	.room-canvas {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
-	}
-
-	.room-fallback { background: var(--room-still) center / cover no-repeat; }
-	.room-canvas {
 		display: block;
 		visibility: hidden;
 		touch-action: none;
 	}
 
 	.quine-room[data-render="ready"] .room-canvas { visibility: visible; }
-	.quine-room[data-render="ready"] .room-fallback { visibility: hidden; }
+	.quine-room[data-render="ready"] :global([data-room-poster]) {
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity var(--m3e-duration-long) var(--m3e-easing-standard),
+			visibility 0s linear var(--m3e-duration-long);
+	}
 
-	.room-exit {
+	/* The display selector and exit share the console projected over the floor marker. */
+	.room-controls {
+		--room-control-ink: #cafff5;
+		--room-control-edge: #6debd7;
+		--room-control-glass: repeating-linear-gradient(180deg, #041b20 0 3px, #08262b 3px 4px);
 		--exit-x: 82.6%;
 		--exit-y: 82.4%;
 		position: absolute;
 		inset-block-start: var(--exit-y);
 		inset-inline-start: var(--exit-x);
 		transform: translate(-50%, -50%);
-		display: grid;
-		place-items: center;
-		width: 116px;
-		min-height: 48px;
-		color: #cafff5;
-		text-decoration: none;
-		isolation: isolate;
+		inline-size: 116px;
+		z-index: 2;
 	}
 
-	.room-exit::before,
-	.room-exit::after {
-		position: absolute;
-		inset: 7px 0;
+	.room-control {
+		--m3e-state-color: var(--room-control-ink);
+		--m3e-focus-outline: var(--room-control-ink);
+		position: relative;
+		isolation: isolate;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-block-size: 48px;
+		border: 0;
+		color: var(--room-control-ink);
+		background: transparent;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.room-control::after {
 		content: "";
-		clip-path: polygon(11% 0, 100% 0, 100% 69%, 89% 100%, 0 100%, 0 28%);
-		z-index: -1;
+		position: absolute;
+		inset: var(--control-inset, 7px 0);
+		clip-path: var(--control-shape, polygon(11% 0, 100% 0, 100% 69%, 89% 100%, 0 100%, 0 28%));
+		background: var(--room-control-glass);
+		border: 1px solid var(--control-edge, var(--room-control-edge));
+		z-index: -2;
 		pointer-events: none;
 	}
-	.room-exit::before { background: #6debd7; }
-	.room-exit::after {
-		inset: 8px 1px;
-		background: repeating-linear-gradient(180deg, #041b20 0 3px, #08262b 3px 4px);
+
+	.room-control::before {
+		inset: var(--control-inset, 7px 0);
+		clip-path: var(--control-shape, polygon(11% 0, 100% 0, 100% 69%, 89% 100%, 0 100%, 0 28%));
 	}
+
+	.room-quality {
+		--control-inset: 10px 0 5px;
+		--control-shape: polygon(10px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 10px) 100%, 0 100%, 0 8px);
+		--control-edge: color-mix(in srgb, var(--room-control-edge) 58%, transparent);
+		position: absolute;
+		inset-inline-end: 0;
+		inset-block-end: 100%;
+		gap: 0.32rem;
+		padding: 5px 0.62rem 0;
+		white-space: nowrap;
+		font: var(--m3e-type-label-medium);
+	}
+	.room-quality[hidden],
+	.room-quality-icon--live,
+	.quine-room[data-render="still"] .room-quality-icon--still { display: none; }
+	.room-quality-icon,
+	.quine-room[data-render="still"] .room-quality-icon--live {
+		align-items: center;
+		font-size: 1.05rem;
+		line-height: 1;
+	}
+	.room-quality-icon--still,
+	.quine-room[data-render="still"] .room-quality-icon--live { display: inline-flex; }
+
 	.room-exit-label {
 		font: 650 0.76rem / 1 "JetBrains Mono Variable", ui-monospace, monospace;
 		letter-spacing: 0.23em;
@@ -174,14 +174,16 @@ const words = siteConfig.title.trim().split(/\s+/);
 		letter-spacing: 0;
 	}
 
-	.room-exit:hover { color: white; filter: drop-shadow(0 0 7px #52e1c5a8); }
-	.room-exit:focus-visible,
 	.room-canvas:focus-visible { outline: 2px solid #a1ffef; outline-offset: -4px; }
 
 	@media (max-aspect-ratio: 4/5) {
-		.room-fallback { background-image: var(--room-still-mobile); }
-		.room-exit { --exit-x: 86.4%; --exit-y: 80%; width: 94px; }
+		.room-controls { --exit-x: 86.4%; --exit-y: 80%; inline-size: 94px; }
 	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.quine-room[data-render="ready"] :global([data-room-poster]) { transition: none; }
+	}
+	:global(html.motion-reduced) .quine-room[data-render="ready"] :global([data-room-poster]) { transition: none; }
 </style>
 
 <script>
@@ -194,7 +196,12 @@ const words = siteConfig.title.trim().split(/\s+/);
 
 		connectedCallback() {
 			const canvas = this.querySelector("canvas");
-			if (!canvas) return;
+			const quality = this.querySelector<HTMLButtonElement>("[data-room-quality]");
+			const qualityLabel = quality?.querySelector("[data-room-quality-label]");
+			if (!canvas || !quality || !qualityLabel) return;
+			let revealCompleteRoom = location.hash === "#reveal";
+			if (revealCompleteRoom)
+				history.replaceState(history.state, "", location.pathname + location.search);
 			const lifetime = new AbortController();
 			this.lifetime = lifetime;
 			mountRoomWordmark(this, lifetime.signal);
@@ -203,11 +210,40 @@ const words = siteConfig.title.trim().split(/\s+/);
 				if (event.key === "Escape" && !event.defaultPrevented) exit?.click();
 			}, { signal: lifetime.signal });
 
-			void import("@utils/room-scene").then(({ mountRoomScene }) => {
-				if (!lifetime.signal.aborted) this.scene = mountRoomScene(this, canvas);
-			}).catch(() => {
-				if (!lifetime.signal.aborted) this.dataset.render = "fallback";
-			});
+			const showStill = () => {
+				this.scene?.dispose();
+				this.scene = undefined;
+				this.dataset.render = "still";
+				quality.hidden = false;
+				qualityLabel.textContent = quality.getAttribute("data-3d-label");
+			};
+			const launch = () => {
+				this.dataset.render = "loading";
+				qualityLabel.textContent = quality.dataset.stillLabel ?? "";
+				// Give the small, server-rendered room image a chance to paint first.
+				requestAnimationFrame(() => {
+					requestAnimationFrame(() => {
+						if (lifetime.signal.aborted || this.dataset.render !== "loading") return;
+						void import("@utils/room-scene").then(({ mountRoomScene }) => {
+							if (lifetime.signal.aborted || this.dataset.render !== "loading" || this.scene) return;
+							this.scene = mountRoomScene(this, canvas, () => { quality.hidden = false; }, revealCompleteRoom);
+							revealCompleteRoom = false;
+						}).catch(() => {
+							if (lifetime.signal.aborted || this.dataset.render !== "loading") return;
+							this.dataset.render = "fallback";
+							if (document.activeElement === quality) exit?.focus();
+							quality.hidden = true;
+						});
+					});
+				});
+			};
+			quality.addEventListener("click", () => {
+				if (this.dataset.render === "still") launch();
+				else showStill();
+			}, { signal: lifetime.signal });
+			const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+			if (connection?.saveData) showStill();
+			else launch();
 		}
 
 		disconnectedCallback() {

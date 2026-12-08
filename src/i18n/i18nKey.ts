@@ -7,6 +7,8 @@ enum I18nKey {
 	roomTitle = "roomTitle",
 	roomDescription = "roomDescription",
 	roomViewLabel = "roomViewLabel",
+	roomStillView = "roomStillView",
+	roomEnable3d = "roomEnable3d",
 	translationUnavailable = "translationUnavailable",
 	browseEnglish = "browseEnglish",
 	browseChinese = "browseChinese",

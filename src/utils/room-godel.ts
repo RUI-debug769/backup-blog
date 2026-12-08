@@ -123,7 +123,22 @@ export function godelStream() {
 		return seed / 4294967296;
 	};
 
-	for (let i = 0; i < 9100; i++) {
+	// Keep consecutive digits on several ribbons so the encoding can be read.
+	const sets = sequence.slice(1, -1).split(",");
+	for (const [row, value] of sets.entries()) {
+		const ribbon = `{${value}}`;
+		for (const [column, glyph] of [...ribbon].entries()) {
+			const x = -1.47 + column * 0.077 - row * 0.106;
+			const y = 0.7 + row * 0.64 + Math.sin(column * 0.22 + row) * 0.095;
+			const z = 3.18 - column * 0.034 - row * 0.095;
+			positions.push(x, y, z);
+			signals.push(glyphs.indexOf(glyph), 0.074, 0.83, 0.62 + row * 0.062);
+		}
+	}
+
+	const ribbonCount = positions.length / 3;
+	const dustCount = 9100;
+	for (let i = 0; i < dustCount; i++) {
 		const band = i % 3;
 		const u = random();
 		const across = random() - 0.5;
@@ -154,19 +169,6 @@ export function godelStream() {
 		);
 	}
 
-	// Keep consecutive digits on several ribbons so the encoding can be read.
-	const sets = sequence.slice(1, -1).split(",");
-	for (const [row, value] of sets.entries()) {
-		const ribbon = `{${value}}`;
-		for (const [column, glyph] of [...ribbon].entries()) {
-			const x = -1.47 + column * 0.077 - row * 0.106;
-			const y = 0.7 + row * 0.64 + Math.sin(column * 0.22 + row) * 0.095;
-			const z = 3.18 - column * 0.034 - row * 0.095;
-			positions.push(x, y, z);
-			signals.push(glyphs.indexOf(glyph), 0.074, 0.83, 0.62 + row * 0.062);
-		}
-	}
-
 	const geometry = new BufferGeometry();
 	geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
 	geometry.setAttribute("signal", new Float32BufferAttribute(signals, 4));
@@ -192,5 +194,12 @@ export function godelStream() {
 	points.frustumCulled = false;
 	points.renderOrder = 1;
 
-	return { points, uniforms, dispose: () => atlas.dispose() };
+	return {
+		points,
+		uniforms,
+		setDensity(scale: number) {
+			geometry.setDrawRange(0, ribbonCount + Math.round(dustCount * scale));
+		},
+		dispose: () => atlas.dispose(),
+	};
 }

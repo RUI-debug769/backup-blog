@@ -1,6 +1,6 @@
 import {
 	ACESFilmicToneMapping,
-	BufferGeometry,
+	type BufferGeometry,
 	CatmullRomCurve3,
 	Color,
 	CylinderGeometry,
@@ -46,6 +46,7 @@ import {
 } from "./room-render";
 import { roomWorkflow } from "./room-workflow";
 import { fitCaseLight, fitServerCabinet } from "./room-hardware";
+import { batchRoomProp } from "./room-batching";
 
 export interface RoomScene {
 	dispose(): void;
@@ -515,6 +516,8 @@ function disposeWorld(world: Group, screens: ReturnType<typeof roomWorkflow>) {
 export function mountRoomScene(
 	root: HTMLElement,
 	canvas: HTMLCanvasElement,
+	onSlow: () => void,
+	revealCompleteRoom = false,
 ): RoomScene {
 	const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
 	renderer.setClearColor(new Color(palette.air), 0);
@@ -526,6 +529,7 @@ export function mountRoomScene(
 	renderer.shadowMap.needsUpdate = true;
 
 	const scene = new Scene();
+	scene.matrixWorldAutoUpdate = false;
 	scene.fog = new Fog(0x0b131e, 7.4, 17.5);
 	const room = new Group();
 	const camera = new PerspectiveCamera(55, 1, 0.08, 32);
@@ -538,7 +542,7 @@ export function mountRoomScene(
 	const scanCenter = new Vector2();
 	const trail = new Vector4();
 	const wake = new Vector4();
-	const exit = root.querySelector<HTMLElement>("[data-room-exit]");
+	const controls = root.querySelector<HTMLElement>("[data-room-controls]");
 	const mediaMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	const events = new AbortController();
 	const { signal } = events;
@@ -595,12 +599,22 @@ export function mountRoomScene(
 	let width = 0;
 	let height = 0;
 	let lastFrame = 0;
+	let nextFrame = 0;
 	let clock = 0;
 	let scanStrength = 0;
 	let pointerInside = false;
 	let reduced = prefersReducedMotion();
 	let onScreen = false;
 	let contextReady = true;
+	let ready = false;
+	let presented = false;
+	let peripheralTimer = 0;
+	let peripheralStarted = false;
+	let interactUntil = 0;
+	let assessAfter = Number.POSITIVE_INFINITY;
+	let slowTime = 0;
+	let quality = 0;
+	const scales = [1, 0.78, 0.56];
 	let lastPointer: { x: number; at: number } | undefined;
 
 	function render() {
@@ -620,7 +634,7 @@ export function mountRoomScene(
 		camera.lookAt(lookAt);
 		camera.updateMatrixWorld();
 
-		if (exit) {
+		if (controls) {
 			portalScreen
 				.set(portal.position.x, 0.64, portal.position.z)
 				.project(camera);
@@ -633,30 +647,64 @@ export function mountRoomScene(
 				height - 27,
 				Math.max(27, (1 - portalScreen.y) * height * 0.5),
 			);
-			exit.style.setProperty("--exit-x", `${x.toFixed(1)}px`);
-			exit.style.setProperty("--exit-y", `${y.toFixed(1)}px`);
+			controls.style.setProperty("--exit-x", `${x.toFixed(1)}px`);
+			controls.style.setProperty("--exit-y", `${y.toFixed(1)}px`);
 		}
 
 		stream.uniforms.clock.value = reduced ? 0 : clock;
 		stream.uniforms.wake.value.copy(wake);
 		stream.uniforms.tail.value.copy(trail);
-		workflow.render(clock, reduced);
-		scan.updateVisibility();
+		workflow.render(clock, reduced, quality > 0);
+		scan.updateVisibility(camera);
 		renderer.render(scene, camera);
 	}
 
 	function animate(now: number) {
 		frame = 0;
-		if (!width || !height || !contextReady || !onScreen || document.hidden)
+		if (
+			!width ||
+			!height ||
+			!ready ||
+			!contextReady ||
+			!onScreen ||
+			document.hidden
+		)
 			return;
+		const interacting = now < interactUntil;
+		const fps = quality ? (interacting ? 30 : 18) : interacting ? 60 : 24;
+		const period = 1000 / fps;
+		if (!reduced && now + 2 < nextFrame) {
+			invalidate();
+			return;
+		}
+		nextFrame =
+			nextFrame && Math.abs(now - nextFrame) < period
+				? nextFrame + period
+				: now + period;
 		const elapsed = lastFrame ? (now - lastFrame) / 1000 : 1 / 60;
-		const dt = Math.min(0.05, elapsed);
+		const dt = Math.min(0.12, elapsed);
 		lastFrame = now;
 		if (!reduced) {
-			clock += Math.min(0.25, elapsed);
+			clock += Math.min(1, elapsed);
 			sight.lerp(cursor, 1 - Math.exp(-4.65 * dt));
 			trail.lerp(wake, 1 - Math.exp(-6.8 * dt));
 			wake.z *= Math.exp(-3.1 * dt);
+			if (now > assessAfter && quality < scales.length - 1) {
+				const gap = elapsed * 1000;
+				slowTime =
+					gap > period + 22
+						? slowTime + Math.min(gap, 250)
+						: Math.max(0, slowTime - gap);
+				if (slowTime >= 950) {
+					quality++;
+					slowTime = 0;
+					assessAfter = now + 650;
+					root.dataset.quality = quality === 1 ? "balanced" : "low";
+					setResolution();
+					stream.setDensity(quality === 1 ? 0.7 : 0.49);
+					onSlow();
+				}
+			}
 		}
 		const target = pointerInside ? 1 : 0;
 		scanStrength = reduced
@@ -669,20 +717,47 @@ export function mountRoomScene(
 			scan.probe.value.w,
 		);
 		render();
+		presented = true;
+		if (root.dataset.render === "loading") {
+			root.dataset.render = "ready";
+			if (!peripheralStarted) {
+				peripheralStarted = true;
+				peripheralTimer = window.setTimeout(() => void loadPeripherals(), 120);
+			}
+		}
 		if (!reduced) invalidate();
 	}
 
 	function invalidate() {
-		if (!frame && contextReady && onScreen && !document.hidden) {
+		if (!frame && ready && contextReady && onScreen && !document.hidden) {
 			frame = requestAnimationFrame(animate);
 		}
+	}
+
+	function wakeInteraction() {
+		const now = performance.now();
+		if (now >= interactUntil) nextFrame = 0;
+		interactUntil = now + 520;
+		invalidate();
 	}
 
 	function clearPointer() {
 		lastPointer = undefined;
 		pointerInside = false;
-		invalidate();
 		cursor.set(0, 0);
+		wakeInteraction();
+	}
+
+	function setResolution() {
+		const ratio =
+			Math.min(devicePixelRatio, 1.5, Math.sqrt(1500000 / (width * height))) *
+			scales[quality];
+		renderer.setDrawingBufferSize(width, height, ratio);
+		renderer.getDrawingBufferSize(scan.viewport.value);
+		scan.probe.value.w =
+			Math.min(212, Math.max(94, Math.min(width, height) * 0.235)) * ratio;
+		stream.uniforms.viewportHeight.value = height * ratio;
+		stream.uniforms.pixelRatio.value = ratio;
 	}
 
 	function resize() {
@@ -697,21 +772,10 @@ export function mountRoomScene(
 		portal.position.set(portrait ? 1.13 : 2.3, 0, portrait ? 2.31 : -0.15);
 		camera.fov = portrait ? 67 : 53;
 		camera.updateProjectionMatrix();
-		const ratio = Math.min(
-			devicePixelRatio,
-			1.5,
-			Math.sqrt(1500000 / (width * height)),
-		);
-		renderer.setPixelRatio(ratio);
-		renderer.setSize(width, height, false);
-		renderer.getDrawingBufferSize(scan.viewport.value);
-		scan.probe.value.w =
-			Math.min(212, Math.max(94, Math.min(width, height) * 0.235)) * ratio;
-		renderer.shadowMap.needsUpdate = true;
-		stream.uniforms.viewportHeight.value = height * ratio;
-		stream.uniforms.pixelRatio.value = ratio;
+		setResolution();
 		stream.uniforms.frameAspect.value = camera.aspect;
 		stream.uniforms.portrait.value = portrait ? 1 : 0;
+		scene.updateMatrixWorld(true);
 		invalidate();
 	}
 
@@ -725,8 +789,8 @@ export function mountRoomScene(
 			trail.set(0, 0, 0, 0);
 			scanStrength = scan.probe.value.z = 0;
 		}
-		lastFrame = 0;
-		invalidate();
+		lastFrame = nextFrame = 0;
+		wakeInteraction();
 	}
 
 	function point(event: PointerEvent) {
@@ -743,7 +807,7 @@ export function mountRoomScene(
 		cursor.set(x, y);
 		scanCenter.set((x + 1) / 2, (y + 1) / 2);
 		pointerInside = true;
-		invalidate();
+		wakeInteraction();
 		if (reduced) return;
 		const elapsed = lastPointer
 			? Math.max(0.014, (event.timeStamp - lastPointer.at) / 1000)
@@ -785,6 +849,7 @@ export function mountRoomScene(
 			if (shift) cursor.add(new Vector2(...shift)).clampScalar(-1, 1);
 			else if (event.key === "Home") clearPointer();
 			else return;
+			wakeInteraction();
 			event.preventDefault();
 		},
 		{ signal },
@@ -799,14 +864,14 @@ export function mountRoomScene(
 	resizeObserver.observe(canvas);
 	const visibility = new IntersectionObserver(([entry]) => {
 		onScreen = entry.isIntersecting;
-		lastFrame = 0;
+		lastFrame = nextFrame = 0;
 		invalidate();
 	});
 	visibility.observe(root);
 	document.addEventListener(
 		"visibilitychange",
 		() => {
-			lastFrame = 0;
+			lastFrame = nextFrame = 0;
 			invalidate();
 		},
 		{ signal },
@@ -819,8 +884,8 @@ export function mountRoomScene(
 			contextReady = false;
 			root.dataset.render = "fallback";
 			canvas.tabIndex = -1;
-			exit?.style.removeProperty("--exit-x");
-			exit?.style.removeProperty("--exit-y");
+			controls?.style.removeProperty("--exit-x");
+			controls?.style.removeProperty("--exit-y");
 		},
 		{ signal },
 	);
@@ -830,7 +895,7 @@ export function mountRoomScene(
 			contextReady = true;
 			renderer.shadowMap.needsUpdate = true;
 			workflow.refresh();
-			root.dataset.render = "ready";
+			root.dataset.render = presented ? "ready" : "loading";
 			configureMotion();
 		},
 		{ signal },
@@ -838,24 +903,25 @@ export function mountRoomScene(
 
 	configureMotion();
 	resize();
-	root.dataset.render = "ready";
+	root.dataset.render = "loading";
+	root.dataset.quality = "full";
 	const modelUrl = root.dataset.model;
 	root.dataset.character = "loading";
-	async function loadWorkshopProps() {
-		const loader = new GLTFLoader();
-		root.dataset.props = "loading";
-		const load = async (
-			url: string | undefined,
-			place: (model: Group) => void,
-		) => {
-			if (!url) return false;
-			try {
-				const response = await fetch(url, { signal });
-				if (!response.ok) return false;
-				const { scene: model } = await loader.parseAsync(
-					await response.arrayBuffer(),
-					"",
-				);
+	const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+	root.dataset.props = "loading";
+	const load = async (
+		url: string | undefined,
+		place: (model: Group) => void,
+	) => {
+		if (!url) return;
+		try {
+			const response = await fetch(url, { signal });
+			if (!response.ok) return;
+			const { scene: model } = await loader.parseAsync(
+				await response.arrayBuffer(),
+				"",
+			);
+			return () => {
 				if (signal.aborted) {
 					disposeWorld(model, workflow);
 					return false;
@@ -864,36 +930,21 @@ export function mountRoomScene(
 					if (object instanceof Mesh)
 						object.castShadow = object.receiveShadow = true;
 				});
-				place(model);
-				renderer.shadowMap.needsUpdate = true;
-				invalidate();
-				return true;
-			} catch {
-				return false;
-			}
-		};
-		const props = await Promise.all([
-			load(root.dataset.shelf, (model) => {
-				model.scale.set(1.34, 1.74, 1.27);
-				const twins = [model, model.clone()];
-				for (const [index, { shelf, frame }] of shelves.entries()) {
-					shelf.add(twins[index]);
-					scan.outline(twins[index]);
-					frame.visible = false;
+				try {
+					place(model);
+					return true;
+				} catch {
+					if (!model.parent) disposeWorld(model, workflow);
+					return false;
 				}
-			}),
-			load(root.dataset.books, (model) => {
-				model.position.set(1.86, 1.471, -1.125);
-				model.rotation.y = 1.35;
-				model.scale.setScalar(1.5);
-				room.add(model);
-			}),
-			load(root.dataset.bookKit, (model) => {
-				shelvedBooks(
-					model,
-					shelves.map(({ shelf }) => shelf),
-				);
-			}),
+			};
+		} catch {
+			return;
+		}
+	};
+
+	async function loadPrimary() {
+		const props = await Promise.all([
 			load(root.dataset.desk, (model) => {
 				model.scale.set(2.6, 1.886, 1.86);
 				model.position.y = -0.015;
@@ -913,6 +964,7 @@ export function mountRoomScene(
 				desk.add(model);
 				scan.outline(model);
 				deskFrame.visible = false;
+				batchRoomProp(model);
 			}),
 			load(root.dataset.chair, (model) => {
 				const casterBase = new Group();
@@ -945,6 +997,17 @@ export function mountRoomScene(
 				model.scale.set(1.8, 1.625, 1.7);
 				chair.add(model);
 				chairFrame.visible = false;
+				batchRoomProp(model);
+			}),
+			load(root.dataset.monitors, (model) => {
+				finishWorkstationPanels(model, panels);
+				for (const { panel } of panels) scan.outline(panel);
+			}),
+			load(root.dataset.peripherals, (model) => {
+				model.position.set(-0.66, 1.472, 0.459);
+				model.scale.setScalar(1.74);
+				desk.add(model);
+				keyboard.visible = mouseFrame.visible = false;
 			}),
 			load(root.dataset.lamp, (model) => {
 				model.position.set(1.69 - 0.6 * 2.38, 2.47 - 0.7 * 1.028, -1.18);
@@ -964,16 +1027,36 @@ export function mountRoomScene(
 				});
 				room.add(model);
 				fixture.visible = false;
+				batchRoomProp(model);
 			}),
-			load(root.dataset.monitors, (model) => {
-				finishWorkstationPanels(model, panels);
-				for (const { panel } of panels) scan.outline(panel);
+		]);
+		return props.map((place) => place?.()).every(Boolean);
+	}
+
+	let primaryPropsReady = false;
+	async function loadPeripherals() {
+		const props = await Promise.all([
+			load(root.dataset.shelf, (model) => {
+				model.scale.set(1.34, 1.74, 1.27);
+				const twins = [model, model.clone()];
+				for (const [index, { shelf, frame }] of shelves.entries()) {
+					shelf.add(twins[index]);
+					scan.outline(twins[index]);
+					frame.visible = false;
+				}
 			}),
-			load(root.dataset.peripherals, (model) => {
-				model.position.set(-0.66, 1.472, 0.459);
-				model.scale.setScalar(1.74);
-				desk.add(model);
-				keyboard.visible = mouseFrame.visible = false;
+			load(root.dataset.books, (model) => {
+				model.position.set(1.86, 1.471, -1.125);
+				model.rotation.y = 1.35;
+				model.scale.setScalar(1.5);
+				room.add(model);
+				batchRoomProp(model);
+			}),
+			load(root.dataset.bookKit, (model) => {
+				shelvedBooks(
+					model,
+					shelves.map(({ shelf }) => shelf),
+				);
 			}),
 			load(root.dataset.tower, (model) => {
 				model.position.set(2.77, -0.015, -1.43);
@@ -983,6 +1066,7 @@ export function mountRoomScene(
 				room.add(model);
 				scan.outline(model);
 				pc.visible = false;
+				batchRoomProp(model);
 			}),
 			load(root.dataset.server, (model) => {
 				fitServerCabinet(model);
@@ -1001,26 +1085,30 @@ export function mountRoomScene(
 						paper.map = paper.emissiveMap = image;
 						paper.needsUpdate = true;
 						frame.visible = true;
-						invalidate();
 					},
 				),
 			),
 			loadRoomPrint(root.dataset.mug, signal, (image) => {
 				mug.applyArt(image);
-				invalidate();
 			}),
 		]);
-		if (!signal.aborted)
-			root.dataset.props = props.every(Boolean) ? "ready" : "fallback";
+		const installed = props.map((part) =>
+			typeof part === "function" ? part() : part,
+		);
+		if (signal.aborted) return;
+		root.dataset.props =
+			primaryPropsReady && installed.every(Boolean) ? "ready" : "fallback";
+		scene.updateMatrixWorld(true);
+		renderer.shadowMap.needsUpdate = true;
+		assessAfter = performance.now() + 600;
+		invalidate();
 	}
-	void loadWorkshopProps();
 
 	async function loadCharacter() {
 		if (!modelUrl) throw new Error("Missing room character URL");
 		const response = await fetch(modelUrl, { signal });
 		if (!response.ok) throw new Error("Room character request failed");
 		const data = await response.arrayBuffer();
-		const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 		const { scene: model } = await loader.parseAsync(data, "");
 		if (signal.aborted) {
 			disposeWorld(model, workflow);
@@ -1039,17 +1127,35 @@ export function mountRoomScene(
 		root.dataset.character = "ready";
 		invalidate();
 	}
-	void loadCharacter().catch(() => {
+	const character = loadCharacter().catch(() => {
 		if (signal.aborted) return;
 		root.dataset.character = "unavailable";
 		workflow.modelFailed();
-		invalidate();
 	});
+	void Promise.all([loadPrimary(), surfaces.ready, character]).then(
+		async ([props]) => {
+			if (signal.aborted) return;
+			primaryPropsReady = props;
+			if (revealCompleteRoom) {
+				peripheralStarted = true;
+				await loadPeripherals();
+				if (signal.aborted) return;
+			}
+			ready = true;
+			scene.updateMatrixWorld(true);
+			renderer.shadowMap.needsUpdate = true;
+			invalidate();
+		},
+	);
 
 	return {
 		dispose() {
 			cancelAnimationFrame(frame);
+			clearTimeout(peripheralTimer);
 			events.abort();
+			canvas.tabIndex = -1;
+			controls?.style.removeProperty("--exit-x");
+			controls?.style.removeProperty("--exit-y");
 			resizeObserver.disconnect();
 			visibility.disconnect();
 			motionObserver.disconnect();

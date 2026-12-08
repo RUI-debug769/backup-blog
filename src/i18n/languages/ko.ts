@@ -10,6 +10,8 @@ export const ko: Translation = {
 	[Key.roomTitle]: "콰인의 방",
 	[Key.roomDescription]: "화면 네 개를 갖춘 작업 공간, 서버 랙, 흐르는 괴델 수.",
 	[Key.roomViewLabel]: "모델 편집기, 터미널, 렌더링 대기열, 시스템 그래프가 네 화면에 표시되는 3D 작업실.",
+	[Key.roomStillView]: "정지 화면",
+	[Key.roomEnable3d]: "3D 켜기",
 	[Key.translationUnavailable]: "이 페이지의 번역이 아직 없습니다.",
 	[Key.browseEnglish]: "영어판 둘러보기",
 	[Key.browseChinese]: "중국어판 둘러보기",

@@ -10,6 +10,8 @@ export const id: Translation = {
 	[Key.roomTitle]: "Ruang Quine",
 	[Key.roomDescription]: "Meja kerja dengan empat layar, kabinet server, dan aliran bilangan Gödel.",
 	[Key.roomViewLabel]: "Studio 3D dengan empat monitor yang menampilkan penyunting model, terminal, antrean render, dan grafik sistem.",
+	[Key.roomStillView]: "Tampilan statis",
+	[Key.roomEnable3d]: "Aktifkan 3D",
 	[Key.translationUnavailable]: "Halaman ini belum diterjemahkan.",
 	[Key.browseEnglish]: "Jelajahi versi Inggris",
 	[Key.browseChinese]: "Jelajahi versi Tionghoa",
