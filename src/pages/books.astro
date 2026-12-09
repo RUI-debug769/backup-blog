@@ -17,8 +17,8 @@ import {
 
 const zh = siteConfig.lang.startsWith("zh");
 const L = zh
-	? { all: "全部", allTopics: "全部题材", books: "本书", reading: "在读", search: "搜索书名 / 作者…", byStatus: "按状态筛选", byGenre: "按题材筛选" }
-	: { all: "All", allTopics: "{L.allTopics}", books: "books", reading: "reading", search: "Search title / author…", byStatus: "Filter by status", byGenre: "Filter by genre" };
+	? { all: "全部", allTopics: "全部题材", books: "本书", reading: "在读", search: "搜索书名 / 作者…", byStatus: "按状态筛选", byGenre: "按题材筛选", oracleTitle: "书架罗盘", oracleDesc: "28 题心理测评，从这整架书里替你挑出此刻最该读的那一本。", oracleCta: "去测一测" }
+	: { all: "All", allTopics: "{L.allTopics}", books: "books", reading: "reading", search: "Search title / author…", byStatus: "Filter by status", byGenre: "Filter by genre", oracleTitle: "Shelf Oracle", oracleDesc: "A 28-question psychological assessment that picks the one book from this shelf you should read right now.", oracleCta: "Take the test" };
 const statusLabel = (s: keyof typeof BOOK_STATUS_META) =>
 	zh ? BOOK_STATUS_META[s].labelZh : BOOK_STATUS_META[s].label;
 const pageTitle = i18n(I18nKey.books);
@@ -50,6 +50,15 @@ const reading = counts.reading ?? 0;
 				<span class="books-stats__num">{reading}</span> {L.reading}
 			</p>
 		</header>
+
+		<a class="oracle-entry" href="https://books.murdok.me/" target="_blank" rel="noopener noreferrer">
+			<span class="oracle-entry__star" aria-hidden="true">✦</span>
+			<span class="oracle-entry__text">
+				<strong class="oracle-entry__title">{L.oracleTitle}</strong>
+				<span class="oracle-entry__desc">{L.oracleDesc}</span>
+			</span>
+			<span class="oracle-entry__cta">{L.oracleCta} →</span>
+		</a>
 
 		<div class="books-toolbar">
 			<nav class="books-filter" aria-label={L.byStatus}>
@@ -510,5 +519,59 @@ const reading = counts.reading ?? 0;
 		padding: 3rem 0;
 		color: var(--on-surface-variant);
 		font: var(--m3e-type-body-medium, 400 0.875rem/1.6 sans-serif);
+	}
+
+	.oracle-entry {
+		display: flex;
+		align-items: center;
+		gap: 0.875rem;
+		margin: 0 0 1.5rem;
+		padding: 1rem 1.25rem;
+		border-radius: var(--shape-corner-l, 1rem);
+		border: 1px solid var(--outline-variant, rgba(128, 128, 128, 0.3));
+		background: linear-gradient(
+			120deg,
+			var(--secondary-container, rgba(139, 155, 255, 0.14)),
+			var(--surface-container-low, rgba(128, 128, 128, 0.06))
+		);
+		color: var(--on-surface);
+		text-decoration: none;
+		transition:
+			border-color 0.2s ease,
+			transform 0.2s ease;
+	}
+	.oracle-entry:hover {
+		border-color: var(--primary);
+		transform: translateY(-2px);
+	}
+	.oracle-entry__star {
+		font-size: 1.4rem;
+		color: var(--primary);
+		flex-shrink: 0;
+	}
+	.oracle-entry__text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.125rem;
+		min-width: 0;
+	}
+	.oracle-entry__title {
+		font: var(--m3e-type-title-medium, 600 1rem/1.4 sans-serif);
+		color: var(--on-surface);
+	}
+	.oracle-entry__desc {
+		font: var(--m3e-type-body-small, 400 0.8rem/1.5 sans-serif);
+		color: var(--on-surface-variant);
+	}
+	.oracle-entry__cta {
+		margin-left: auto;
+		white-space: nowrap;
+		font: var(--m3e-type-label-large, 500 0.875rem/1.4 sans-serif);
+		color: var(--primary);
+	}
+	@media (max-width: 560px) {
+		.oracle-entry__cta {
+			display: none;
+		}
 	}
 </style>
