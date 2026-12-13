@@ -53,7 +53,7 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
 
 	function layoutInit() {
 		const n = data.nodes.length;
-		const idx = new Map(data.nodes.map((d, i) => [d.id, i]));
+
 		sim.length = 0;
 		index.clear();
 		const R = Math.min(W, H) * 0.36;
@@ -90,7 +90,9 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
 	}
 
 	let raf = 0;
+	let remainingSteps = 360;
 	function step() {
+		let movement = 0;
 		const cx = W / 2, cy = H / 2;
 		// 斥力
 		for (let i = 0; i < sim.length; i++) {
@@ -124,12 +126,15 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
 			if (n === dragging) { n.vx = 0; n.vy = 0; continue; }
 			n.vx *= 0.86;
 			n.vy *= 0.86;
+			const oldX = n.x, oldY = n.y;
 			n.x += n.vx;
 			n.y += n.vy;
 			const m = n.r + 6;
 			n.x = Math.max(m, Math.min(W - m, n.x));
 			n.y = Math.max(m, Math.min(H - m, n.y));
+			movement = Math.max(movement, Math.hypot(n.x - oldX, n.y - oldY));
 		}
+		return movement;
 	}
 
 	function draw() {
@@ -160,11 +165,18 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
 	}
 
 	function loop() {
-		step();
+		raf = 0;
+		if (!visible || document.hidden) return;
+		const movement = step();
 		draw();
-		raf = requestAnimationFrame(loop);
+		if (--remainingSteps > 0 && movement > 0.1) wake();
 	}
 
+	let visible = true;
+	function wake() {
+		if (!raf && visible && !document.hidden && !reduced) raf = requestAnimationFrame(loop);
+	}
+	let start = { x: 0, y: 0 };
 	function hit(x: number, y: number): SimNode | null {
 		let best: SimNode | null = null;
 		let bestD = 18;
@@ -183,6 +195,9 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
 	canvas.addEventListener("pointermove", (e) => {
 		const { x, y } = pos(e);
 		if (dragging) {
+			if (!dragMoved && Math.hypot(x - start.x, y - start.y) < 7) return;
+			remainingSteps = 360;
+			wake();
 			dragging.x = x; dragging.y = y; dragMoved = true;
 			draw();
 			return;
@@ -203,38 +218,40 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
 	});
 	canvas.addEventListener("pointerdown", (e) => {
 		const { x, y } = pos(e);
+		start = { x, y };
 		dragging = hit(x, y);
 		dragMoved = false;
 		if (dragging) canvas.setPointerCapture(e.pointerId);
 	});
-	canvas.addEventListener("pointerup", (e) => {
-		const { x, y } = pos(e);
-		const target = dragging ?? hit(x, y);
+	canvas.addEventListener("pointerup", () => {
+		const target = dragging;
 		const moved = dragMoved;
 		dragging = null;
 		dragMoved = false;
 		if (target && !moved) window.location.href = target.url;
 	});
+	canvas.addEventListener("pointercancel", () => { dragging = null; dragMoved = false; });
 	canvas.addEventListener("pointerleave", () => {
 		hovered = null;
 		if (tip) tip.hidden = true;
 		draw();
 	});
 
-	resize();
-	window.addEventListener("resize", () => {
+	const resizeObserver = new ResizeObserver(() => {
 		resize();
-		if (reduced) { for (let i = 0; i < 120; i++) step(); draw(); }
-	});
-
-	if (reduced) {
-		for (let i = 0; i < 160; i++) step();
+		remainingSteps = 360;
+		if (reduced) for (let i = 0; i < 160; i++) step();
 		draw();
-	} else {
-		loop();
-	}
-	document.addEventListener("swup:page:view", () => {
-		// 离开页面时停止（元素已移除）
-		if (!document.body.contains(canvas)) cancelAnimationFrame(raf);
+		wake();
 	});
+	resizeObserver.observe(canvas);
+	const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); });
+	observer.observe(canvas);
+	document.addEventListener("visibilitychange", wake);
+	return () => {
+		cancelAnimationFrame(raf);
+		observer.disconnect();
+		resizeObserver.disconnect();
+		document.removeEventListener("visibilitychange", wake);
+	};
 }

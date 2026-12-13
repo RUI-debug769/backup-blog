@@ -2,6 +2,14 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const vi: Translation = {
+	[Key.graphRelations]: "Khám phá liên kết",
+	[Key.graphOutgoing]: "Liên kết đi",
+	[Key.graphIncoming]: "Liên kết đến",
+	[Key.resultCount]: "{count} kết quả",
+	[Key.skipContent]: "Đến nội dung chính",
+	[Key.navigation]: "Điều hướng",
+	[Key.searchLoading]: "Đang tìm…",
+	[Key.allEssays]: "Tất cả bài viết",
 	[Key.homeIntroduction]: "Tôi xây dựng công cụ AI từ triết học, phương pháp nghiên cứu và toán học, rồi ghi lại quá trình cùng những câu hỏi về ý thức.",
 	[Key.startReading]: "Bắt đầu đọc",
 	[Key.featuredPosts]: "Bài viết nổi bật",

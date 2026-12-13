@@ -24,10 +24,13 @@ function getCatalog(isEnglish) {
 		for (const file of fs.readdirSync(dir)) {
 			if (!/\.mdx?$/.test(file)) continue;
 			const slug = file.replace(/\.mdx?$/, "");
-			const href = `${base}/${section}/${encodeURIComponent(slug)}/`;
-			routes.set(`/${section}/${slug}`, href);
+			const id = slug.toLowerCase().replace(/ /g, "-");
+			const href = `${base}/${section}/${encodeURIComponent(id)}/`;
+			routes.set(`/${section}/${id}`, href);
+			routes.set(`/${section}/${slug.toLowerCase()}`, href);
 			if (section !== "reports" && !wiki.has(slug.toLowerCase())) {
 				wiki.set(slug.toLowerCase(), href);
+				wiki.set(id, href);
 			}
 		}
 	}
@@ -41,7 +44,7 @@ function localizeLinks(tree, routes) {
 		const match = node.url.match(/^(\/(?:thinking|posts|reports)\/[^?#]+?)(?:\/)?([?#].*)?$/);
 		if (!match) return;
 		try {
-			const localized = routes.get(decodeURIComponent(match[1]));
+			const localized = routes.get(decodeURIComponent(match[1]).toLowerCase());
 			if (localized) node.url = localized + (match[2] ?? "");
 		} catch {
 			// Invalid escapes are left as authored.
@@ -55,7 +58,7 @@ export function remarkWikilink() {
 	return (tree) => {
 		const isEnglish = process.env.SITE_LANG === "en";
 		const { wiki, routes } = getCatalog(isEnglish);
-		if (isEnglish) localizeLinks(tree, routes);
+		localizeLinks(tree, routes);
 		visit(tree, "text", (node, index, parent) => {
 			if (!parent || typeof index !== "number") return;
 			if (!node.value.includes("[[")) return;

@@ -2,6 +2,14 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const zh_CN: Translation = {
+	[Key.graphRelations]: "查看引用关系",
+	[Key.graphOutgoing]: "引用的文章",
+	[Key.graphIncoming]: "引用本文的文章",
+	[Key.resultCount]: "匹配 {count} 本",
+	[Key.skipContent]: "跳到正文",
+	[Key.navigation]: "导航菜单",
+	[Key.searchLoading]: "正在搜索…",
+	[Key.allEssays]: "全部思考文章",
 	[Key.homeIntroduction]: "把哲学、科研方法与数学工具做成 AI 工具，也记录建造过程和对意识的追问。",
 	[Key.startReading]: "开始阅读",
 	[Key.featuredPosts]: "精选文章",

@@ -1,4 +1,12 @@
 enum I18nKey {
+	graphRelations = "graphRelations",
+	graphOutgoing = "graphOutgoing",
+	graphIncoming = "graphIncoming",
+	resultCount = "resultCount",
+	skipContent = "skipContent",
+	navigation = "navigation",
+	searchLoading = "searchLoading",
+	allEssays = "allEssays",
 	homeIntroduction = "homeIntroduction",
 	startReading = "startReading",
 	featuredPosts = "featuredPosts",

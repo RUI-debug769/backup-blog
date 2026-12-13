@@ -2,6 +2,14 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const ko: Translation = {
+	[Key.graphRelations]: "연결 관계 보기",
+	[Key.graphOutgoing]: "나가는 링크",
+	[Key.graphIncoming]: "들어오는 링크",
+	[Key.resultCount]: "검색 결과 {count}권",
+	[Key.skipContent]: "본문으로 이동",
+	[Key.navigation]: "탐색 메뉴",
+	[Key.searchLoading]: "검색 중…",
+	[Key.allEssays]: "전체 글",
 	[Key.homeIntroduction]: "철학, 연구 방법, 수학을 AI 도구로 만들고, 만드는 과정과 의식에 대한 질문을 기록합니다.",
 	[Key.startReading]: "읽기 시작",
 	[Key.featuredPosts]: "추천 글",

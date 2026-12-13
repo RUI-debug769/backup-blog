@@ -115,7 +115,7 @@ if (footerConfig.enable) {
     // 页脚在桌面/移动两套布局里各渲染一次，id 重复，所以填充全部同名节点
     function setAll(id: string, val: string | number | null | undefined) {
       if (val == null) return;
-      var nodes = document.querySelectorAll("[id=" + id + "]");
+      var nodes = document.querySelectorAll("[data-counter=" + id + "]");
       for (var i = 0; i < nodes.length; i++) nodes[i].textContent = String(val);
     }
 
@@ -126,30 +126,26 @@ if (footerConfig.enable) {
         .catch(function () { return null; });
     }
 
+    let totals: ReturnType<typeof getJson> | undefined;
+    let lastPath = "";
     function fill() {
-      getJson(ENDPOINT + "/counter/TOTAL.json").then(function (d) {
-        if (!d) return;
+      const current = location.pathname;
+      if (lastPath === current) return;
+      lastPath = current;
+      hit();
+      totals ??= getJson(ENDPOINT + "/counter/TOTAL.json");
+      totals.then(d => {
+        if (!d) { totals = undefined; return; }
         setAll("busuanzi_value_site_pv", d.count);
         setAll("busuanzi_value_site_uv", d.count_unique);
       });
-      getJson(ENDPOINT + "/counter/" + encodeURIComponent(location.pathname) + ".json").then(function (d) {
-        if (!d) return;
-        setAll("busuanzi_value_page_pv", d.count);
-      });
+      if (document.querySelector("[data-counter=busuanzi_value_page_pv]")) {
+        getJson(ENDPOINT + "/counter/" + encodeURIComponent(current) + ".json").then(d => {
+          if (d && location.pathname === current) setAll("busuanzi_value_page_pv", d.count);
+        });
+      }
     }
-
-    hit();
     fill();
-
-    // 不依赖 window.load（外部资源挂起时 load 可能长期不触发）
-    document.addEventListener("DOMContentLoaded", fill, { once: true });
-    window.addEventListener("load", fill, { once: true });
-    setTimeout(fill, 1200);
-
-    // Swup 切页：新页面各记一次
-    document.addEventListener("swup:page:view", function () {
-      hit();
-      fill();
-    });
+    document.addEventListener("swup:page:view", fill);
   })();
 </script>

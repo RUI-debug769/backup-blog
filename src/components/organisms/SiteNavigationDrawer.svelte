@@ -5,6 +5,8 @@
  *   一级导航（navBarConfig）+ 可折叠「分类」分组（多级扩展点）。
  * 链接由 Swup 自动接管，点击后收起抽屉；高亮与当前路由/分类筛选同步。
  */
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
 import { url } from "@utils/url-utils";
@@ -62,7 +64,13 @@ function syncFromRoute() {
 }
 
 // 点击链接后收起抽屉；外部链接不改变路由，高亮已由路由同步维护
-function handleNavClick() {
+function cancel() {
+	open = false;
+	tick().then(() => document.getElementById("nav-drawer-switch")?.focus());
+}
+function handleNavClick(event: MouseEvent) {
+	if ((event.currentTarget as HTMLAnchorElement).target === "_blank" || event.ctrlKey || event.metaKey || event.shiftKey) { cancel(); return; }
+	document.addEventListener("swup:page:view", () => document.getElementById("swup-container")?.focus({preventScroll:true}), {once:true});
 	open = false;
 }
 
@@ -75,13 +83,19 @@ onMount(() => {
 	const onToggle = () => {
 		open = !open;
 		if (open) {
-			tick().then(() => {
-				drawerEl?.querySelector<HTMLElement>("a, button")?.focus();
+			requestAnimationFrame(() => {
+				if (open) drawerEl?.querySelector<HTMLElement>("a[href], button")?.focus({ preventScroll: true });
 			});
 		}
 	};
 	const onKey = (e: KeyboardEvent) => {
-		if (e.key === "Escape") open = false;
+		if (!open) return;
+		if (e.key === "Escape") cancel();
+		if (e.key !== "Tab" || !drawerEl) return;
+		const items = drawerEl.querySelectorAll<HTMLElement>("a[href],button");
+		const last = items[items.length - 1], first = items[0];
+		if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+		if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 	};
 	document.addEventListener("site-drawer:toggle", onToggle);
 	document.addEventListener("swup:content:replace", syncFromRoute);
@@ -93,6 +107,21 @@ onMount(() => {
 	};
 });
 
+$effect(() => {
+	if (!open || !drawerEl) return;
+	const siblings: HTMLElement[] = [];
+	let root: HTMLElement | null = drawerEl.closest(".site-drawer");
+	while (root?.parentElement && root !== document.body) {
+		for (const other of root.parentElement.children) {
+			if (other !== root && other instanceof HTMLElement && !other.inert) {
+				other.inert = true;
+				siblings.push(other);
+			}
+		}
+		root = root.parentElement;
+	}
+	return () => siblings.forEach(el => el.inert = false);
+});
 let drawerEl: HTMLElement | undefined = $state();
 </script>
 
@@ -100,7 +129,7 @@ let drawerEl: HTMLElement | undefined = $state();
 	class="site-drawer"
 	class:site-drawer--open={open}
 >
-	<div class="site-drawer__scrim" aria-hidden="true" onclick={() => (open = false)}></div>
+	<div class="site-drawer__scrim" aria-hidden="true" onclick={cancel}></div>
 	<aside
 		bind:this={drawerEl}
 		class="site-drawer__panel"
@@ -113,7 +142,7 @@ let drawerEl: HTMLElement | undefined = $state();
 			<div class="site-drawer__subtitle">{siteConfig.subtitle}</div>
 		</div>
 
-		<nav class="site-drawer__nav" aria-label="Navigation drawer">
+		<nav class="site-drawer__nav" aria-label={i18n(I18nKey.navigation)}>
 			{#each primaryItems as item (item.value)}
 				{#if item.children}
 					<div class="site-drawer__group">
@@ -150,11 +179,11 @@ let drawerEl: HTMLElement | undefined = $state();
 	position: fixed
 	inset: 0
 	z-index: 60
-	visibility: hidden
+	display: none
 	pointer-events: none
 
 	&--open
-		visibility: visible
+		display: block
 		pointer-events: auto
 
 	&__scrim

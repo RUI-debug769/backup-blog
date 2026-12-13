@@ -240,7 +240,7 @@ const initialMobileBanner = page === "home";
 			<figure class="char-figure char-narrator" aria-hidden="true">
 				<img src="/assets/chars/ai.webp" alt="" draggable="false" loading="eager" />
 			</figure>
-			<h1>{siteConfig.banner.homeText.title}</h1>
+			<p class="banner-brand">{siteConfig.banner.homeText.title}</p>
 			<p class="banner-stage__introduction">{i18n(I18nKey.homeIntroduction)}</p>
 			<p
 				class="banner-stage__quote"
@@ -1106,11 +1106,11 @@ const initialMobileBanner = page === "home";
 				padding: 3.5rem 1rem 1rem
 			.banner-stage__copy .banner-stage__quote
 				display: none
-			.banner-stage__copy.banner-stage__copy--home h1
+			.banner-stage__copy.banner-stage__copy--home .banner-brand
 				font: var(--m3e-type-display-small)
 				font-weight: 700
 
-		.banner-stage__copy h1,
+		.banner-stage__copy .banner-brand,
 		.banner-stage__context-title
 			margin: 0
 			font: var(--m3e-type-headline-medium)
@@ -1118,7 +1118,7 @@ const initialMobileBanner = page === "home";
 			letter-spacing: 0
 			line-height: 1.1
 
-		.banner-stage__copy h1,
+		.banner-stage__copy .banner-brand,
 		.banner-stage__context-title
 			font-size: clamp(2.5rem, 5rem, 5rem)
 
@@ -1210,7 +1210,7 @@ const initialMobileBanner = page === "home";
 			display: none
 
 		.banner-stage
-			&__copy h1
+			&__copy .banner-brand
 				font-size: 2.75rem
 
 			&__copy p

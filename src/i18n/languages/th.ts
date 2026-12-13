@@ -2,6 +2,14 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const th: Translation = {
+	[Key.graphRelations]: "ดูความสัมพันธ์",
+	[Key.graphOutgoing]: "ลิงก์ขาออก",
+	[Key.graphIncoming]: "ลิงก์ขาเข้า",
+	[Key.resultCount]: "พบ {count} รายการ",
+	[Key.skipContent]: "ข้ามไปยังเนื้อหา",
+	[Key.navigation]: "เมนูนำทาง",
+	[Key.searchLoading]: "กำลังค้นหา…",
+	[Key.allEssays]: "บทความทั้งหมด",
 	[Key.homeIntroduction]: "สร้างเครื่องมือ AI จากปรัชญา วิธีวิจัย และคณิตศาสตร์ พร้อมบันทึกการลงมือทำและคำถามเรื่องจิตสำนึก",
 	[Key.startReading]: "เริ่มอ่าน",
 	[Key.featuredPosts]: "บทความแนะนำ",

@@ -2,6 +2,14 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const en: Translation = {
+	[Key.graphRelations]: "Explore relationships",
+	[Key.graphOutgoing]: "Outgoing links",
+	[Key.graphIncoming]: "Incoming links",
+	[Key.resultCount]: "{count} matches",
+	[Key.skipContent]: "Skip to content",
+	[Key.navigation]: "Navigation",
+	[Key.searchLoading]: "Searching…",
+	[Key.allEssays]: "All essays",
 	[Key.homeIntroduction]: "Building AI tools from philosophy, research and mathematics. Notes on how they work and what they teach me about the mind.",
 	[Key.startReading]: "Start reading",
 	[Key.featuredPosts]: "Featured posts",

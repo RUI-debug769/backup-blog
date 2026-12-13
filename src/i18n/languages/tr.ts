@@ -2,6 +2,14 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const tr: Translation = {
+	[Key.graphRelations]: "Bağlantıları keşfet",
+	[Key.graphOutgoing]: "Giden bağlantılar",
+	[Key.graphIncoming]: "Gelen bağlantılar",
+	[Key.resultCount]: "{count} sonuç",
+	[Key.skipContent]: "İçeriğe geç",
+	[Key.navigation]: "Gezinme",
+	[Key.searchLoading]: "Aranıyor…",
+	[Key.allEssays]: "Tüm denemeler",
 	[Key.homeIntroduction]: "Felsefe, araştırma ve matematikten yapay zekâ araçları üretiyor, geliştirme sürecini ve bilinç üzerine soruları yazıyorum.",
 	[Key.startReading]: "Okumaya başla",
 	[Key.featuredPosts]: "Öne çıkan yazılar",

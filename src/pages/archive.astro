@@ -10,6 +10,7 @@ const archiveSummary = `${sortedPostsList.length} ${i18n(I18nKey.postsCount)}`;
 ---
 
 <MainGridLayout title={i18n(I18nKey.archive)} description={archiveSummary} page="archive">
+    <h1 class="sr-only">{i18n(I18nKey.archive)}</h1>
     <ArchivePanel sortedPosts={sortedPostsList} client:visible></ArchivePanel>
 </MainGridLayout>
 

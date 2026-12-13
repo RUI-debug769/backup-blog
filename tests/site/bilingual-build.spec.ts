@@ -147,3 +147,174 @@ test("opens the localized room directly when motion is reduced", async ({ page }
 	await page.getByRole("link", { name: /^Skip/ }).click();
 	await expect(page).toHaveURL(/\/en\/$/);
 });
+
+for (const base of ["", "/en"]) {
+	test(`follows essay references and old bookmarks in ${base || "zh"}`, async ({ page }) => {
+		await page.goto(base + "/thinking/胡适-怎么学习/");
+		const reference = page.locator(".thinking-article a").filter({hasText: "Dehaene-怎么学习"}).first();
+		await reference.click();
+		await expect(page.locator(".thinking-article h1")).toContainText("Dehaene");
+		const destination = page.url();
+		await page.goto(destination.replace("/dehaene-", "/Dehaene-"));
+		await expect(page).toHaveURL(destination);
+	});
+
+	test(`opens the graph twice through the wiki in ${base || "zh"}`, async ({ page }) => {
+		await page.goto(base + "/wiki/");
+		await page.waitForFunction(() => Boolean(window.swup));
+		await page.evaluate(() => document.documentElement.dataset.routeTest = "wiki");
+		for (let visit = 0; visit < 2; visit++) {
+			await page.locator(".wiki-graph-link").click();
+			await expect.poll(() => page.locator("#wiki-graph").evaluate((canvas: HTMLCanvasElement) =>
+				canvas.width !== 300 && canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data.some(v => v > 0)
+			)).toBe(true);
+			await expect(page.locator("html")).toHaveAttribute("data-route-test", "wiki");
+			if (!visit) await page.locator(".graph-meta a").click();
+		}
+		const details = page.locator("main details").first();
+		await details.locator(":scope > summary").focus();
+		await page.keyboard.press("Enter");
+		const node = details.locator("details").filter({has: page.locator("a")}).first();
+		await node.locator("summary").focus();
+		await page.keyboard.press("Enter");
+		const link = node.locator("a").first();
+		await link.focus();
+		const target = new URL((await link.getAttribute("href"))!, page.url());
+		await page.keyboard.press("Enter");
+		await expect(page).toHaveURL(target.href);
+	});
+
+	test(`filters the shelf from the mobile drawer in ${base || "zh"}`, async ({ page }) => {
+		await page.setViewportSize({width:390,height:844});
+		await page.goto(base + "/wiki/");
+		await page.waitForFunction(() => Boolean(window.swup));
+		await page.evaluate(() => document.documentElement.dataset.routeTest = "drawer");
+		const trigger = page.locator("#nav-drawer-switch");
+		await trigger.click();
+		const drawer = page.locator(".site-drawer__panel");
+		await expect(drawer.locator("button,a").first()).toBeFocused();
+		await page.keyboard.press("Shift+Tab");
+		await expect(drawer.locator("button,a").last()).toBeFocused();
+		await page.keyboard.press("Escape");
+		await expect(trigger).toBeFocused();
+		await trigger.click();
+		await drawer.getByRole("button", {name:base ? /Life/i : "生活"}).click();
+		await drawer.locator(`a[href="${base}/books/"]`).click();
+		const search = page.locator("#books-search");
+		await expect(page.locator("#books-matches")).toContainText(/\d+/);
+		await expect(page.locator("html")).toHaveAttribute("data-route-test", "drawer");
+		await search.fill("zzMissingBook");
+		await expect(page.locator("#books-empty")).toBeVisible();
+		await expect(page.locator(".book-card")).toHaveCount(0);
+		await page.reload();
+		await expect(search).toHaveValue("zzMissingBook");
+		await expect(page.locator("#books-empty")).toBeVisible();
+		await search.fill("");
+		const genre = page.locator('[data-kind="genre"]').nth(1);
+		await genre.click();
+		await expect(genre).toHaveAttribute("aria-pressed", "true");
+		await page.locator('[data-kind="status"][data-filter="reading"]').click();
+		await expect(page).toHaveURL(/status=reading/);
+		await page.goBack();
+		await expect(page.locator(".wiki-graph-link")).toBeVisible();
+		await page.goForward();
+		await expect(page.locator('[data-filter="reading"]')).toHaveAttribute("aria-pressed","true");
+	});
+}
+
+test("recovers mobile search after a module request fails", async ({ page }) => {
+	await page.setViewportSize({width:390,height:844});
+	let offline = true;
+	await page.route("**/pagefind/pagefind.js*", route => offline ? route.abort() : route.continue());
+	await page.goto("/wiki/");
+	await page.locator("#search-switch").click();
+	const search = page.locator("#search-panel input");
+	await search.fill("Novel");
+	await expect(page.locator("#search-panel [role=status]")).toContainText("暂时不可用");
+	offline = false;
+	await search.fill("NovelRAG");
+	await expect(page.locator("#search-panel a").first()).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(page.locator("#search-switch")).toBeFocused();
+	await page.locator("#search-switch").click();
+	await page.mouse.click(2, 400);
+	await expect(page.locator("#search-switch")).toBeFocused();
+});
+
+test("dismisses the hovered desktop submenu with Escape", async ({page}) => {
+	await page.goto("/wiki/");
+	const group = page.locator("[data-nav-group]").filter({has:page.locator(".top-app-bar__submenu")}).first();
+	const trigger = group.locator(":scope > button");
+	await trigger.hover();
+	await expect(trigger).toHaveAttribute("aria-expanded", "true");
+	await trigger.focus();
+	await page.keyboard.press("Escape");
+	await expect(trigger).toHaveAttribute("aria-expanded","false");
+	await expect(group.locator(".top-app-bar__submenu")).toBeHidden();
+	await page.keyboard.press("Enter");
+	await expect(trigger).toHaveAttribute("aria-expanded","true");
+});
+
+test("search exposes loading, a bounded first batch, more results and empty feedback", async ({page}) => {
+	await page.setViewportSize({width:390,height:844});
+	await page.goto("/wiki/");
+	await page.locator("#search-switch").click();
+	await page.evaluate(async () => {
+		await window.__loadPagefind?.();
+		window.pagefind = {
+			search: async (query) => ({
+				results: Array.from({length:query === "empty" ? 0 : 20}, (_,index) => ({
+					data: async () => {
+						document.body.dataset.summaries = String(Number(document.body.dataset.summaries || 0) + 1);
+						await new Promise(resolve => setTimeout(resolve, 250));
+						return {url:"/wiki/",meta:{title:query + index},excerpt:""};
+					}
+				}))
+			})
+		};
+	});
+	const panel = page.locator("#search-panel");
+	const input = panel.locator("input");
+	await input.fill("first");
+	await expect(panel.getByRole("status")).toContainText("正在搜索");
+	await expect(panel.getByRole("link")).toHaveCount(8);
+	await expect(page.locator("body")).toHaveAttribute("data-summaries","8");
+	await panel.getByRole("button").click();
+	await expect(panel.getByRole("link")).toHaveCount(16);
+	await input.fill("old");
+	await expect(page.locator("body")).toHaveAttribute("data-summaries","24");
+	await input.fill("empty");
+	await expect(panel.getByRole("status")).toContainText("没有找到");
+	await expect(panel.getByRole("link")).toHaveCount(0);
+});
+
+test("preserves shelf choices in a shared URL and both language editions", async ({page,context}) => {
+	await page.goto("/books/");
+	await page.locator('[data-filter="reading"]').click();
+	await page.locator('[data-kind="genre"]').nth(1).click();
+	const count = await page.locator("#books-matches").innerText();
+	const url = page.url();
+	const copy = await context.newPage();
+	await copy.route("**/*", route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
+	await copy.goto(url);
+	await expect(copy.locator("#books-matches")).toHaveText(count);
+	await copy.locator("#language-switch").click();
+	await expect(copy).toHaveURL(url.replace("/books/","/en/books/"));
+	await expect(copy.locator('[data-kind="genre"][data-filter="all"]')).toHaveText("All topics");
+	await expect(copy.locator('[data-filter="reading"]')).toHaveAttribute("aria-pressed", "true");
+	await copy.locator('[data-kind="genre"][data-filter="all"]').click();
+	await copy.locator('[data-kind="status"][data-filter="all"]').click();
+	await expect(copy).toHaveURL(new URL("/en/books/",url).href);
+	await expect(copy.locator(".book-card")).toHaveCount(36);
+	await copy.locator("#books-more").click();
+	await expect(copy.locator(".book-card")).toHaveCount(72);
+});
+
+test("enters the blog directly from the active intro", async ({page}) => {
+	await page.emulateMedia({reducedMotion:"no-preference"});
+	await page.setViewportSize({width:390,height:844});
+	await page.goto("/room/#intro", {waitUntil:"domcontentloaded"});
+	await page.locator(".intro-enter").click();
+	await expect(page.locator("#featured-posts")).toBeAttached();
+	await expect(page).toHaveURL(/\/(#blog)?$/);
+});

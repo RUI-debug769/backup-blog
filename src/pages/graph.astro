@@ -8,6 +8,8 @@ import { url } from "@utils/url-utils";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { buildWikiGraph } from "@utils/wiki-links";
 
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 const graph = await buildWikiGraph();
 const nodes = [...graph.nodes.values()].map((n) => ({
 	id: n.id,
@@ -35,18 +37,18 @@ const data = { nodes, edges, broken: graph.broken.length };
 		<canvas id="wiki-graph" aria-label="双链关系图"></canvas>
 		<div class="graph-tip" id="graph-tip" hidden></div>
 	</div>
+	<script type="application/json" id="wiki-data" set:html={JSON.stringify(data).replace(/</g, "\\u003c")}></script>
+	<details>
+		<summary>{i18n(I18nKey.graphRelations)}</summary>
+		{nodes.map(node => <details>
+			<summary>{node.title}</summary>
+			{([[I18nKey.graphOutgoing, graph.outlinks], [I18nKey.graphIncoming, graph.backlinks]] as const).map(([label, links]) => <section>
+				<strong>{i18n(label)}</strong>
+				<ul>{(links.get(node.id) ?? []).map(id => <li><a href={graph.nodes.get(id)!.url}>{graph.nodes.get(id)!.title}</a></li>)}</ul>
+			</section>)}
+		</details>)}
+	</details>
 </MainGridLayout>
-
-<script type="application/json" id="wiki-data" set:html={JSON.stringify(data)}></script>
-
-<script>
-	import { initWikiGraph } from "@utils/wiki-graph-runtime";
-
-	const el = document.getElementById("wiki-data");
-	if (el) {
-		initWikiGraph(document.getElementById("wiki-graph") as HTMLCanvasElement, JSON.parse(el.textContent || "{}"));
-	}
-</script>
 
 <style>
 	.graph-head h1 { font: var(--m3e-type-headline-medium); margin: 0 0 0.5rem; }

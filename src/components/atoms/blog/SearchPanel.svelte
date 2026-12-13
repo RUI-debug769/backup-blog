@@ -17,6 +17,7 @@ export interface SearchResultItem {
 let {
 	results = [],
 	statusMessage = "",
+	more = false, busy = false, onmore, moreLabel = "",
 	query = $bindable(""),
 	placeholder = "",
 	hideInputOnDesktop = false,
@@ -25,6 +26,7 @@ let {
 }: {
 	results?: SearchResultItem[];
 	statusMessage?: string;
+	more?: boolean; busy?: boolean; onmore?: () => void; moreLabel?: string;
 	query?: string;
 	placeholder?: string;
 	hideInputOnDesktop?: boolean;
@@ -53,6 +55,7 @@ let {
 			<span class="m3-blog-searchpanel__excerpt">{@html item.excerpt}</span>
 		</a>
 	{/each}
+	{#if more}<button type="button" disabled={busy} onclick={onmore}>{moreLabel}</button>{/if}
 </div>
 
 <style lang="stylus">

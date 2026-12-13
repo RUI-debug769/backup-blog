@@ -3,6 +3,10 @@
  * 建立「双链图」——出链、反链、断链。对应 Karpathy LLM Wiki 的
  * index + backlinks 结构：结构由链接派生，而非目录层级。
  */
+import { unified } from "unified";
+import remarkParse from "remark-parse";
+import { visit } from "unist-util-visit";
+import { remarkWikilink } from "../plugins/markdown/remark-wikilink.mjs";
 import { getCollection } from "astro:content";
 import { getPostUrl, url } from "./url-utils";
 
@@ -24,9 +28,6 @@ export interface WikiGraph {
 	broken: Array<{ source: string; target: string }>;
 }
 
-const WIKILINK_RE = /\[\[([^\]|#]+?)(?:#[^\]|]*)?(?:\|([^\]]+?))?\]\]/g;
-const MDLINK_RE = /\]\((\/(?:thinking|posts)\/[^)\s"]+)\)/g;
-
 let cache: Promise<WikiGraph> | null = null;
 
 function decodeSlug(raw: string): string {
@@ -40,7 +41,7 @@ function decodeSlug(raw: string): string {
 }
 
 function slugFromUrl(url: string): { kind: "thinking" | "post"; slug: string } | null {
-	const m = url.match(/^\/(thinking|posts)\/([^)#?]+)/);
+	const m = url.match(/^(?:\/en)?\/(thinking|posts)\/([^)#?]+)/);
 	if (!m) return null;
 	return {
 		kind: m[1] === "thinking" ? "thinking" : "post",
@@ -50,28 +51,17 @@ function slugFromUrl(url: string): { kind: "thinking" | "post"; slug: string } |
 
 function extractTargets(body: string): Array<{ kind?: "thinking" | "post"; slug: string; raw: string }> {
 	const out: Array<{ kind?: "thinking" | "post"; slug: string; raw: string }> = [];
-	const seen = new Set<string>();
-	let m: RegExpExecArray | null;
-
-	WIKILINK_RE.lastIndex = 0;
-	while ((m = WIKILINK_RE.exec(body)) !== null) {
-		const target = m[1].trim();
-		if (!target) continue;
-		const key = "w:" + target;
-		if (seen.has(key)) continue;
-		seen.add(key);
-		out.push({ slug: target, raw: target });
-	}
-
-	MDLINK_RE.lastIndex = 0;
-	while ((m = MDLINK_RE.exec(body)) !== null) {
-		const parsed = slugFromUrl(m[1]);
-		if (!parsed) continue;
-		const key = "m:" + parsed.kind + ":" + parsed.slug;
-		if (seen.has(key)) continue;
-		seen.add(key);
-		out.push({ kind: parsed.kind, slug: parsed.slug, raw: m[1] });
-	}
+	const markdown = unified().use(remarkParse);
+	const tree = markdown.parse(body);
+	remarkWikilink()(tree);
+	visit(tree, "link", (node) => {
+		const parsed = slugFromUrl(node.url);
+		if (parsed) out.push({ ...parsed, raw: node.url });
+		else if (node.url.startsWith("#missing-")) {
+			const slug = decodeSlug(node.url.slice(9));
+			out.push({ slug, raw: slug });
+		}
+	});
 	return out;
 }
 

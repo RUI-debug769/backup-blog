@@ -327,11 +327,14 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 			const element = document.getElementById(ignore);
 			if (element === target || element?.contains(target)) return;
 		}
-		if (panelDom) panelDom.classList.add('float-panel-closed');
+		if (panelDom && !panelDom.classList.contains('float-panel-closed')) {
+			panelDom.classList.add('float-panel-closed');
+			if (panel === 'search-panel' && window.matchMedia('(max-width: 1023px)').matches) document.getElementById('search-switch')?.focus();
+		}
 	});
 }
 setClickOutsideToClose('display-setting', ['display-setting', 'display-settings-switch']);
-setClickOutsideToClose('search-panel', ['search-panel', 'search-bar', 'search-switch']);
+setClickOutsideToClose('search-panel', ['search-panel', 'search-input-desktop', 'search-switch']);
 
 function loadTheme() { setTheme(getStoredTheme()); }
 function loadHue() { setHue(getHue()); }

@@ -1,3 +1,4 @@
+import { checkBuiltLinks, writeEssayAliases } from "./check-built-links.mjs";
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
 import { cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -16,7 +17,8 @@ function run(command, env = {}) {
 function build(lang) {
 	const directory = lang === "en" ? "dist-en" : "dist";
 	const env = { SITE_LANG: lang };
-	run("exec astro build", env);
+	// Render Markdown with this edition’s URL catalog even after switching languages.
+	run("exec astro build --force", env);
 	run(`exec pagefind --site ${directory}`, env);
 	run("fonts:check", env);
 	return path.join(root, directory);
@@ -37,6 +39,7 @@ function inventory(directory, base) {
 	for (const child of readdirSync(directory).filter((name) => /^sitemap-\d+\.xml$/.test(name))) {
 		const sitemap = path.join(directory, child);
 		let xml = readFileSync(sitemap, "utf8");
+		const published = locs(xml);
 		if (base === "/en/") {
 			// The English shell can display these essays, but their body is the Chinese original.
 			xml = xml.replace(/<url>[\s\S]*?<\/url>/g, (item) => {
@@ -45,7 +48,7 @@ function inventory(directory, base) {
 			});
 			writeFileSync(sitemap, xml);
 		}
-		for (const address of locs(xml)) {
+		for (const address of published) {
 			const url = new URL(address);
 			if (!url.pathname.startsWith(base)) continue;
 			const relative = decodeURIComponent(url.pathname.slice(base.length));
@@ -53,7 +56,7 @@ function inventory(directory, base) {
 			const html = readFileSync(file, "utf8");
 			if (!switchLink.test(html)) continue;
 			const explicitKey = html.match(translationKey)?.[1];
-			const key = explicitKey ?? `page:${relative}`;
+			const key = relative.startsWith("thinking/") && relative !== "thinking/" ? `thinking:${relative}` : explicitKey ?? `page:${relative}`;
 			assert(!pages.has(key), `Duplicate translation key ${key}: ${address}`);
 			pages.set(key, { address, pathname: url.pathname, file, html, explicitKey });
 		}
@@ -69,7 +72,7 @@ function linkLanguages(zh, en) {
 			let html = page.html;
 			if (alternate) {
 				html = html.replace(switchLink, (_, prefix) => `${prefix}${alternate.pathname}"`);
-				if (page.explicitKey || localizedIndexes.has(key)) {
+				if (!key.startsWith("thinking:") && (page.explicitKey || localizedIndexes.has(key))) {
 					const chinese = zh.pages.get(key).address;
 					const english = en.pages.get(key).address;
 					html = html.replace("</head>",
@@ -92,13 +95,17 @@ function linkLanguages(zh, en) {
 
 run("content:sync");
 if (process.argv.includes("--single")) {
-	build(process.env.SITE_LANG === "en" ? "en" : "zh_CN");
+	const english = process.env.SITE_LANG === "en";
+	writeEssayAliases(build(english ? "en" : "zh_CN"), english ? "/en/" : "/");
 } else {
 	const dist = build("zh_CN");
 	const distEn = build("en");
 	linkLanguages(inventory(dist, "/"), inventory(distEn, "/en/"));
 	rmSync(path.join(dist, "en"), { recursive: true, force: true });
 	cpSync(distEn, path.join(dist, "en"), { recursive: true });
+	checkBuiltLinks(dist);
+	writeEssayAliases(dist, "/");
+	writeEssayAliases(path.join(dist, "en"), "/en/");
 	for (const directory of [dist, path.join(dist, "en")]) {
 		const entry = JSON.parse(readFileSync(path.join(directory, "pagefind", "pagefind-entry.json"), "utf8"));
 		assert(Object.values(entry.languages).some(({ page_count }) => page_count > 0), `Empty search index: ${directory}`);

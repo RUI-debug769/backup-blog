@@ -82,6 +82,8 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
 <Layout title={title} banner={banner} ogImage={ogImage} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} page={page} canonicalPath={canonicalPath}>
 
 <slot slot="head" name="head"></slot>
+<a class="skip-main" href="#swup-container" data-no-swup>{i18n(I18nKey.skipContent)}</a>
+<style>.skip-main { position:fixed; top:0; left:1rem; z-index:100; transform:translateY(-110%); background:var(--surface); color:var(--on-surface); padding:.75rem; }.skip-main:focus {transform:none}</style>
 <!-- Navbar -->
 <header id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
     <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
@@ -107,7 +109,7 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
             <div id="main-content-column" class={mainContentClasses.replace("transition-swup-fade", "").trim()}>
                 <CategoryBar currentPostCategory={postCategory}></CategoryBar>
                 <main
-                    id="swup-container"
+                    id="swup-container" tabindex="-1"
                     data-current-post-category={postCategory || ""}
                     data-current-page={page}
                     data-translation-key={translationKey}
@@ -129,6 +131,7 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
                                 </a>
                             </aside>
                         )}
+                        {page === "home" && <h1 class="sr-only">{siteConfig.title}</h1>}
                         <slot name="featured" />
                         <slot></slot>
                         <div class="footer col-span-2 onload-animation hidden lg:block">
@@ -158,3 +161,25 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
 )}
 
 </Layout>
+
+<script>
+	let mounted: HTMLElement | null = null;
+	let dispose: (() => void) | undefined;
+	async function mountPage() {
+		const page = document.getElementById("swup-container");
+		if (page === mounted) return;
+		dispose?.();
+		dispose = undefined;
+		mounted = page;
+		if (page?.dataset.currentPage === "graph") {
+			const { initWikiGraph } = await import("@utils/wiki-graph-runtime");
+			if (!page.isConnected) return;
+			dispose = initWikiGraph(page.querySelector("canvas")!, JSON.parse(page.querySelector("#wiki-data")!.textContent!));
+		} else if (page?.dataset.currentPage === "books") {
+			const { setupBooksFilter } = await import("@utils/books-filter");
+			if (page.isConnected) setupBooksFilter();
+		}
+	}
+	mountPage();
+	document.addEventListener("swup:page:view", mountPage);
+</script>

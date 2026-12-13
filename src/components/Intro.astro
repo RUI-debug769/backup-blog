@@ -5,6 +5,7 @@ import { url } from "@utils/url-utils";
 ---
 
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label={i18n(I18nKey.playIntro)} tabindex="-1">
+  <a class="intro-enter" href={`${url("/")}#blog`} data-no-swup>{i18n(I18nKey.startReading)}</a>
   <!-- 幕1 终端 -->
   <div class="sr-term" id="srTerm" aria-hidden="true">
     <div class="sr-term__win">
@@ -20,6 +21,7 @@ import { url } from "@utils/url-utils";
 </div>
 
 <style>
+  .intro-enter { position: absolute; right: 1rem; top: 1rem; z-index: 5; color: var(--sr-text); background: var(--sr-bg); padding: .75rem 1rem; }
   /* 根遮罩：双主题变量（默认深夜暗色；html 无 .dark 即浅色主题时覆盖为纸白） */
   .intro {
     --sr-bg: #07080d;
@@ -298,7 +300,8 @@ import { url } from "@utils/url-utils";
 
   document.addEventListener("keydown", (event) => {
     if (!rootEl.classList.contains("intro-on")) return;
-    if (event.key === "Escape" || event.key === "Tab") {
+    if (event.key === "Tab") { event.preventDefault(); document.querySelector<HTMLElement>(".intro-enter")?.focus(); }
+    if (event.key === "Escape") {
       event.preventDefault();
       finish(true);
     }

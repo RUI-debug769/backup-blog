@@ -2,6 +2,14 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const ja: Translation = {
+	[Key.graphRelations]: "リンク関係を表示",
+	[Key.graphOutgoing]: "発リンク",
+	[Key.graphIncoming]: "被リンク",
+	[Key.resultCount]: "一致する本：{count} 冊",
+	[Key.skipContent]: "本文へ移動",
+	[Key.navigation]: "ナビゲーション",
+	[Key.searchLoading]: "検索中…",
+	[Key.allEssays]: "すべての記事",
 	[Key.homeIntroduction]: "哲学、研究手法、数学を AI ツールにし、開発の過程と意識への問いを記録します。",
 	[Key.startReading]: "読み始める",
 	[Key.featuredPosts]: "おすすめの記事",

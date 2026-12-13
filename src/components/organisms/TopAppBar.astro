@@ -5,6 +5,8 @@
  * 站点标题（回首页）、右侧搜索/显示设置/主题切换。
  * 菜单按钮点击派发 site-drawer:toggle 事件，由 SiteNavigationDrawer 监听开合。
  */
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import IconButton from "@components/atoms/action/IconButton.svelte";
 import Icon from "@iconify/svelte";
 import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
@@ -40,7 +42,7 @@ function isActive(link: (typeof links)[number]): boolean {
 	]}
 >
 	<div class="relative max-w-[var(--page-width)] mx-auto h-16 px-3 md:px-5 flex items-center gap-1">
-		<IconButton id="nav-drawer-switch" label="Menu" class="shrink-0 lg:!hidden">
+		<IconButton id="nav-drawer-switch" label={i18n(I18nKey.navigation)} class="shrink-0 lg:!hidden">
 			<Icon icon="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
 		</IconButton>
 		<a
@@ -50,7 +52,7 @@ function isActive(link: (typeof links)[number]): boolean {
 			<span class="h-5 w-1 rounded-full bg-[var(--primary)] transition-all group-hover:h-7"></span>
 			<span class="text-lg font-bold tracking-tight truncate group-hover:text-[var(--primary)]">{siteConfig.title}</span>
 		</a>
-		<nav class:list={["top-app-bar__nav hidden h-full items-center", siteConfig.topAppBar.contentAlign === "center" ? "lg:flex lg:flex-1 lg:min-w-0 lg:justify-center lg:px-3" : "lg:flex ml-4"]} aria-label="Main navigation">
+		<nav class:list={["top-app-bar__nav hidden h-full items-center", siteConfig.topAppBar.contentAlign === "center" ? "lg:flex lg:flex-1 lg:min-w-0 lg:justify-center lg:px-3" : "lg:flex ml-4"]} aria-label={i18n(I18nKey.navigation)}>
 			<div class="top-app-bar__nav-track flex items-center gap-0.5 xl:gap-1">
 			{links.map((link) => {
 				const href = link.external ? link.url : hrefFor(link.url);
@@ -156,10 +158,15 @@ function isActive(link: (typeof links)[number]): boolean {
 		document.querySelectorAll<HTMLElement>("[data-nav-group]").forEach((group) => {
 			const trigger = group.querySelector<HTMLButtonElement>(":scope > button");
 			if (!trigger) return;
-			trigger.onclick = () => {
-				const open = group.classList.toggle("top-app-bar__nav-group--open");
+			const setOpen = (open: boolean) => {
+				if (open) closeTopAppBarMenus();
+				group.classList.toggle("top-app-bar__nav-group--open", open);
 				trigger.setAttribute("aria-expanded", String(open));
 			};
+			group.onpointerenter = event => { if (event.pointerType === "mouse") setOpen(true); };
+			group.onpointerleave = () => { if (!group.contains(document.activeElement)) setOpen(false); };
+			group.addEventListener("focusout", event => { if (!group.contains(event.relatedTarget as Node)) setOpen(false); });
+			trigger.onclick = () => setOpen(trigger.getAttribute("aria-expanded") !== "true");
 		});
 		if (!document.documentElement.dataset.topAppBarNavBound) {
 			document.documentElement.dataset.topAppBarNavBound = "true";
@@ -174,7 +181,11 @@ function isActive(link: (typeof links)[number]): boolean {
 				}
 			});
 			document.addEventListener("keydown", (event) => {
-				if (event.key === "Escape") closeTopAppBarMenus();
+				if (event.key === "Escape") {
+					const group = document.activeElement?.closest(".top-app-bar__nav-group--open");
+					group?.querySelector<HTMLButtonElement>(":scope > button")?.focus();
+					closeTopAppBarMenus();
+				}
 			});
 			window.addEventListener("popstate", syncTopAppBarNavigation);
 		}
@@ -184,11 +195,12 @@ function isActive(link: (typeof links)[number]): boolean {
 </script>
 
 {import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js'), baseUrl: url("/")}}>
+let attempts = 0;
 window.__loadPagefind = function() {
 	if (window.__pagefindLoadingPromise) return window.__pagefindLoadingPromise;
 	window.__pagefindLoadingPromise = (async () => {
 		try {
-			const pagefind = await import(scriptUrl);
+			const pagefind = await import(attempts ? scriptUrl + "?retry=" + attempts : scriptUrl);
 			await pagefind.options({
 				excerptLength: 20,
 				baseUrl
@@ -196,6 +208,8 @@ window.__loadPagefind = function() {
 			window.pagefind = pagefind;
 			return pagefind;
 		} catch (error) {
+			attempts++;
+			window.__pagefindLoadingPromise = undefined;
 			console.error('Failed to load Pagefind:', error);
 			return undefined;
 		}
@@ -309,8 +323,6 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 			transition: transform var(--m3e-duration-short) var(--m3e-easing-standard);
 		}
 
-		.top-app-bar__nav-group:hover .top-app-bar__chevron,
-		.top-app-bar__nav-group:focus-within .top-app-bar__chevron,
 		.top-app-bar__nav-group--open .top-app-bar__chevron {
 			transform: rotate(180deg);
 		}
@@ -385,8 +397,6 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 		height: 0.625rem;
 	}
 
-	.top-app-bar__nav-group:hover > .top-app-bar__submenu,
-	.top-app-bar__nav-group:focus-within > .top-app-bar__submenu,
 	.top-app-bar__nav-group--open > .top-app-bar__submenu {
 		opacity: 1;
 		visibility: visible;

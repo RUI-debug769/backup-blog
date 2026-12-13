@@ -1,4 +1,5 @@
 ---
+import { url } from "@utils/url-utils";
 /**
  * 站点罗盘页：常用站点按分组陈列（本地数据源，构建期取得后交给客户端岛渲染；
  * 搜索过滤 / 分组锚点滚动 / stagger 入场均为交互态）。
@@ -11,7 +12,7 @@ import { compassConfig } from "@/config/compassConfig";
 import { compassData } from "../data/compass";
 
 if (!compassConfig.enable) {
-	return Astro.redirect("/404/");
+	return Astro.redirect(url("/wiki/"));
 }
 
 const pageTitle = resolveI18nText(compassConfig.title, I18nKey.compass);

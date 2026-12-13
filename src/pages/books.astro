@@ -18,7 +18,7 @@ import {
 const zh = siteConfig.lang.startsWith("zh");
 const L = zh
 	? { all: "全部", allTopics: "全部题材", books: "本书", reading: "在读", search: "搜索书名 / 作者…", byStatus: "按状态筛选", byGenre: "按题材筛选", oracleTitle: "书架罗盘", oracleDesc: "28 题心理测评，从这整架书里替你挑出此刻最该读的那一本。", oracleCta: "去测一测" }
-	: { all: "All", allTopics: "{L.allTopics}", books: "books", reading: "reading", search: "Search title / author…", byStatus: "Filter by status", byGenre: "Filter by genre", oracleTitle: "Shelf Oracle", oracleDesc: "A 28-question psychological assessment that picks the one book from this shelf you should read right now.", oracleCta: "Take the test" };
+	: { all: "All", allTopics: "All topics", books: "books", reading: "reading", search: "Search title / author…", byStatus: "Filter by status", byGenre: "Filter by genre", oracleTitle: "Shelf Oracle", oracleDesc: "A 28-question psychological assessment that picks the one book from this shelf you should read right now.", oracleCta: "Take the test" };
 const statusLabel = (s: keyof typeof BOOK_STATUS_META) =>
 	zh ? BOOK_STATUS_META[s].labelZh : BOOK_STATUS_META[s].label;
 const pageTitle = i18n(I18nKey.books);
@@ -95,11 +95,12 @@ const reading = counts.reading ?? 0;
 							d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"
 						></path>
 					</svg>
-					<input id="books-search" type="search" placeholder={L.search} autocomplete="off" />
+					<input id="books-search" type="search" aria-label={L.search} placeholder={L.search} autocomplete="off" />
 				</label>
 			</div>
 		</div>
 
+		<output id="books-matches" aria-live="polite" data-label={i18n(I18nKey.resultCount)}></output>
 		<div class="books-grid" id="books-grid">
 			{
 				books.map((book) => {
@@ -194,56 +195,12 @@ const reading = counts.reading ?? 0;
 				})
 			}
 		</div>
-		<p class="books-empty" id="books-empty" hidden>No books matched your filter.</p>
+		<button id="books-more" type="button" hidden>{i18n(I18nKey.loadMore)}</button>
+		<p class="books-empty" id="books-empty" hidden>{i18n(I18nKey.searchNoResults)}</p>
 	</section>
 </MainGridLayout>
 
-<script>
-	function setupBooksFilter() {
-		const grid = document.getElementById("books-grid") as HTMLElement | null;
-		if (!grid) return;
-		const chips = Array.from(document.querySelectorAll<HTMLElement>(".books-chip"));
-		const search = document.getElementById("books-search") as HTMLInputElement | null;
-		const empty = document.getElementById("books-empty") as HTMLElement | null;
-		const state = { status: "all", genre: "all", q: "" };
 
-		function apply() {
-			let shown = 0;
-			grid!.querySelectorAll<HTMLElement>(".book-card").forEach((card) => {
-				const el = card;
-				const statusOk = state.status === "all" || el.dataset.status === state.status;
-				const genreOk =
-					state.genre === "all" ||
-					(el.dataset.genres || "").split("|").includes(state.genre);
-				const qOk = !state.q || (el.dataset.search || "").includes(state.q);
-				const visible = statusOk && genreOk && qOk;
-				el.hidden = !visible;
-				if (visible) shown += 1;
-			});
-			if (empty) empty.hidden = shown !== 0;
-		}
-
-		chips.forEach((chip) => {
-			chip.addEventListener("click", () => {
-				const kind = (chip.dataset.kind === "genre" ? "genre" : "status") as "status" | "genre";
-				const value = chip.dataset.filter || "all";
-				state[kind] = value;
-				chips
-					.filter((c) => (c.dataset.kind || "status") === kind)
-					.forEach((c) => c.classList.toggle("is-active", c === chip));
-				apply();
-			});
-		});
-
-		search?.addEventListener("input", () => {
-			state.q = search.value.trim().toLowerCase();
-			apply();
-		});
-	}
-
-	setupBooksFilter();
-	document.addEventListener("swup:contentReplaced", setupBooksFilter);
-</script>
 
 <style>
 	.books-section {
@@ -319,8 +276,8 @@ const reading = counts.reading ?? 0;
 		border-color: transparent;
 	}
 	.books-chip-count {
-		opacity: 0.7;
-		font-size: 0.8em;
+		opacity: 1;
+		font-size: 0.8rem;
 	}
 	.books-chip--genre {
 		padding: 0.25rem 0.625rem;
@@ -421,18 +378,8 @@ const reading = counts.reading ?? 0;
 		color: #fff;
 		letter-spacing: 0.03em;
 	}
-	.book-card__status--reading {
-		background: color-mix(in oklab, var(--primary, #7c9ef5) 75%, transparent);
-	}
-	.book-card__status--completed {
-		background: color-mix(in oklab, #3f9d6e 75%, transparent);
-	}
-	.book-card__status--planned {
-		background: color-mix(in oklab, #8a7bd8 75%, transparent);
-	}
-	.book-card__status--onHold {
-		background: color-mix(in oklab, #9a9a9a 75%, transparent);
-	}
+	.book-card__status { background: var(--secondary-container); color: var(--on-secondary-container); }
+	.book-card { content-visibility: auto; contain-intrinsic-size: auto 25rem; }
 
 	.book-card__body {
 		padding: 0.75rem 0.875rem 0.875rem;
@@ -454,7 +401,7 @@ const reading = counts.reading ?? 0;
 		font: var(--m3e-type-body-small, 400 0.75rem/1.4 sans-serif);
 		color: var(--on-surface-variant);
 		margin: 0;
-		opacity: 0.85;
+		opacity: 1;
 	}
 	.book-card__author {
 		font: var(--m3e-type-body-small, 400 0.75rem/1.4 sans-serif);
@@ -510,7 +457,7 @@ const reading = counts.reading ?? 0;
 	.book-card__meta {
 		font: var(--m3e-type-label-small, 400 0.65rem/1.5 sans-serif);
 		color: var(--on-surface-variant);
-		opacity: 0.75;
+		opacity: 1;
 		margin: auto 0 0;
 		padding-top: 0.5rem;
 	}

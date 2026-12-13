@@ -63,7 +63,7 @@ const dateStr = published
 		<BacklinksPanel {backlinks} {outlinks} />
 
 		<footer class="thinking-article__foot">
-			<a href={url("/thinking/")} class="thinking-back">← All essays</a>
+			<a href={url("/thinking/")} class="thinking-back">← {i18n(I18nKey.allEssays)}</a>
 			{sibling && (
 				<a href={url(`/thinking/${encodeURIComponent(sibling.id)}/`)} class="thinking-sibling">
 					Also: {sibling.labelEn} →

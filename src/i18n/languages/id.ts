@@ -2,6 +2,14 @@ import Key from "../i18nKey-runtime.mjs";
 import type { Translation } from "../translation.ts";
 
 export const id: Translation = {
+	[Key.graphRelations]: "Jelajahi hubungan",
+	[Key.graphOutgoing]: "Tautan keluar",
+	[Key.graphIncoming]: "Tautan masuk",
+	[Key.resultCount]: "{count} hasil",
+	[Key.skipContent]: "Lewati ke konten",
+	[Key.navigation]: "Navigasi",
+	[Key.searchLoading]: "Mencari…",
+	[Key.allEssays]: "Semua esai",
 	[Key.homeIntroduction]: "Saya membangun alat AI dari filsafat, metode riset, dan matematika, lalu mencatat prosesnya dan pertanyaan tentang kesadaran.",
 	[Key.startReading]: "Mulai membaca",
 	[Key.featuredPosts]: "Artikel pilihan",

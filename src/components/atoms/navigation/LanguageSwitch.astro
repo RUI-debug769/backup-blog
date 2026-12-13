@@ -24,6 +24,20 @@ const title = isEn ? "切换到中文" : "Switch to English";
 	<span class="lang-switch__text">{label}</span>
 </a>
 
+<script>
+	function syncLanguageLink() {
+		const link = document.querySelector<HTMLAnchorElement>("#language-switch");
+		if (!link) return;
+		const address = new URL(link.href);
+		address.search = location.search;
+		address.hash = location.hash;
+		link.setAttribute("href", address.pathname + address.search + address.hash);
+	}
+	syncLanguageLink();
+	for (const event of ["swup:page:view", "focusin", "pointerdown", "click"]) document.addEventListener(event, syncLanguageLink, true);
+	window.addEventListener("hashchange", syncLanguageLink);
+</script>
+
 <style lang="stylus">
 .lang-switch
 	display: inline-flex

@@ -92,17 +92,17 @@ const totalLinks = [...graph.outlinks.values()].reduce((s, a) => s + a.length, 0
 	.wiki-head { margin-bottom: 2rem; }
 	.wiki-head h1 { font: var(--m3e-type-headline-medium); margin: 0 0 0.5rem; }
 	.wiki-meta { font: var(--m3e-type-label-medium); color: var(--on-surface-variant); margin: 0 0 0.75rem; }
-	.wiki-note { font: var(--m3e-type-body-small); color: var(--on-surface-variant); opacity: 0.8; max-width: 44rem; margin: 0; }
+	.wiki-note { font: var(--m3e-type-body-small); color: var(--on-surface-variant); max-width: 44rem; margin: 0; }
 	.wiki-section { margin-bottom: 2.25rem; }
 	.wiki-section h2 { font: var(--m3e-type-title-medium); margin: 0 0 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
 	.wiki-section--muted h2 { color: var(--on-surface-variant); }
 	.wiki-section--warn h2 { color: var(--error, #e57373); }
 	.wiki-badge { font: var(--m3e-type-label-small); padding: 0.1rem 0.5rem; border-radius: var(--shape-corner-full, 999px); background: var(--secondary-container); color: var(--on-secondary-container); }
-	.wiki-hint { font: var(--m3e-type-body-small); color: var(--on-surface-variant); opacity: 0.7; margin: 0 0 0.6rem; }
+	.wiki-hint { font: var(--m3e-type-body-small); color: var(--on-surface-variant); margin: 0 0 0.6rem; }
 	.wiki-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 	.wiki-rows li { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.4rem 0; border-bottom: 1px dashed color-mix(in oklab, var(--on-surface) 10%, transparent); }
 	.wiki-row__title { font: var(--m3e-type-body-medium); color: var(--primary); text-decoration: none; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.wiki-row__title:hover { text-decoration: underline; }
-	.wiki-row__kind { font: var(--m3e-type-label-small); color: var(--on-surface-variant); opacity: 0.65; white-space: nowrap; }
+	.wiki-row__kind { font: var(--m3e-type-label-small); color: var(--on-surface-variant); white-space: nowrap; }
 	.wiki-row__counts { font: var(--m3e-type-label-medium); color: var(--on-surface-variant); display: flex; gap: 0.6rem; white-space: nowrap; }
 </style>
