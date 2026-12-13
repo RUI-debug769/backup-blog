@@ -206,7 +206,10 @@ for (const base of ["", "/en"]) {
 		await search.fill("zzMissingBook");
 		await expect(page.locator("#books-empty")).toBeVisible();
 		await expect(page.locator(".book-card")).toHaveCount(0);
-		await page.reload();
+		// Keep Swup from starting on this reload, reproducing a reader pressing
+		// Back while the deferred navigation module is still downloading.
+		await page.route(/\/Swup\.modern\.[^/]+\.js$/, route => route.abort());
+		await page.reload({ waitUntil: "domcontentloaded" });
 		await expect(search).toHaveValue("zzMissingBook");
 		await expect(page.locator("#books-empty")).toBeVisible();
 		await search.fill("");
@@ -215,7 +218,8 @@ for (const base of ["", "/en"]) {
 		await expect(genre).toHaveAttribute("aria-pressed", "true");
 		await page.locator('[data-kind="status"][data-filter="reading"]').click();
 		await expect(page).toHaveURL(/status=reading/);
-		await page.goBack();
+		await expect.poll(() => page.evaluate(() => Boolean(window.swup))).toBe(false);
+		await page.goBack({ waitUntil: "commit" });
 		await expect(page.locator(".wiki-graph-link")).toBeVisible();
 		await page.goForward();
 		await expect(page.locator('[data-filter="reading"]')).toHaveAttribute("aria-pressed","true");

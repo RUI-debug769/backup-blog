@@ -146,7 +146,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Comments are off by default, so this run covers the zero-footprint cases.
+      # These routes are test inputs and must not become published blog posts.
+      - name: Install browser test articles
+        run: |
+          cp tests/fixtures/browser-posts/mdx-showcase.mdx src/content/posts/
+          cp src/content/posts/2026-12-07-novelrag.md src/content/posts/guide.md
+          cp src/content/posts/2026-11-07-diting-write.md src/content/posts/markdown-extended.md
+
       - name: Run comment, content and a11y regressions with comments disabled
         run: pnpm exec playwright test tests/site/comments.spec.ts tests/site/waline.spec.ts tests/site/mdx.spec.ts tests/site/a11y.spec.ts
 

@@ -125,6 +125,20 @@ const isHome = pathsEqual(Astro.url.pathname, homeUrl);
 <!DOCTYPE html>
 <html lang={siteLang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]">
 	<head>
+		<script is:inline>
+			// Swup starts after window.load. History entries from a previous
+			// document can be traversed before it installs its popstate handler.
+			(() => {
+				const renderedPath = location.pathname;
+				const restore = (event) => {
+					if (!window.swup && event.state?.source === "swup" && location.pathname !== renderedPath) {
+						location.reload();
+					}
+				};
+				window.addEventListener("popstate", restore);
+				document.addEventListener("swup:enable", () => window.removeEventListener("popstate", restore), { once: true });
+			})();
+		</script>
 		<style is:inline>@layer properties, theme, base, components, utilities;</style>
 
 		<title>{pageTitle}</title>
