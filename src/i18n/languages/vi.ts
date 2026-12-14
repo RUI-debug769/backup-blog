@@ -37,6 +37,18 @@ export const vi: Translation = {
 	[Key.clear]: "Xóa",
 
 	[Key.friends]: "Bạn bè",
+	[Key.friendSites]: "Trang độc lập",
+	[Key.friendBlogs]: "Blog cá nhân",
+	[Key.friendProjects]: "Dự án nguồn mở",
+	[Key.friendAll]: "Tất cả",
+	[Key.friendApply]: "Đăng ký liên kết",
+	[Key.friendSiteName]: "Tên trang",
+	[Key.friendOwner]: "Biệt danh",
+	[Key.friendUrl]: "URL trang",
+	[Key.friendDescription]: "Giới thiệu",
+	[Key.friendAvatar]: "URL ảnh đại diện",
+	[Key.friendColor]: "Màu chủ đạo",
+	[Key.friendPreview]: "Xem trước cấu hình",
 	[Key.friendsNoResults]: "Không có bạn bè nào khớp bộ lọc",
 	[Key.friendsBanner]:
 		"Chào đón trao đổi liên kết — xem trang Giới thiệu để biết cách đăng ký.",

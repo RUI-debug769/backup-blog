@@ -1,75 +1,33 @@
 import { expect, test } from "@playwright/test";
+import { getFriendsList } from "../../src/data/friends";
 
-/**
- * 友链页功能锁定（pages/friends.astro -> organisms/FriendSection.svelte，client:visible）。
- * 迁移时清空了 Shirone 演示友链（Mizuki / Astro / Material 3），src/data/friends.ts
- * 的 friendsData 现为空数组：页面保留 PageHeader 与换链说明，工具栏（搜索/标签 chips/计数）
- * 在无数据时不渲染，列表区直接展示空态文案（FriendSection.svelte 的 friendsNoResults）。
- * 站点默认语言为 en（siteConfig.lang），文案断言用英文。
- */
+const entries = getFriendsList();
 
-const FRIEND_COUNT = 0;
-
-test.describe("友链页（空数据态）", () => {
-	test.beforeEach(async ({ page }) => {
-		await page.goto("/friends/");
-		await expect(page.locator(".friend-card")).toHaveCount(FRIEND_COUNT);
-		await expect(page.locator(".friend-section__empty")).toBeVisible();
-	});
-
-	test("展示空态文案，且不渲染任何友链卡片", async ({ page }) => {
-		await expect(page.locator(".friend-section__empty")).toContainText(
-			"No friends matched your filters",
-		);
-	});
-
-	test("保留页头大标题与换链说明", async ({ page }) => {
-		await expect(page.locator(".page-header")).toHaveCount(1);
-		await expect(page.locator(".page-header__title")).toHaveText("Friends");
-		await expect(page.locator(".page-header__icon svg")).toHaveCount(1);
-		await expect(page.locator(".page-header__subtitle")).toBeVisible();
-		await expect(page.locator(".page-header__subtitle")).toContainText(
-			"Link exchange",
-		);
-	});
-
-	test("无数据时不渲染搜索条、标签 chips 与计数", async ({ page }) => {
-		await expect(page.locator(".friend-section__tools")).toHaveCount(0);
-		await expect(page.locator(".friend-section__search")).toHaveCount(0);
-		await expect(
-			page.locator(".friend-section__chips .m3-chip--filter"),
-		).toHaveCount(0);
-	});
-
-	test("带搜索参数深链（?q=Mizuki）仍是空态，不复活演示数据", async ({
-		page,
-	}) => {
-		await page.goto("/friends/?q=Mizuki");
-		await expect(page.locator(".friend-card")).toHaveCount(0);
-		await expect(page.locator(".friend-section__empty")).toBeVisible();
-	});
+test("browse a group, search, and restore the shared directory", async ({page}) => {
+	await page.goto("/friends/");
+	await expect(page.locator(".friend-card")).toHaveCount(entries.length);
+	const group = page.getByRole("button", {name:/个人博客/});
+	await group.click();
+	await expect(page.locator(".friend-card")).toHaveCount(entries.filter(site => site.group === "blogs").length);
+	await page.reload();
+	await expect(group).toHaveAttribute("aria-pressed","true");
+	await page.getByRole("searchbox").fill("no-such-blog-471");
+	await expect(page.locator(".friend-section__empty")).toBeVisible();
+	await page.getByRole("searchbox").fill("");
+	await page.getByRole("button",{name:/^全部/}).last().click();
+	await expect(page.locator(".friend-card")).toHaveCount(entries.length);
 });
 
-test.describe("友链页 Swup 导航（空数据态）", () => {
-	test.use({ viewport: { width: 1280, height: 900 } });
-
-	test("重复进入后仍为空态", async ({ page }) => {
-		await page.goto("/", { waitUntil: "networkidle" });
-
-		for (let visit = 0; visit < 3; visit++) {
-			await page
-				.locator('#top-row a[href="/friends/"]')
-				.first()
-				.click();
-			await expect(page).toHaveURL(/\/friends\/$/);
-			await expect(page.locator(".friend-card")).toHaveCount(FRIEND_COUNT);
-			await expect(page.locator(".friend-section__empty")).toBeVisible();
-
-			await page
-				.locator('#top-row a[data-nav-key="home"]')
-				.first()
-				.click();
-			await expect(page).toHaveURL(/\/$/);
-		}
-	});
+test("prepare and copy a link application on a phone", async ({page,context}) => {
+	await page.setViewportSize({width:390,height:844});
+	await context.grantPermissions(["clipboard-read","clipboard-write"]);
+	await page.goto("/friends/");
+	await page.getByLabel("站点名称").fill("A: B");
+	await page.getByLabel("站点地址").fill("https://example.org/");
+	const preview = page.locator(".application pre");
+	await expect(preview).toContainText('site: "A: B"');
+	await page.locator(".application button").click();
+	expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(await preview.textContent());
+	expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+	await expect(page.locator("#comments")).toBeAttached();
 });

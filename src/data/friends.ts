@@ -12,6 +12,7 @@ export interface FriendItem {
 	desc: string;
 	siteurl: string;
 	tags: string[];
+	group?: "sites" | "blogs" | "projects";
 }
 
 // 友情链接数据
@@ -28,6 +29,7 @@ export const friendsData: FriendItem[] = [
 	},
 	{
 		id: 2,
+		group: "blogs",
 		title: "Terence Tao · What's new",
 		imgurl: "/assets/friends/tao.jpg",
 		desc: "陶哲轩的数学博客：研究进展、公开问题与数学随笔。",
@@ -36,6 +38,7 @@ export const friendsData: FriendItem[] = [
 	},
 	{
 		id: 3,
+		group: "projects",
 		title: "Astro",
 		imgurl: "/assets/friends/astro.svg",
 		desc: "本站的建站框架。为内容站点而生的现代 Web 框架。",

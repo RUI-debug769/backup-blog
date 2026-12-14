@@ -37,6 +37,18 @@ export const id: Translation = {
 	[Key.clear]: "Hapus",
 
 	[Key.friends]: "Teman",
+	[Key.friendSites]: "Situs independen",
+	[Key.friendBlogs]: "Blog pribadi",
+	[Key.friendProjects]: "Proyek sumber terbuka",
+	[Key.friendAll]: "Semua",
+	[Key.friendApply]: "Ajukan tautan",
+	[Key.friendSiteName]: "Nama situs",
+	[Key.friendOwner]: "Nama panggilan",
+	[Key.friendUrl]: "URL situs",
+	[Key.friendDescription]: "Deskripsi",
+	[Key.friendAvatar]: "URL avatar",
+	[Key.friendColor]: "Warna aksen",
+	[Key.friendPreview]: "Pratinjau konfigurasi",
 	[Key.friendsNoResults]: "Tidak ada teman yang cocok dengan filter",
 	[Key.friendsBanner]:
 		"Tukar tautan dipersilakan — lihat halaman Tentang untuk cara mendaftar.",

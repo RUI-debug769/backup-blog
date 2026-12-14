@@ -37,6 +37,18 @@ export const es: Translation = {
 	[Key.clear]: "Borrar",
 
 	[Key.friends]: "Amigos",
+	[Key.friendSites]: "Sitios independientes",
+	[Key.friendBlogs]: "Blogs personales",
+	[Key.friendProjects]: "Proyectos abiertos",
+	[Key.friendAll]: "Todos",
+	[Key.friendApply]: "Solicitar un enlace",
+	[Key.friendSiteName]: "Nombre del sitio",
+	[Key.friendOwner]: "Apodo",
+	[Key.friendUrl]: "URL del sitio",
+	[Key.friendDescription]: "Descripción",
+	[Key.friendAvatar]: "URL del avatar",
+	[Key.friendColor]: "Color de acento",
+	[Key.friendPreview]: "Vista previa",
 	[Key.friendsNoResults]: "Ningún amigo coincide con los filtros",
 	[Key.friendsBanner]:
 		"Se aceptan intercambios de enlaces; consulta la página Acerca de.",

@@ -37,6 +37,18 @@ export const ja: Translation = {
 	[Key.clear]: "クリア",
 
 	[Key.friends]: "フレンド",
+	[Key.friendSites]: "独立サイト",
+	[Key.friendBlogs]: "個人ブログ",
+	[Key.friendProjects]: "オープンソース",
+	[Key.friendAll]: "すべて",
+	[Key.friendApply]: "リンクを申請",
+	[Key.friendSiteName]: "サイト名",
+	[Key.friendOwner]: "ニックネーム",
+	[Key.friendUrl]: "サイト URL",
+	[Key.friendDescription]: "紹介文",
+	[Key.friendAvatar]: "アバター URL",
+	[Key.friendColor]: "テーマカラー",
+	[Key.friendPreview]: "設定プレビュー",
 	[Key.friendsNoResults]: "条件に合うフレンドが見つかりません",
 	[Key.friendsBanner]:
 		"リンクの交換を歓迎します。申請方法は About ページをご覧ください。",

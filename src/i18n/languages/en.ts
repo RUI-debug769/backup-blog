@@ -37,6 +37,18 @@ export const en: Translation = {
 	[Key.clear]: "Clear",
 
 	[Key.friends]: "Friends",
+	[Key.friendSites]: "Independent sites",
+	[Key.friendBlogs]: "Personal blogs",
+	[Key.friendProjects]: "Open-source projects",
+	[Key.friendAll]: "All",
+	[Key.friendApply]: "Apply for a link",
+	[Key.friendSiteName]: "Site name",
+	[Key.friendOwner]: "Nickname",
+	[Key.friendUrl]: "Site URL",
+	[Key.friendDescription]: "Description",
+	[Key.friendAvatar]: "Avatar URL",
+	[Key.friendColor]: "Accent color",
+	[Key.friendPreview]: "Configuration preview",
 	[Key.friendsNoResults]: "No friends matched your filters",
 	[Key.friendsBanner]:
 		"Link exchange is welcome — see the About page for how to apply.",

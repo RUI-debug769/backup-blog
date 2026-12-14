@@ -37,6 +37,18 @@ export const tr: Translation = {
 	[Key.clear]: "Temizle",
 
 	[Key.friends]: "Arkadaşlar",
+	[Key.friendSites]: "Bağımsız siteler",
+	[Key.friendBlogs]: "Kişisel bloglar",
+	[Key.friendProjects]: "Açık kaynak projeleri",
+	[Key.friendAll]: "Tümü",
+	[Key.friendApply]: "Bağlantı iste",
+	[Key.friendSiteName]: "Site adı",
+	[Key.friendOwner]: "Takma ad",
+	[Key.friendUrl]: "Site adresi",
+	[Key.friendDescription]: "Açıklama",
+	[Key.friendAvatar]: "Avatar adresi",
+	[Key.friendColor]: "Vurgu rengi",
+	[Key.friendPreview]: "Yapılandırma önizlemesi",
 	[Key.friendsNoResults]: "Filtrelerle eşleşen arkadaş yok",
 	[Key.friendsBanner]:
 		"Bağlantı takası yapabilirsiniz — ayrıntılar için Hakkında sayfasına bakın.",

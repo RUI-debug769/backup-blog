@@ -37,6 +37,18 @@ export const ko: Translation = {
 	[Key.clear]: "지우기",
 
 	[Key.friends]: "친구",
+	[Key.friendSites]: "독립 사이트",
+	[Key.friendBlogs]: "개인 블로그",
+	[Key.friendProjects]: "오픈 소스 프로젝트",
+	[Key.friendAll]: "전체",
+	[Key.friendApply]: "링크 신청",
+	[Key.friendSiteName]: "사이트 이름",
+	[Key.friendOwner]: "닉네임",
+	[Key.friendUrl]: "사이트 주소",
+	[Key.friendDescription]: "소개",
+	[Key.friendAvatar]: "프로필 사진 주소",
+	[Key.friendColor]: "테마 색상",
+	[Key.friendPreview]: "설정 미리보기",
 	[Key.friendsNoResults]: "조건에 맞는 친구가 없습니다",
 	[Key.friendsBanner]:
 		"링크 교환을 환영합니다. 신청 방법은 소개 페이지를 참고하세요.",

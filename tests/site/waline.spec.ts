@@ -564,6 +564,7 @@ test.describe("Waline enabled", () => {
 			test("outlined fields keep their labels beside the input and follow the editor like Twikoo's", async ({
 				page,
 			}) => {
+                test.slow(); // Exercises every field in both themes with real focus transitions.
 				await page.addInitScript(() => localStorage.setItem("theme", "auto"));
 				await page.goto(ARTICLE);
 				await mount(page);
@@ -872,6 +873,7 @@ test.describe("Waline enabled", () => {
 			test("comment list copies Twikoo's outlined cards and nested replies and keeps options keyboard-operable", async ({
 				page,
 			}) => {
+                test.slow(); // Includes keyboard, geometry and contrast checks in both themes.
 				await page.addInitScript(() => localStorage.setItem("theme", "auto"));
 				await page.goto(ARTICLE);
 				await mount(page);
