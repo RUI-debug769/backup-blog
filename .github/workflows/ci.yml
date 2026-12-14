@@ -120,11 +120,16 @@ jobs:
         run: pnpm build
 
   comments:
-    name: Comment regressions
+    name: Comment regressions (${{ matrix.provider }})
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [giscus, disabled, waline, twikoo]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       CI: true
+      EXPECT_COMMENT_PROVIDER: ${{ matrix.provider }}
 
     steps:
       - name: Checkout
@@ -146,33 +151,31 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # These routes are test inputs and must not become published blog posts.
-      - name: Install browser test articles
+      # Install only in these disposable jobs. Production builds never see test posts.
+      - name: Install isolated post routes
         run: |
-          cp tests/fixtures/browser-posts/mdx-showcase.mdx src/content/posts/
-          cp src/content/posts/2026-12-07-novelrag.md src/content/posts/guide.md
-          cp src/content/posts/2026-11-07-diting-write.md src/content/posts/markdown-extended.md
+          for file in tests/fixtures/browser-posts/*; do
+            dest="src/content/posts/$(basename "$file")"
+            test ! -e "$dest"
+            cp "$file" "$dest"
+          done
 
-      - name: Run comment, content and a11y regressions with comments disabled
+      - name: Load comment configuration
+        if: matrix.provider != 'giscus'
+        env:
+          CONTENT_DIR: tests/fixtures/content/${{ matrix.provider }}
+        run: pnpm content:sync
+
+      - name: Test the production provider, MDX and accessibility
+        if: matrix.provider == 'giscus'
         run: pnpm exec playwright test tests/site/comments.spec.ts tests/site/waline.spec.ts tests/site/mdx.spec.ts tests/site/a11y.spec.ts
 
-      # The fixture enables Waline through the content-repository config overlay;
-      # the specs mock its SDK, stylesheet, emoji packs and API.
-      - name: Enable the Waline fixture
-        run: pnpm content:sync
-        env:
-          CONTENT_DIR: tests/fixtures/content/waline
-
-      - name: Run comment regressions with Waline enabled
+      - name: Test disabled and Waline states
+        if: matrix.provider == 'disabled' || matrix.provider == 'waline'
         run: pnpm exec playwright test tests/site/comments.spec.ts tests/site/waline.spec.ts
 
-      # The Twikoo fixture matches the SDK mock in comments.spec.ts.
-      - name: Enable the Twikoo fixture
-        run: pnpm content:sync
-        env:
-          CONTENT_DIR: tests/fixtures/content/twikoo
-
-      - name: Run comment regressions with Twikoo enabled
+      - name: Test Twikoo
+        if: matrix.provider == 'twikoo'
         run: pnpm exec playwright test tests/site/comments.spec.ts
 
   styles:

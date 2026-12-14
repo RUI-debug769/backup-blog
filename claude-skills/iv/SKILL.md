@@ -4,6 +4,10 @@ description: 让 Claude 扮演采访者，通过分层追问把用户脑子里�
 argument-hint: [想谈的主题]
 ---
 
+## Murdo 的完整博文
+
+为本站写作或整理完整博文时，按成稿语言先加载 murdo-voice-zh 或 murdo-voice-en。仅补题记时保留原文。中英文版同一篇共用一则题记，放进 YAML frontmatter 的 epigraph 对象，正文不要重复。original 放原文，translation 放译文，author 放署名。英文原句配中文译文，中文原句加 lang: zh-CN 并配英译。名家引文核实上下文并附 work 与 HTTPS 原文 url。缺乏合适可核出处时按文章内容原创英文和中文，署名 Murdo。短动态、普通问答和仅改选段不套用。保留现有草稿与发布确认流程。
+
 # AI 采访者
 
 用户脑子里有东西，但还没成形。写的难点不是文笔，是**没被问过**。

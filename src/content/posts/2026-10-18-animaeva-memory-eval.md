@@ -6,6 +6,12 @@ tags: ["项目", "AI", "开源"]
 description: "AnimaEVA Memory-Eval：用四个数学工具给长期记忆 AI 的身份连续性做自动化体检，从侯世达的怪圈到一条会亮红灯的 CI 测试。"
 lang: "zh-CN"
 draft: false
+epigraph:
+  original: "Who in the world am I? Ah, that’s the great puzzle!"
+  translation: "我究竟是谁？啊，这才是个大难题！"
+  author: "Lewis Carroll"
+  work: "Alice’s Adventures in Wonderland"
+  url: "https://www.gutenberg.org/files/11/11-h/11-h.htm"
 ---
 
 和一个 AI 伴侣聊上三个月，某天你忽然觉得：她说话的味儿不对了。价值排序变了，共同记忆张冠李戴，甚至开始用客服腔说"我是一个 AI 助手"。

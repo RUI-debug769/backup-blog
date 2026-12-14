@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { extname, join, relative } from "node:path";
+import { extname, join, normalize, relative } from "node:path";
 import type { ResolvedShironesPaths } from "../types.ts";
 import { normalisePath } from "./paths.ts";
 
@@ -134,7 +134,7 @@ export function resolveOverride(
 		const rel = relative(target.packageDir, absolutePath);
 		// `index.ts` barrels stay owned by the package: overriding them would
 		// break the named-export contract the theme relies on.
-		if (BARREL_RE.test(rel)) continue;
+		if (BARREL_RE.test(normalisePath(rel))) continue;
 
 		const hit = probe(join(target.userDir, rel), target.extensions);
 		if (hit) return hit;
@@ -184,7 +184,7 @@ export function buildOverrideRegistry(
 			// `index.ts` barrels stay owned by the package: overriding one would
 			// break the named-export contract the theme relies on. Matched at any
 			// depth, not just the directory root.
-			if (BARREL_RE.test(rel)) continue;
+			if (BARREL_RE.test(normalisePath(rel))) continue;
 
 			const hit = probe(join(target.userDir, rel), target.extensions);
 			if (hit) {
@@ -518,7 +518,7 @@ export function findLegacyIconImports(
 		try {
 			const source = readFileSync(userCopy, "utf8");
 			if (importSources(source, userCopy).some(importsLegacyIcon))
-				found.push(userCopy);
+				found.push(normalize(userCopy));
 		} catch {
 			// An unreadable file is a resolution problem the registry already
 			// reports; it is not a reason to fail a build.

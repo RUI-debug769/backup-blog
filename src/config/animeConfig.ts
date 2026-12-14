@@ -45,14 +45,7 @@ export const animeConfig: AnimeConfig = withUserConfig("anime", {
 	description: "$t:animeBanner",
 
 	/** 主数据源选择 */
-	source: {
-		kind: "snapshot",
-		provider: "kazumi",
-		file: "kazumi.json",
-		// provider: "bangumi",
-		// file: "bangumi.json",
-		// fetchOnDev: true,
-	},
+	source: { kind: "snapshot", provider: "kazumi", file: "kazumi.json" },
 
 	/** 异常降级策略（快照丢失或解析失败时回退本地数据） */
 	fallback: {

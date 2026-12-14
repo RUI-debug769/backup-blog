@@ -6,6 +6,10 @@ tags: ["建站", "知识管理", "自动化", "开源"]
 description: "I did not write many articles this week; I mostly worked on the house: switched themes, launched the Thoughts column, added site-wide bidirectional links, moved the daily report into Actions, and learned from two silent failures."
 lang: "en"
 draft: false
+epigraph:
+  original: "The oldest page on this site acquired a new neighbour this morning."
+  translation: "今天早上，站里最老的那一页多了个新邻居。"
+  author: "Murdo"
 ---
 
 Fifty-four commits landed in the `backup-blog` repository this week, but few of them were “writing”—I spent most of my time working on the house. The blog moved to a new theme (Shirone, Astro 7 + Svelte 5, with components rebuilt to the Material 3 Extended specification). Its name has not changed: it is still MUR DOS LOG. The moment on October 27 contained only one line: the blog has moved into a new house. The rain is still falling.

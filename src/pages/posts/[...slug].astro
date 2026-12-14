@@ -154,6 +154,7 @@ const seriesCardVisible =
 	!(isEncrypted && entry.data.hideHomeContent);
 const scope = `post:${entry.id}`;
 
+const epigraph = entry.data.epigraph;
 const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 const renderedMarkdownSyntaxes = remarkPluginFrontmatter.markdownSyntaxes;
 const sourceMarkdownSyntaxes = hasMarkdownSyntax(
@@ -299,6 +300,20 @@ const jsonLd = {
 				{!entry.data.image && <div class="border-[var(--outline-variant)] border-dashed border-b-[1px] mb-5"></div>}
 			</div>
 
+            {epigraph && !isEncrypted && (
+                <figure class="post-epigraph" data-pagefind-ignore>
+                    <blockquote>
+                        <p lang={epigraph.lang}>{epigraph.original}</p>
+                        <p lang={epigraph.lang.startsWith("zh") ? "en" : "zh-CN"}>{epigraph.translation}</p>
+                    </blockquote>
+                    <figcaption>
+                        — {epigraph.author}
+                        {epigraph.work && <cite>{epigraph.url
+                            ? <a href={epigraph.url}>{epigraph.work}</a>
+                            : epigraph.work}</cite>}
+                    </figcaption>
+                </figure>
+            )}
             {isEncrypted ? (
                 <EncryptedContent
                     password={entry.data.password!}
@@ -423,4 +438,58 @@ const jsonLd = {
 
 		&--next:hover .post-nav__arrow
 			transform: translateX(0.25rem)
+</style>
+
+<style>
+    @font-face {
+        font-family: Italianno;
+        src: url("/fonts/italianno/italianno-latin-400-normal.woff2") format("woff2");
+        font-display: swap;
+    }
+    @font-face {
+        font-family: MurdoKai;
+        src: url("../../assets/fonts/.subset/epigraph.woff2") format("woff2");
+        font-display: swap;
+    }
+    .post-epigraph {
+        max-width: 38rem;
+        margin: 1.6rem auto 2.4rem;
+        padding-inline: 4%;
+        text-align: center;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+        color: var(--on-surface);
+        font: var(--m3e-type-body-large);
+    }
+    .post-epigraph p:first-child {
+        font-family: Italianno, "Palatino Linotype", KaiTi, serif;
+        font-size: clamp(1.85rem, 4vw, 2.35rem);
+        line-height: 1.12;
+        margin-bottom: .75rem;
+    }
+    .post-epigraph p:last-child {
+        font-family: "Songti SC", SimSun, serif;
+        line-height: 1.8;
+    }
+    .post-epigraph p:lang(zh) {
+        font-family: MurdoKai, KaiTi, STKaiti, "Songti SC", serif;
+        font-size: clamp(1.25rem, 2.6vw, 1.5rem);
+        letter-spacing: .05em;
+        line-height: 1.65;
+    }
+    .post-epigraph figcaption {
+        margin-top: .8rem;
+        font: var(--m3e-type-body-small);
+        color: var(--on-surface-variant);
+        text-align: end;
+    }
+    .post-epigraph cite { margin-inline-start: .6em; }
+    .post-epigraph a { text-decoration: underline; text-underline-offset: .2em; }
+    .post-epigraph::after {
+        content: "";
+        display: block;
+        width: 3rem;
+        margin: 1.6rem auto 0;
+        border-bottom: 1px solid var(--outline-variant);
+    }
 </style>

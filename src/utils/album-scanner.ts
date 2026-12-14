@@ -30,6 +30,13 @@ function stringValue(value: unknown, fallback = ""): string {
 	return typeof value === "string" ? value.trim() : fallback;
 }
 
+function localizedText(raw: RawAlbum, field: string, fallback = ""): string {
+	const original = stringValue(raw[field], fallback);
+	return process.env.SITE_LANG === "en"
+		? stringValue(raw[`${field}En`]) || original
+		: original;
+}
+
 function stringArray(value: unknown): string[] {
 	return Array.isArray(value)
 		? value
@@ -137,15 +144,15 @@ function externalPhotos(albumId: string, rawPhotos: unknown): AlbumPhoto[] {
 			);
 			return [];
 		}
-		const title = stringValue(raw.title);
+		const title = localizedText(raw, "title");
 		return [
 			{
 				id: stringValue(raw.id, `${albumId}-external-photo-${index + 1}`),
 				src,
 				thumbnail: stringValue(raw.thumbnail) || undefined,
-				alt: stringValue(raw.alt, title || `Photo ${index + 1}`),
+				alt: localizedText(raw, "alt", title || `Photo ${index + 1}`),
 				title: title || undefined,
-				description: stringValue(raw.description) || undefined,
+				description: localizedText(raw, "description") || undefined,
 				tags: stringArray(raw.tags),
 				date: dateValue(raw.date),
 				location: stringValue(raw.location) || undefined,
@@ -185,8 +192,8 @@ function scanAlbumDirectory(entry: fs.Dirent): AlbumGroup | null {
 		: localPhotos(id, albumDir);
 	return {
 		id,
-		title: stringValue(raw.title, id),
-		description: stringValue(raw.description),
+		title: localizedText(raw, "title", id),
+		description: localizedText(raw, "description"),
 		cover,
 		date: dateValue(raw.date),
 		location: stringValue(raw.location),

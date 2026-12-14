@@ -6,6 +6,12 @@ tags: ["产品思考", "React", "LVGL", "嵌入式", "工程"]
 description: "我做的所有工具都在帮你变成更好的人，这一个反过来：它只把你说过的话、你选过的代价、挡住你的现实放在同一屏，然后闭嘴。技术上是 pnpm monorepo + 契约优先 + 998 个测试，和一块涂鸦 T5AI 开发板上的 LVGL 9 固件。"
 lang: "zh-CN"
 draft: false
+epigraph:
+  original: "It is the spectator, and not life, that art really mirrors."
+  translation: "艺术真正映照的是看的人，并非生活。"
+  author: "Oscar Wilde"
+  work: "The Picture of Dorian Gray"
+  url: "https://www.gutenberg.org/files/174/174-h/174-h.htm"
 ---
 
 这两天把一个叫 **ShardSeek（愿景显影器）** 的东西从"骨架"推到了能上真机。写这篇不是为了展示，是因为它的想法和我以前做的东西**方向相反**，值得说清楚。

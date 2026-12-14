@@ -65,14 +65,15 @@ $effect(() => {
 	history.replaceState(
 		history.state,
 		"",
-		search ? `?${search}` : window.location.pathname,
+		`${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`,
 	);
 });
 
 onMount(() => {
 	const params = new URLSearchParams(window.location.search);
 	query = params.get("q") || "";
-	selectedTag = params.get("albumTag") || "";
+	const requested = params.get("albumTag");
+	selectedTag = tagItems.find((item) => item.value === requested)?.value ?? "";
 	initialized = true;
 	return () => phaseTimers.forEach(clearTimeout);
 });

@@ -6,6 +6,10 @@ tags: ["项目", "AI", "自动化"]
 description: "frontier-report：零依赖 Python 包——headless Claude 深研当日 AI 前沿，严格 JSON 契约校验，渲染暖陶暗色 HTML，SMTP 直投邮箱。还内建了一台基于 KDD 论文的间隔重复学习机。"
 lang: "zh-CN"
 draft: false
+epigraph:
+  original: "If the same paper turns up again next Tuesday, is it still news?"
+  translation: "下周二再读到同一篇论文，它还算新闻吗？"
+  author: "Murdo"
 ---
 
 AI 信息过载的解法通常是：再订一份 newsletter。但别人的策展永远隔着一层——粒度不对、口味不对、时机不对。我想要的是：每天早 8 点，一份**按我的栏目设计、由 AI 现场调研现场撰写**的 AI 前沿日报，躺在邮箱里。

@@ -6,6 +6,10 @@ tags: ["项目", "AI", "自动化"]
 description: "frontier-report: a zero-dependency Python package—headless Claude deeply researches the day's AI frontier, strict JSON contract validation, warm terracotta dark HTML, and direct SMTP delivery to your inbox. It also includes a spaced-repetition learning machine based on a KDD paper."
 lang: "en"
 draft: false
+epigraph:
+  original: "If the same paper turns up again next Tuesday, is it still news?"
+  translation: "下周二再读到同一篇论文，它还算新闻吗？"
+  author: "Murdo"
 ---
 
 The usual answer to AI information overload is to subscribe to yet another newsletter. But someone else's curation always sits at a remove—the granularity is wrong, the taste is wrong, the timing is wrong. What I wanted was this: every morning at 8, an **AI frontier daily with sections designed by me, researched and written on the spot by AI**, waiting in my inbox.

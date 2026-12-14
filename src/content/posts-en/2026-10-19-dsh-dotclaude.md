@@ -6,6 +6,10 @@ tags: ["DSH", "插件", "Claude Code", "工程"]
 description: "The bundled dsh-tui 0.14.0 had actually been skipped by the host all along. After getting to the bottom of it, I turned the half of Claude Code projects that was still genuinely missing—.claude commands and permissions—into a DSH plugin."
 lang: "en"
 draft: false
+epigraph:
+  original: "If the command still works, does the refusal travel with it?"
+  translation: "命令换个地方还能用，原先那句“不许”也跟过来了吗？"
+  author: "Murdo"
 ---
 
 All I originally wanted was to switch my TUI to a different version. Instead, I first uncovered something more awkward.

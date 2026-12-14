@@ -71,6 +71,7 @@ const filtered = $derived.by(() => {
 		if (!normalizedQuery) return true;
 		return [
 			anime.title,
+			...(anime.aliases ?? []),
 			anime.description ?? "",
 			anime.studio ?? "",
 			anime.year,
@@ -146,13 +147,14 @@ $effect(() => {
 	history.replaceState(
 		history.state,
 		"",
-		qs ? `?${qs}` : window.location.pathname,
+		`${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`,
 	);
 });
 
 onMount(() => {
 	const params = new URLSearchParams(window.location.search);
-	selectedStatus = params.get("status") || "";
+	const requested = params.get("status");
+	selectedStatus = statusItems.find((item) => item.value === requested)?.value ?? "";
 	query = params.get("q") || "";
 	listMode = readStoredLayoutMode();
 	initialized = true;

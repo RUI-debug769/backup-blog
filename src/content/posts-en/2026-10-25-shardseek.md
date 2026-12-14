@@ -6,6 +6,12 @@ tags: ["产品思考", "React", "LVGL", "嵌入式", "工程"]
 description: "Every tool I have made helps you become a better person. This one does the opposite: it puts what you have said, the costs you have chosen, and the realities blocking you on the same screen, then shuts up. Technically, it is a pnpm monorepo + contract-first design + 998 tests, plus LVGL 9 firmware on a Tuya T5AI development board."
 lang: "en"
 draft: false
+epigraph:
+  original: "It is the spectator, and not life, that art really mirrors."
+  translation: "艺术真正映照的是看的人，并非生活。"
+  author: "Oscar Wilde"
+  work: "The Picture of Dorian Gray"
+  url: "https://www.gutenberg.org/files/174/174-h/174-h.htm"
 ---
 
 Over the past two days, I pushed something called **ShardSeek (the Vision Revealer)** from a “skeleton” to running on real hardware. I am not writing this to show it off; I am writing it because its idea runs **in the opposite direction** from my previous work, and that is worth explaining.

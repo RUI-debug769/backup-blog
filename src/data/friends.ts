@@ -10,6 +10,7 @@ export interface FriendItem {
 	title: string;
 	imgurl: string;
 	desc: string;
+	translations?: { title?: string; desc: string; tags: string[] };
 	siteurl: string;
 	tags: string[];
 	group?: "sites" | "blogs" | "projects";
@@ -26,6 +27,11 @@ export const friendsData: FriendItem[] = [
 		desc: "AI 原生软件开发。和包子一起整理想法，从需求走向系统。",
 		siteurl: "https://www.shenliu.cc/v2/",
 		tags: ["AI", "技术"],
+		translations: {
+			title: "Shenliu",
+			desc: "AI-native software development, from an initial idea to a working system.",
+			tags: ["AI", "Technology"],
+		},
 	},
 	{
 		id: 2,
@@ -35,6 +41,10 @@ export const friendsData: FriendItem[] = [
 		desc: "陶哲轩的数学博客：研究进展、公开问题与数学随笔。",
 		siteurl: "https://terrytao.wordpress.com/",
 		tags: ["数学"],
+		translations: {
+			desc: "Terence Tao’s notes on mathematics, research and open problems.",
+			tags: ["Mathematics"],
+		},
 	},
 	{
 		id: 3,
@@ -44,17 +54,26 @@ export const friendsData: FriendItem[] = [
 		desc: "本站的建站框架。为内容站点而生的现代 Web 框架。",
 		siteurl: "https://astro.build/",
 		tags: ["技术", "工具"],
+		translations: {
+			desc: "The web framework behind this blog.",
+			tags: ["Technology", "Tools"],
+		},
 	},
 ];
 
 // 获取所有友情链接数据（稳定顺序，测试可复现）
 export function getFriendsList(): FriendItem[] {
-	return friendsData;
+	return process.env.SITE_LANG === "en"
+		? friendsData.map(({ translations, ...friend }) => ({
+				...friend,
+				...translations,
+			}))
+		: friendsData;
 }
 
 // 获取随机排序的友情链接数据（避免固定排序，按需使用）
 export function getShuffledFriendsList(): FriendItem[] {
-	const shuffled = [...friendsData];
+	const shuffled = [...getFriendsList()];
 	for (let i = shuffled.length - 1; i > 0; i--) {
 		const j = Math.floor(Math.random() * (i + 1));
 		[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];

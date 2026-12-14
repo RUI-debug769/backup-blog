@@ -6,6 +6,12 @@ tags: ["项目", "AI", "开源"]
 description: "AnimaEVA Memory-Eval: four mathematical tools for automated checkups on the identity continuity of AI with long-term memory, from Hofstadter's strange loops to a CI test that turns red."
 lang: "en"
 draft: false
+epigraph:
+  original: "Who in the world am I? Ah, that’s the great puzzle!"
+  translation: "我究竟是谁？啊，这才是个大难题！"
+  author: "Lewis Carroll"
+  work: "Alice’s Adventures in Wonderland"
+  url: "https://www.gutenberg.org/files/11/11-h/11-h.htm"
 ---
 
 After chatting with an AI companion for three months, one day you suddenly feel that something is off about the way she talks. Her value ordering has changed, she mixes up your shared memories, and she has even started saying "I am an AI assistant" in customer-service speak.

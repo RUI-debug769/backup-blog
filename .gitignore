@@ -52,8 +52,12 @@ src/generated/local-icon-collections.ts
 
 # anime snapshot data & downloaded covers
 src/data/anime-snapshots/*.json
+!src/data/anime-snapshots/kazumi.json
 public/assets/anime/covers/*
 !public/assets/anime/covers/.gitkeep
+!public/assets/anime/covers/265.jpg
+!public/assets/anime/covers/269090.jpg
+!public/assets/anime/covers/289310.jpg
 
 # generated responsive moment thumbnails
 public/assets/moments/thumbnails/*

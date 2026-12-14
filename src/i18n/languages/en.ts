@@ -51,7 +51,7 @@ export const en: Translation = {
 	[Key.friendPreview]: "Configuration preview",
 	[Key.friendsNoResults]: "No friends matched your filters",
 	[Key.friendsBanner]:
-		"Link exchange is welcome — see the About page for how to apply.",
+		"Blogs I read, collaborators, and tools behind the site. Link exchange details below.",
 	[Key.friendsCount]: "friend",
 	[Key.friendsCounts]: "friends",
 

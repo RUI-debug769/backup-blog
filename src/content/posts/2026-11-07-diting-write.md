@@ -6,6 +6,10 @@ tags: ["AI", "硬件", "产品设计", "写作", "开源"]
 description: "0.3 的「写」只是更长的总结。0.4 把它改成短篇小说：同一批原话，白天求准，晚上求像。这篇写这次返工做对的、做错的，以及还没做完的。"
 lang: "zh-CN"
 draft: false
+epigraph:
+  original: "She said “I’m fine” twice. Which one did the summary keep?"
+  translation: "她说了两遍“没事”。摘要留下的是哪一遍？"
+  author: "Murdo"
 ---
 
 昨天写完谛听 0.3 的时候，我以为「写」已经做完了：三栏下面加一个按钮，模型把当天的话扩成一篇网文，读起来顺，字数够，就行了。

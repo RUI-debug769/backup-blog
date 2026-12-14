@@ -6,6 +6,12 @@ tags: ["AI", "Prompt", "Seedream", "复盘"]
 description: "同一张参考图、同一个模型，为什么第一版生成得不像她、第八版就是她？完整记录 v1→v8 的提示词迭代：每版改了什么、为什么有效，以及让改进收敛的指令 loop。"
 lang: "zh-CN"
 draft: false
+epigraph:
+  original: "You see, but you do not observe."
+  translation: "你看见了，却没有观察。"
+  author: "Arthur Conan Doyle"
+  work: "A Scandal in Bohemia"
+  url: "https://www.gutenberg.org/files/1661/1661-h/1661-h.htm"
 ---
 
 同一张参考图、同一个模型（Seedream 5.0 Pro）、同一个角色，为什么第一版生成得"不像她"，而第八版"就是她"？答案不是模型变聪明了，而是提示词经过了 8 个版本的迭代——每一版都针对上一版画面里**具体看到的问题**，改一句或一段提示词，再验收。

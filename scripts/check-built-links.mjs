@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fromHtml } from "hast-util-from-html";
 import { visit } from "unist-util-visit";
@@ -36,10 +36,21 @@ export function writeEssayAliases(directory, base) {
 		const alias = name.replaceAll(" ", "-");
 		if (alias === slug || !existsSync(path.join(directory, "thinking", slug, "index.html"))) continue;
 		const folder = path.join(directory, "thinking", alias);
-		// A case-insensitive filesystem already serves the canonical file here.
-		if (existsSync(path.join(folder, "index.html"))) continue;
-		mkdirSync(folder, { recursive: true });
 		const href = base + "thinking/" + encodeURIComponent(slug) + "/";
+		const legacy = path.join(folder, "index.html");
+		if (existsSync(legacy)) {
+			// An NTFS alias shares the article itself. Keep its HTML intact and
+			// normalize the URL before the client router records the first entry.
+			const canonical = path.join(directory, "thinking", slug, "index.html");
+			if (realpathSync.native(legacy) !== realpathSync.native(canonical)) continue;
+			const html = readFileSync(canonical, "utf8");
+			if (!html.includes("data-essay-alias")) {
+				const script = `<script data-essay-alias>if(location.pathname!==${JSON.stringify(href)})history.replaceState(history.state,"",${JSON.stringify(href)}+location.search+location.hash)</script>`;
+				writeFileSync(canonical, html.replace("<head>", "<head>" + script));
+			}
+			continue;
+		}
+		mkdirSync(folder, { recursive: true });
 		writeFileSync(path.join(folder, "index.html"), `<!doctype html><meta charset="utf-8"><link rel="canonical" href="${href}"><script>location.replace(${JSON.stringify(href)}+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=${href}"><a href="${href}">${href}</a>`);
 	}
 }

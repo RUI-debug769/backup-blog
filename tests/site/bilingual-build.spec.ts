@@ -322,3 +322,68 @@ test("enters the blog directly from the active intro", async ({page}) => {
 	await expect(page.locator("#featured-posts")).toBeAttached();
 	await expect(page).toHaveURL(/\/(#blog)?$/);
 });
+
+test("both editions share one readable bilingual epigraph", async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 812 });
+	let first: string[] | undefined;
+	for (const base of ["", "/en"]) {
+		await page.goto(base + translatedPost, { waitUntil: "domcontentloaded" });
+		const figure = page.locator("figure.post-epigraph");
+		await expect(figure).toHaveCount(1);
+		await expect(figure.locator("p[lang=en]")).toBeVisible();
+		await expect(figure.locator("p[lang=zh-CN]")).toBeVisible();
+		await expect(figure.locator("figcaption")).toContainText("Arthur Conan Doyle");
+		const lines = await figure.locator("p").allTextContents();
+		if (first) expect(lines).toEqual(first);
+		first = lines;
+		expect(await figure.evaluate(async (el) => {
+			const faces = await document.fonts.load("32px Italianno");
+			const kai = await document.fonts.load("22px MurdoKai", "你");
+			return kai.length > 0 && faces.length > 0 && el.scrollWidth <= el.clientWidth;
+		})).toBe(true);
+	}
+});
+
+for (const base of ["", "/en"]) {
+	test(`collection pages work in ${base || "/zh"}`, async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(base + "/albums/rebuilding/");
+		await expect(page.locator(".page-header__title")).toHaveText(base ? "Moving the Blog" : "博客搬家手记");
+		await expect(page.locator(".album-gallery__item")).toHaveCount(3);
+		await page.goto(base + "/anime/?q=" + encodeURIComponent("新世纪福音战士") + "&status=obsolete");
+		const cards = page.locator(".anime-card");
+		await expect(cards).toHaveCount(1);
+		await expect(cards.first()).toContainText("新世纪福音战士");
+		await page.goto(base + "/friends/");
+		await expect(page.locator(".friend-card")).toHaveCount(3);
+		await expect(page.locator(".friend-card").first()).toContainText(base ? "Shenliu" : "深流科技");
+		await expect(page.locator(".friend-card").first().locator("img")).toHaveAttribute("src", new RegExp("shenliu"));
+	});
+}
+
+test("copies an untitled code block from the toolbar on a phone", async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 812 });
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator.clipboard, "writeText", {
+			value: async (text: string) => document.body.setAttribute("data-copy-test", text),
+		});
+	});
+	await page.goto("/posts/2026-12-14-agent-workflow-verification/");
+	const frame = page.locator(".expressive-code figure.frame").first();
+	const toolbar = frame.locator(":scope > figcaption.header");
+	const button = toolbar.locator(".copy-btn");
+	await expect(button).toBeVisible();
+	await button.click();
+	const text = await frame.locator("pre code .code").allTextContents();
+	await expect(page.locator("body")).toHaveAttribute("data-copy-test", text.map((line) => line === "\n" ? "" : line).join("\n"));
+	expect(await button.evaluate((item) => {
+		const bounds = item.getBoundingClientRect();
+		const header = item.parentElement!.getBoundingClientRect();
+		const icon = item.querySelector("svg.copy-icon")!.getBoundingClientRect();
+		return bounds.right <= header.right
+			&& header.right - bounds.right < 16
+			&& bounds.top >= header.top
+			&& bounds.bottom <= header.bottom
+			&& Math.abs(icon.x + icon.width / 2 - bounds.x - bounds.width / 2) < 2;
+	})).toBe(true);
+});

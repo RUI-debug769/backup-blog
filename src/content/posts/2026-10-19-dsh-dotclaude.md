@@ -6,6 +6,10 @@ tags: ["DSH", "插件", "Claude Code", "工程"]
 description: "内置的 dsh-tui 0.14.0 其实早就被宿主跳过了。查清这件事之后，我把 Claude Code 项目里真正还空着的那一半——.claude 的命令与权限——做成了一个 DSH 插件。"
 lang: "zh-CN"
 draft: false
+epigraph:
+  original: "If the command still works, does the refusal travel with it?"
+  translation: "命令换个地方还能用，原先那句“不许”也跟过来了吗？"
+  author: "Murdo"
 ---
 
 我本来只是想给自己的 TUI 换个版本，结果先查出了一件更尴尬的事。

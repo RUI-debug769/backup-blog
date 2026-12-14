@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "provider": "kazumi",
+  "fetchedAt": "2026-12-14T06:23:55.667Z",
+  "items": [
+    {
+      "title": "新世纪福音战士",
+      "cover": "/assets/anime/covers/265.jpg",
+      "link": "https://bgm.tv/subject/265",
+      "status": "watching",
+      "rating": 0,
+      "progress": {
+        "watched": 1
+      },
+      "year": "1995",
+      "genres": [
+        "EVA",
+        "庵野秀明",
+        "GAINAX",
+        "新世纪福音战士",
+        "科幻",
+        "神作",
+        "TV",
+        "宗教",
+        "原创",
+        "心理",
+        "1995",
+        "日本",
+        "机战"
+      ]
+    },
+    {
+      "title": "你好 世界",
+      "cover": "/assets/anime/covers/269090.jpg",
+      "link": "https://bgm.tv/subject/269090",
+      "status": "watching",
+      "rating": 0,
+      "progress": {
+        "watched": 1
+      },
+      "year": "2019",
+      "genres": [
+        "剧场版",
+        "恋爱",
+        "科幻",
+        "原创",
+        "2019",
+        "Graphinica",
+        "堀口悠紀子",
+        "伊藤智彦",
+        "校园",
+        "2019年10月",
+        "3D",
+        "日本"
+      ]
+    },
+    {
+      "title": "ANOTHER WORLD",
+      "cover": "/assets/anime/covers/289310.jpg",
+      "link": "https://bgm.tv/subject/289310",
+      "status": "watching",
+      "rating": 0,
+      "progress": {
+        "watched": 3
+      },
+      "year": "2019",
+      "genres": [
+        "OVA",
+        "2019",
+        "原创",
+        "科幻",
+        "恋爱",
+        "WEB",
+        "Graphinica",
+        "短片",
+        "堀口悠紀子",
+        "伊藤智彦",
+        "青春"
+      ]
+    }
+  ]
+}

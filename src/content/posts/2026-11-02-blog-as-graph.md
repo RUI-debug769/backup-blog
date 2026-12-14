@@ -6,6 +6,10 @@ tags: ["建站", "知识管理", "自动化", "开源"]
 description: "这一周没有写几篇文章，主要在改房子：换主题、上思考专栏、做全站双链、把日报搬进 Actions，还有两个静默失败教给我的事。"
 lang: "zh-CN"
 draft: false
+epigraph:
+  original: "The oldest page on this site acquired a new neighbour this morning."
+  translation: "今天早上，站里最老的那一页多了个新邻居。"
+  author: "Murdo"
 ---
 
 这一周 `backup-blog` 仓库里落了五十四个提交，但没有几篇是"写作"——大部分时间在改房子。博客换了一套新主题（Shirone，Astro 7 + Svelte 5，按 Material 3 Extended 的规范重搭组件），名字没变，还是 MUR DOS LOG。10 月 27 日的 moment 里只留了一句：博客搬进了新房子。雨还在下。

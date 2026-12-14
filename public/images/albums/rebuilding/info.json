@@ -1,10 +1,39 @@
 {
-  "title": "照片整理中",
-  "description": "相册跟着博客一起搬了新家，照片还在箱子里，整理好以后一沓一沓放上来。",
-  "date": "2026-10-27",
-  "location": "MUR DOS LOG",
-  "tags": ["meta"],
-  "layout": "masonry",
-  "columns": 3,
-  "hidden": false
+	"mode": "external",
+	"title": "博客搬家手记",
+	"titleEn": "Moving the Blog",
+	"description": "从旧相册的封面到书房和新主题，留几张图记下这次搬家。",
+	"descriptionEn": "A few views of the old album cover, the study, and the new blog theme.",
+	"cover": "/images/albums/rebuilding/cover.webp",
+	"date": "2026-10-27",
+	"location": "MUR DOS LOG",
+	"tags": ["meta"],
+	"layout": "grid",
+	"columns": 3,
+	"photos": [
+		{
+			"src": "/images/albums/rebuilding/cover.webp",
+			"title": "旧相册的封面",
+			"titleEn": "The original album cover",
+			"alt": "旧相册的封面",
+			"altEn": "The original album cover",
+			"date": "2026-10-27"
+		},
+		{
+			"src": "/assets/room/workstation.webp",
+			"title": "书房工作台",
+			"titleEn": "The study workstation",
+			"alt": "书房工作台",
+			"altEn": "The study workstation",
+			"date": "2026-10-27"
+		},
+		{
+			"src": "/assets/projects/shirone.webp",
+			"title": "博客主题 Shirone",
+			"titleEn": "The Shirone blog theme",
+			"alt": "博客主题 Shirone",
+			"altEn": "The Shirone blog theme",
+			"date": "2026-10-27"
+		}
+	]
 }
