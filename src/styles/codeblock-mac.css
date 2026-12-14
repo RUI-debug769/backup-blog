@@ -120,7 +120,8 @@ html.dark .mac-dot {
 	flex: 0 0 auto;
 	box-shadow: none;
 	border-color: transparent;
-	position: static !important;
+	position: relative !important;
+	inset: auto !important;
 	opacity: 1 !important;
 	visibility: visible !important;
 	display: inline-flex !important;

@@ -375,6 +375,11 @@ test("copies an untitled code block from the toolbar on a phone", async ({ page 
 	expect(await button.evaluate((item) => {
 		const bounds = item.getBoundingClientRect();
 		const header = item.parentElement!.getBoundingClientRect();
-		return bounds.right <= header.right && bounds.top >= header.top && bounds.bottom <= header.bottom;
+		const icon = item.querySelector("svg.copy-icon")!.getBoundingClientRect();
+		return bounds.right <= header.right
+			&& header.right - bounds.right < 16
+			&& bounds.top >= header.top
+			&& bounds.bottom <= header.bottom
+			&& Math.abs(icon.x + icon.width / 2 - bounds.x - bounds.width / 2) < 2;
 	})).toBe(true);
 });
