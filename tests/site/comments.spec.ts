@@ -21,6 +21,14 @@ import type {
 } from "../../src/types/commentConfig";
 import { customWalineOptions } from "../fixtures/waline-options";
 
+if (process.env.EXPECT_COMMENT_PROVIDER) {
+	test("the requested comment configuration is active", () => {
+		expect(resolveCommentOptions(commentConfig)?.provider ?? "disabled").toBe(
+			process.env.EXPECT_COMMENT_PROVIDER,
+		);
+	});
+}
+
 const translations = [en, es, id, ja, ko, th, tr, vi, zh_CN, zh_TW];
 const commentKeys = [
 	I18nKey.comments,

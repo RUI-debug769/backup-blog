@@ -47,7 +47,7 @@ async function waitForBannerState(
 }
 
 async function expectSubtitleTyping(page: import("@playwright/test").Page) {
-	const subtitle = page.locator("#banner-wrapper [data-banner-home-copy] p");
+	const subtitle = page.locator("#banner-wrapper [data-banner-home-copy] .banner-stage__quote");
 	const expected = FIRST_SUBTITLE;
 	await expect(subtitle).toHaveAttribute("data-subtitle-state", "typing");
 	const typingText = await subtitle.textContent();
@@ -216,7 +216,7 @@ test.describe("banner wallpaper", () => {
 		const layout = await context.evaluate((element) => {
 			const stage = document.getElementById("banner-wrapper");
 			const homeTitle = document.querySelector<HTMLElement>(
-				"[data-banner-home-copy] h1",
+				"[data-banner-home-copy] .banner-brand",
 			);
 			const title = element.querySelector<HTMLElement>(
 				"[data-banner-context-title]",
@@ -416,7 +416,7 @@ test.describe("banner wallpaper", () => {
 				.locator(".banner-stage__image--front")
 				.evaluate((image) => image.getAnimations().length),
 		).toBe(0);
-		await expect(page.locator("#banner-wrapper h1")).toHaveText(HOME_TITLE);
+		await expect(page.locator("#banner-wrapper .banner-brand")).toHaveText(HOME_TITLE);
 		await expectSubtitleTyping(page);
 		await expect(page.locator("#navbar")).toHaveClass(
 			/top-app-bar--transparent/,
@@ -664,10 +664,10 @@ test.describe("banner wallpaper", () => {
 		await page.goto("/", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await expect(
-			page.locator("#banner-wrapper [data-banner-home-copy] p"),
+			page.locator("#banner-wrapper [data-banner-home-copy] .banner-stage__quote"),
 		).toHaveText(FIRST_SUBTITLE);
 		await expect(
-			page.locator("#banner-wrapper [data-banner-home-copy] p"),
+			page.locator("#banner-wrapper [data-banner-home-copy] .banner-stage__quote"),
 		).toHaveAttribute("data-subtitle-state", "complete");
 		await expectWavesAnimated(page, false);
 		const before = await page
@@ -689,10 +689,10 @@ test.describe("banner wallpaper", () => {
 		await page.goto("/", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await expect(
-			page.locator("#banner-wrapper [data-banner-home-copy] p"),
+			page.locator("#banner-wrapper [data-banner-home-copy] .banner-stage__quote"),
 		).toHaveText(FIRST_SUBTITLE);
 		await expect(
-			page.locator("#banner-wrapper [data-banner-home-copy] p"),
+			page.locator("#banner-wrapper [data-banner-home-copy] .banner-stage__quote"),
 		).toHaveAttribute("data-subtitle-state", "complete");
 		await expect(page.locator("html")).toHaveClass(/motion-reduced/);
 		await expectWavesAnimated(page, false);

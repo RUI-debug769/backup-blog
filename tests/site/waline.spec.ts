@@ -561,55 +561,56 @@ test.describe("Waline enabled", () => {
 				await expect(links.locator(".waline-icon")).toHaveCount(2);
 			});
 
-			test("outlined fields keep their labels beside the input and follow the editor like Twikoo's", async ({
-				page,
-			}) => {
-				await page.addInitScript(() => localStorage.setItem("theme", "auto"));
-				await page.goto(ARTICLE);
-				await mount(page);
-				await settleTheme(page);
-				const editor = page.getByRole("textbox", {
-					name: "Comment",
-					exact: true,
-				});
-				// Twikoo's outlined field: the low container inside an outline-variant
-				// edge, which turns primary inside a primary-container ring on focus
-				// without moving anything.
-				const expectOutlined = async (
-					field: Locator,
-					focus: () => Promise<void>,
-				) => {
-					await expect(field).toHaveCSS("border-top-width", "1px");
-					await expect(field).toHaveCSS("border-top-left-radius", "12px");
-					await expect(field).toHaveCSS("box-shadow", "none");
-					await expectTokenColor(field, "borderTopColor", "--outline-variant");
-					await expectTokenColor(
-						field,
-						"backgroundColor",
-						"--surface-container-low",
-					);
-					// The field's size and its parts' offsets, which page scroll leaves alone.
-					const layout = () =>
-						field.evaluate((element) => {
-							const frame = element.getBoundingClientRect();
-							return [element, ...element.children].map((part) => {
-								const box = part.getBoundingClientRect();
-								return [
-									box.left - frame.left,
-									box.top - frame.top,
-									box.width,
-									box.height,
-								];
+			for (const scheme of ["light", "dark"] as const) {
+				const dark = scheme === "dark";
+				test(`outlined fields keep their labels beside the input and follow the editor like Twikoo's (${scheme})`, async ({
+					page,
+				}) => {
+					await page.addInitScript(() => localStorage.setItem("theme", "auto"));
+					await page.goto(ARTICLE);
+					await mount(page);
+					await settleTheme(page);
+					const editor = page.getByRole("textbox", {
+						name: "Comment",
+						exact: true,
+					});
+					// Twikoo's outlined field: the low container inside an outline-variant
+					// edge, which turns primary inside a primary-container ring on focus
+					// without moving anything.
+					const expectOutlined = async (
+						field: Locator,
+						focus: () => Promise<void>,
+					) => {
+						await expect(field).toHaveCSS("border-top-width", "1px");
+						await expect(field).toHaveCSS("border-top-left-radius", "12px");
+						await expect(field).toHaveCSS("box-shadow", "none");
+						await expectTokenColor(field, "borderTopColor", "--outline-variant");
+						await expectTokenColor(
+							field,
+							"backgroundColor",
+							"--surface-container-low",
+						);
+						// The field's size and its parts' offsets, which page scroll leaves alone.
+						const layout = () =>
+							field.evaluate((element) => {
+								const frame = element.getBoundingClientRect();
+								return [element, ...element.children].map((part) => {
+									const box = part.getBoundingClientRect();
+									return [
+										box.left - frame.left,
+										box.top - frame.top,
+										box.width,
+										box.height,
+									];
+								});
 							});
-						});
-					const before = await layout();
-					await focus();
-					await expectTokenColor(field, "borderTopColor", "--primary");
-					await expect(field).not.toHaveCSS("box-shadow", "none");
-					expect(await layout()).toEqual(before);
-				};
-				for (const dark of [false, true]) {
-					await page.emulateMedia({ colorScheme: dark ? "dark" : "light" });
+						const before = await layout();
+						await focus();
+						await expectTokenColor(field, "borderTopColor", "--primary");
+						await expect(field).not.toHaveCSS("box-shadow", "none");
+						expect(await layout()).toEqual(before);
+					};
+					await page.emulateMedia({ colorScheme: scheme });
 					await expect(page.locator("html")).toHaveClass(
 						dark ? /dark/ : /^(?!.*\bdark\b)/,
 					);
@@ -647,28 +648,28 @@ test.describe("Waline enabled", () => {
 						.include("#comments")
 						.analyze();
 					expect(result.violations).toEqual([]);
-				}
-				// Twikoo's order: the editor first, then the identity fields.
-				const editorBox = await editor.boundingBox();
-				const rows = await page
-					.locator(".wl-header-item")
-					.evaluateAll((fields) =>
-						fields.map((field) => field.getBoundingClientRect().top),
+					// Twikoo's order: the editor first, then the identity fields.
+					const editorBox = await editor.boundingBox();
+					const rows = await page
+						.locator(".wl-header-item")
+						.evaluateAll((fields) =>
+							fields.map((field) => field.getBoundingClientRect().top),
+						);
+					expect(rows[0]).toBeGreaterThan(
+						(editorBox?.y ?? 0) + (editorBox?.height ?? 0),
 					);
-				expect(rows[0]).toBeGreaterThan(
-					(editorBox?.y ?? 0) + (editorBox?.height ?? 0),
-				);
-				if (width === 390) {
-					expect(rows[1]).toBeGreaterThan(rows[0]);
-					expect(rows[2]).toBeGreaterThan(rows[1]);
-				} else {
-					expect(rows).toEqual([rows[0], rows[0], rows[0]]);
-				}
-				const box = await page.locator(".wl-panel").boundingBox();
-				expect(box).not.toBeNull();
-				expect(box?.x).toBeGreaterThanOrEqual(0);
-				expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
-			});
+					if (width === 390) {
+						expect(rows[1]).toBeGreaterThan(rows[0]);
+						expect(rows[2]).toBeGreaterThan(rows[1]);
+					} else {
+						expect(rows).toEqual([rows[0], rows[0], rows[0]]);
+					}
+					const box = await page.locator(".wl-panel").boundingBox();
+					expect(box).not.toBeNull();
+					expect(box?.x).toBeGreaterThanOrEqual(0);
+					expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+				});
+			}
 
 			test("reaction badge and spinner keep their center through count changes in both directions", async ({
 				page,
@@ -869,19 +870,20 @@ test.describe("Waline enabled", () => {
 				expect(iconRequests).toEqual([]);
 			});
 
-			test("comment list copies Twikoo's outlined cards and nested replies and keeps options keyboard-operable", async ({
-				page,
-			}) => {
-				await page.addInitScript(() => localStorage.setItem("theme", "auto"));
-				await page.goto(ARTICLE);
-				await mount(page);
-				await settleTheme(page);
-				const head = page.locator(".wl-meta-head");
-				const card = page.locator("#c1");
-				const replies = card.locator(":scope > .wl-card > .wl-quote");
-				const nested = replies.locator(":scope > .wl-card-item");
-				for (const dark of [false, true]) {
-					await page.emulateMedia({ colorScheme: dark ? "dark" : "light" });
+			for (const scheme of ["light", "dark"] as const) {
+				const dark = scheme === "dark";
+				test(`comment list copies Twikoo's outlined cards and nested replies (${scheme})`, async ({
+					page,
+				}) => {
+					await page.addInitScript(() => localStorage.setItem("theme", "auto"));
+					await page.goto(ARTICLE);
+					await mount(page);
+					await settleTheme(page);
+					const head = page.locator(".wl-meta-head");
+					const card = page.locator("#c1");
+					const replies = card.locator(":scope > .wl-card > .wl-quote");
+					const nested = replies.locator(":scope > .wl-card-item");
+					await page.emulateMedia({ colorScheme: scheme });
 					await expect(page.locator("html")).toHaveClass(
 						dark ? /dark/ : /^(?!.*\bdark\b)/,
 					);
@@ -959,7 +961,17 @@ test.describe("Waline enabled", () => {
 						.include("#comments")
 						.analyze();
 					expect(result.violations).toEqual([]);
-				}
+				});
+			}
+
+			test("comment options, reactions and reply layout stay keyboard-operable", async ({ page }) => {
+				await page.addInitScript(() => localStorage.setItem("theme", "auto"));
+				await page.goto(ARTICLE);
+				await mount(page);
+				await settleTheme(page);
+				await page.emulateMedia({ colorScheme: "dark" });
+				await expect(page.locator("html")).toHaveClass(/dark/);
+				const card = page.locator("#c1");
 
 				// Sort options act as a radio group: one tab stop, arrows select.
 				await expect(page.locator(".wl-sort")).toHaveAttribute(
