@@ -13,7 +13,7 @@
  * 输出：src/data/anime-snapshots/kazumi.json（Envelope schemaVersion:1）
  * 凭据不落盘、不入库；本脚本只读 WebDAV。
  */
-import { writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { writeFileSync, mkdirSync, existsSync, renameSync, rmSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,27 +26,29 @@ const URL_ =
 const USER = process.env.KAZUMI_WEBDAV_USER;
 const PASS = process.env.KAZUMI_WEBDAV_PASS;
 
-if (!USER || !PASS) {
-	console.error("✗ 缺少环境变量 KAZUMI_WEBDAV_USER / KAZUMI_WEBDAV_PASS");
-	process.exit(1);
-}
-
-const auth = "Basic " + Buffer.from(`${USER}:${PASS}`).toString("base64");
-
 /** 不进入公开追番页的条目（bgm.tv subject id）。由用户逐项决定。 */
 const EXCLUDE_IDS = new Set([
 	215140, // 灵魂注入（成人向，用户决定不展示）
 ]);
 
-async function main() {
-	console.log("[kazumi-sync] GET", URL_);
-	const res = await fetch(URL_, { headers: { Authorization: auth } });
-	if (!res.ok) {
-		console.error(`✗ WebDAV 返回 ${res.status}（404=还没同步过 / 401=凭据错误）`);
-		process.exit(1);
-	}
-	const data = await res.json();
+async function readHistory() {
+	const localSnapshot = process.argv[2];
+	if (localSnapshot) return JSON.parse(readFileSync(localSnapshot, "utf8"));
+	if (!USER || !PASS) throw new Error("需要 Kazumi 导出的 snapshot.json，或配置 WebDAV 账号与应用密码");
+	const endpoint = new URL(URL_);
+	if (endpoint.protocol !== "https:") throw new Error("WebDAV requires HTTPS");
+	const authorization = "Basic " + Buffer.from(`${USER}:${PASS}`).toString("base64");
+	const response = await fetch(endpoint, {
+		headers: { Authorization: authorization },
+		redirect: "error",
+		signal: AbortSignal.timeout(20_000),
+	});
+	if (!response.ok) throw new Error(`WebDAV HTTP ${response.status}`);
+	return response.json();
+}
 
+async function main() {
+	const data = await readHistory();
 	// Kazumi history snapshot 真实结构（实测）：
 	// { schemaVersion, generatedAt, histories: [ { bangumiItem, lastWatchEpisode, progresses, ... } ], ... }
 	const hist = Array.isArray(data?.histories) ? data.histories : null;
@@ -55,19 +57,15 @@ async function main() {
 		process.exit(1);
 	}
 
-	// 封面下载到站内（离线/弱网不依赖 bgm.tv）
-	async function localizeCover(remoteUrl, bgId) {
-		if (!remoteUrl || !bgId) return undefined;
-		const dir = resolve(ROOT, "public/assets/anime/covers");
-		const local = `/assets/anime/covers/${bgId}.jpg`;
-		const dest = resolve(dir, `${bgId}.jpg`);
-		if (existsSync(dest)) return local;
+	function publicCover(remoteUrl, subjectId) {
+		const cached = `assets/anime/covers/${subjectId}.jpg`;
+		if (subjectId && existsSync(resolve(ROOT, "public", cached))) return "/" + cached;
 		try {
-			mkdirSync(dir, { recursive: true });
-			const r = await fetch(remoteUrl);
-			if (!r.ok) return undefined;
-			writeFileSync(dest, Buffer.from(await r.arrayBuffer()));
-			return local;
+			const image = new URL(remoteUrl);
+			if (image.protocol === "https:" && !image.username && !image.password
+				&& ["lain.bgm.tv", "lain.bgm.tv.cn"].includes(image.hostname)) {
+				return image.origin + image.pathname;
+			}
 		} catch {
 			return undefined;
 		}
@@ -79,7 +77,8 @@ async function main() {
 		const title = bg?.nameCn || bg?.name || bg?.title;
 		if (!title) continue;
 
-		const bgId = Number(bg?.id ?? 0) || 0;
+		const id = Number(bg?.id);
+		const bgId = Number.isSafeInteger(id) && id > 0 ? id : 0;
 		if (EXCLUDE_IDS.has(bgId)) {
 			console.log(`  ⊘ 排除 ${title} (id=${bgId})`);
 			continue;
@@ -93,7 +92,7 @@ async function main() {
 		const remoteCover =
 			bg?.images?.large ?? bg?.images?.common ?? bg?.images?.medium ??
 			bg?.image ?? bg?.cover ?? undefined;
-		const cover = (await localizeCover(remoteCover, bgId)) ?? remoteCover;
+		const cover = publicCover(remoteCover, bgId);
 
 		const link = bgId ? `https://bgm.tv/subject/${bgId}` : undefined;
 
@@ -114,6 +113,7 @@ async function main() {
 		if (existing) {
 			if ((item.progress?.watched ?? 0) > (existing.progress?.watched ?? 0)) {
 				existing.progress = item.progress;
+				existing.status = item.status;
 			}
 			console.log(`  ⇄ 合并重复 ${title} (id=${bgId})`);
 			continue;
@@ -126,12 +126,18 @@ async function main() {
 		schemaVersion: 1,
 		provider: "kazumi",
 		fetchedAt: new Date().toISOString(),
-		accountRef: USER,
 		items,
 	};
 
+	if (!items.length) throw new Error("Empty snapshot; keeping the previous published list");
 	mkdirSync(dirname(OUT), { recursive: true });
-	writeFileSync(OUT, JSON.stringify(envelope, null, "\t") + "\n", "utf-8");
+	const temporary = OUT + "." + process.pid + ".tmp";
+	try {
+		writeFileSync(temporary, JSON.stringify(envelope, null, "\t") + "\n", "utf-8");
+		renameSync(temporary, OUT);
+	} finally {
+		rmSync(temporary, { force: true });
+	}
 	console.log(`✓ 写入 ${items.length} 条追番 → ${OUT}`);
 	for (const it of items) console.log(`  - ${it.title} (${it.status}${it.progress ? `, ${it.progress.watched}集` : ""})`);
 }

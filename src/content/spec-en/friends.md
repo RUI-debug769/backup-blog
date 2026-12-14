@@ -1,21 +1,5 @@
-# 友链
+## Exchange links
 
-这里会放一些有意思的站点。暂时还空荡荡的——新房子刚打扫好，欢迎第一批住户。
+If you keep a small site of your own, I’d like to see it. [Send me your link](https://github.com/RUI-debug769/blog-comments/issues/new?title=%5BLink+exchange%5D+Site+name&body=Site+name%3A+%0ASite+URL%3A+%0AOne-line+description%3A+%0APage+linking+back+to+MUR+DOS+LOG%3A+%0ASite+icon+%28optional%29%3A+%0A&assignees=RUI-debug769) opens a GitHub issue form. Add your site’s name, URL, a one-line description, and the page that links back here. An icon is welcome. Submissions are public, and I receive them in the repository.
 
-## 申请互链
-
-本站：**MUR DOS LOG**，一个「个人研究者的开源认知工具」——记录 AI 应用工程、意识与感质的长期追问，以及把哲学、方法论和数学铸造成工具的建造过程。
-
-如果你也在认真写点什么（博客、研究笔记、独立项目均可），欢迎发邮件或在任意页面留言申请，格式不限，说清楚三件事就好：
-
-1. **站点名**与链接；
-2. **一句话介绍**（你在写什么、想做什么）；
-3. **已先添加本站**的链接（信息如下）。
-
-```text
-名称：MUR DOS LOG
-地址：https://murdok.me/
-描述：个人研究者的开源认知工具
-```
-
-要求不高：站点内容原创、长期维护、没有大量广告即可。期待在这里互相串门。
+**MUR DOS LOG** is where I write about AI engineering, consciousness, and the tools I build to try out an idea. [Site address](https://murdok.me/en/)

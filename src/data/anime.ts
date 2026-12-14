@@ -21,6 +21,7 @@ export type AnimeStatus =
 
 export interface AnimeItem {
 	title: string;
+	aliases?: string[];
 	/** 封面图地址（相对 /public 或绝对 URL）；省略 = 渐变占位 */
 	cover?: string;
 	/** 条目外链（Bangumi/官方站等）；省略则封面不可点 */
@@ -48,6 +49,7 @@ export const animeData: AnimeItem[] = [
 	// 占位：数据源待用户决定（本地手维护 / Bangumi 快照 / Bilibili 快照，见 animeConfig.ts）
 	{
 		title: "Lycoris Recoil",
+		aliases: ["莉可丽丝", "Lycoris", "Recoil", "リコリス・リコイル"],
 		cover: "/assets/anime/lkls.webp",
 		link: "https://www.bilibili.com/bangumi/media/md28338623",
 		status: "completed",
@@ -62,6 +64,7 @@ export const animeData: AnimeItem[] = [
 	// 占位：数据源待用户决定
 	{
 		title: "Bocchi the Rock!",
+		aliases: ["孤独摇滚！", "ぼっち・ざ・ろっく！"],
 		// 封面暂缺，卡片使用主题色渐变占位
 		link: "https://bgm.tv/subject/328609",
 		status: "completed",
@@ -76,6 +79,7 @@ export const animeData: AnimeItem[] = [
 	// 占位：数据源待用户决定
 	{
 		title: "Frieren: Beyond Journey’s End",
+		aliases: ["葬送的芙莉莲", "葬送のフリーレン"],
 		// 封面暂缺，卡片使用主题色渐变占位
 		link: "https://bgm.tv/subject/400602",
 		status: "completed",
@@ -90,6 +94,7 @@ export const animeData: AnimeItem[] = [
 	// 占位：数据源待用户决定
 	{
 		title: "Laid-Back Camp",
+		aliases: ["摇曳露营△", "ゆるキャン△"],
 		// 封面暂缺，卡片使用主题色渐变占位
 		link: "https://bgm.tv/subject/207195",
 		status: "watching",
@@ -103,6 +108,7 @@ export const animeData: AnimeItem[] = [
 	// 占位：数据源待用户决定
 	{
 		title: "K-ON!",
+		aliases: ["轻音少女", "けいおん！"],
 		// 封面暂缺，卡片使用主题色渐变占位
 		link: "https://bgm.tv/subject/1424",
 		status: "planned",

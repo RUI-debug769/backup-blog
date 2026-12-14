@@ -80,7 +80,10 @@ function getModal() {
 	};
 	dotClose.addEventListener("click", close);
 	dotClose.addEventListener("keydown", (e) => {
-		if (e.key === "Enter" || e.key === " ") { e.preventDefault(); close(); }
+		if (e.key === "Enter" || e.key === " ") {
+			e.preventDefault();
+			close();
+		}
 	});
 	overlay.addEventListener("click", (e) => {
 		if (e.target === overlay) close();
@@ -101,7 +104,9 @@ function getModal() {
 		try {
 			await navigator.clipboard.writeText(text);
 			modalCopyBtn!.textContent = "已复制";
-			setTimeout(() => { if (modalCopyBtn) modalCopyBtn.textContent = "复制"; }, 1500);
+			setTimeout(() => {
+				if (modalCopyBtn) modalCopyBtn.textContent = "复制";
+			}, 1500);
 		} catch {
 			/* 剪贴板不可用时静默 */
 		}
@@ -116,9 +121,14 @@ export function initMacCodeblocks(): void {
 		"figure.frame:not([data-mac-init])",
 	);
 	frames.forEach((frame) => {
-		const header = frame.querySelector("figcaption.header");
+		let header = frame.querySelector("figcaption.header");
 		const pre = frame.querySelector("pre");
-		if (!header || !pre) return;
+		if (!pre) return;
+		if (!header) {
+			header = document.createElement("figcaption");
+			header.className = "header";
+			frame.prepend(header);
+		}
 		frame.setAttribute("data-mac-init", "1");
 
 		const dots = document.createElement("div");
@@ -152,7 +162,8 @@ export function initMacCodeblocks(): void {
 		const lang = pre.getAttribute("data-language");
 		const label = document.createElement("span");
 		label.className = "mac-title";
-		label.textContent = isTerminal ? "bash" : (lang || "code");
+		const filename = header.querySelector(".title")?.textContent?.trim();
+		label.textContent = filename || lang || (isTerminal ? "bash" : "code");
 		label.title = label.textContent;
 		dots.after(label);
 
@@ -169,20 +180,25 @@ export function initMacCodeblocks(): void {
 		};
 		btnClose.addEventListener("click", toggleCollapse);
 		btnClose.addEventListener("keydown", (e) => {
-			if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleCollapse(); }
+			if (e.key === "Enter" || e.key === " ") {
+				e.preventDefault();
+				toggleCollapse();
+			}
 		});
 		header.addEventListener("dblclick", (e) => {
-			if ((e.target as HTMLElement).closest(".mac-dot")) return;
+			if ((e.target as HTMLElement).closest(".mac-dot, button")) return;
 			toggleCollapse();
 		});
 
 		// 绿键：打开页面内全屏 modal（不铺满屏幕）
 		const openModal = () => {
 			const overlay = getModal();
-			const title = isTerminal ? "bash" : (lang || "code");
+			const title = isTerminal ? "bash" : lang || "code";
 			if (modalTitle) modalTitle.textContent = title;
 			if (modalContent) {
-				modalContent.replaceChildren(...Array.from(pre.children).map((n) => n.cloneNode(true)));
+				modalContent.replaceChildren(
+					...Array.from(pre.children).map((n) => n.cloneNode(true)),
+				);
 				modalContent.style.whiteSpace = "pre";
 				modalContent.style.overflowWrap = "normal";
 				modalContent.scrollTop = 0;
@@ -195,7 +211,10 @@ export function initMacCodeblocks(): void {
 		};
 		btnMax.addEventListener("click", openModal);
 		btnMax.addEventListener("keydown", (e) => {
-			if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(); }
+			if (e.key === "Enter" || e.key === " ") {
+				e.preventDefault();
+				openModal();
+			}
 		});
 	});
 }
@@ -205,7 +224,9 @@ export function bindMacCodeblocks(): void {
 	initMacCodeblocks();
 	if (!document.documentElement.dataset.macCodeblocksBound) {
 		document.documentElement.dataset.macCodeblocksBound = "true";
-		document.addEventListener("swup:content:replace", () => initMacCodeblocks());
+		document.addEventListener("swup:content:replace", () =>
+			initMacCodeblocks(),
+		);
 		document.addEventListener("swup:page:view", () => initMacCodeblocks());
 	}
 }

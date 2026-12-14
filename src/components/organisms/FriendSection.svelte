@@ -86,14 +86,15 @@ $effect(() => {
 	history.replaceState(
 		history.state,
 		"",
-		qs ? `?${qs}` : window.location.pathname,
+		`${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`,
 	);
 });
 
 onMount(() => {
 	const params = new URLSearchParams(window.location.search);
 	query = params.get("q") || "";
-	selectedTag = params.get("tag") || "";
+	const requested = params.get("tag");
+	selectedTag = tagItems.find((item) => item.value === requested)?.value ?? "";
 	initialized = true;
 	return () => phaseTimers.forEach(clearTimeout);
 });

@@ -22,21 +22,27 @@ html.dark .expressive-code figure.frame {
 		rgba(0, 0, 0, 0.4) 0 10px 24px -14px !important;
 }
 
-/* 工具栏：53px，三键+语言标签靠左上角，复制按钮靠右 */
-.expressive-code figure.frame > figcaption.header {
+.expressive-code figure.frame[data-mac-init] {
+	border: 1px solid var(--outline-variant);
+}
+
+.expressive-code figure.frame[data-mac-init] > figcaption.header {
 	display: flex !important;
 	align-items: center;
-	justify-content: flex-start;
-	min-height: 53px;
-	padding: 0 12px 0 16px;
-	background: var(--surface-container-low, #faf7f8);
-	border-bottom: 1px solid color-mix(in oklab, var(--outline-variant) 60%, transparent);
+	gap: 0.65rem;
+	min-height: 44px;
+	padding: 0.25rem 0.4rem 0.25rem 0.75rem;
+	background: var(--surface-container-low);
+	border-bottom: 1px solid var(--outline-variant);
 	border-radius: 12px 12px 0 0;
 	flex-shrink: 0;
-	user-select: none;
 }
-html.dark .expressive-code figure.frame > figcaption.header {
-	background: var(--surface-container-highest, #2b2b2e);
+
+.expressive-code figure.frame[data-mac-init] > figcaption.header::before,
+.expressive-code figure.frame[data-mac-init] > figcaption.header::after,
+.expressive-code figure.frame[data-mac-init] > figcaption.header > .title,
+.expressive-code figure.frame[data-mac-init] > pre[data-language]::before {
+	display: none !important;
 }
 
 /* 三键 + 语言标签组：靠左，gap 12px */
@@ -110,15 +116,18 @@ html.dark .mac-dot {
 
 /* 复制按钮：整合进工具栏右侧（去掉右上角浮层） */
 .expressive-code figure.frame > figcaption.header > .copy-btn {
-	margin-left: auto !important;
+	margin-inline-start: auto !important;
+	flex: 0 0 auto;
+	box-shadow: none;
+	border-color: transparent;
 	position: static !important;
 	opacity: 1 !important;
 	visibility: visible !important;
 	display: inline-flex !important;
 	align-items: center;
 	justify-content: center;
-	width: 32px !important;
-	height: 32px !important;
+	width: 36px !important;
+	height: 36px !important;
 	border-radius: 8px;
 	background: transparent !important;
 	color: var(--on-surface-variant) !important;
@@ -134,8 +143,7 @@ html.dark .mac-dot {
 	right: 12px;
 	top: 12px;
 	opacity: 0;
-	pointer-events: none;
-}
+	}
 
 /* 标题栏内 ec 自带元素 */
 .expressive-code figure.frame > figcaption.header > .title:empty { display: none; }

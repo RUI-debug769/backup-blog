@@ -38,7 +38,7 @@ export const zh_CN: Translation = {
 
 	[Key.friends]: "友链",
 	[Key.friendsNoResults]: "没有符合条件的友链",
-	[Key.friendsBanner]: "欢迎交换友链，申请方式见「关于」页。",
+	[Key.friendsBanner]: "常读的博客、合作伙伴与本站使用的工具。下方附互链申请方式。",
 	[Key.friendsCount]: "个友链",
 	[Key.friendsCounts]: "个友链",
 
