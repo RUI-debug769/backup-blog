@@ -1,13 +1,15 @@
 <script lang="ts">
+	import { onMount } from "svelte";
 	import Key from "@i18n/i18nKey";
 	import { i18n } from "@i18n/translation";
 
 	import { siteConfig } from "@/config";
+	const { defaultColor }: { defaultColor: string } = $props();
 	const zh = siteConfig.lang.toLowerCase().startsWith("zh");
 	const examples: Record<string,string> = {
 		site: zh ? "我的博客" : "My blog", owner: zh ? "你的昵称" : "Your nickname",
 		url: "https://example.com", desc: zh ? "一句话描述…" : "A short description…",
-		image: "https://example.com/avatar.jpg", color: "#ffc0cb"
+		image: "https://example.com/avatar.jpg"
 	};
 	const fields = [
 		{ name: "site", label: Key.friendSiteName, type: "text" },
@@ -17,8 +19,29 @@
 		{ name: "image", label: Key.friendAvatar, type: "url" },
 		{ name: "color", label: Key.friendColor, type: "color" },
 	];
-	let values = $state<Record<string,string>>({site:"", owner:"", url:"", desc:"", image:"", color:"#ffc0cb"});
+	let values = $state<Record<string,string>>({site:"", owner:"", url:"", desc:"", image:"", color:defaultColor});
 	let message = $state("");
+	let themeObserver: MutationObserver | undefined;
+	onMount(() => {
+		const root = document.documentElement;
+		function syncColor() {
+			const primary = getComputedStyle(root).getPropertyValue("--mc-primary").trim().toLowerCase();
+			if (primary && primary !== values.color) {
+				values.color = primary;
+				message = "";
+			}
+		}
+		syncColor();
+		themeObserver = new MutationObserver(syncColor);
+		themeObserver.observe(root, { attributeFilter: ["class", "style"] });
+		return () => themeObserver?.disconnect();
+	});
+
+	function handleInput(name: string) {
+		message = "";
+		if (name === "color") themeObserver?.disconnect();
+	}
+
 	const preview = $derived(["site","url","owner","desc","image","color"].map(key => key + ": " + JSON.stringify(values[key] || examples[key])).join("\n"));
 	async function copy() {
 		try {
@@ -38,7 +61,7 @@
 				<label class:wide={field.name === "url" || field.name === "desc"}>
 					{i18n(field.label)}
 					<span class="control">
-						<input type={field.type} placeholder={examples[field.name]} bind:value={values[field.name]} oninput={() => message = ""} />
+						<input type={field.type} placeholder={examples[field.name]} bind:value={values[field.name]} oninput={() => handleInput(field.name)} />
 						{#if field.name === "color"}<output>{values.color}</output>{/if}
 					</span>
 				</label>

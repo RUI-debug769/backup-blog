@@ -1,4 +1,5 @@
 ---
+import { resolveScheme, type McStyle, type McSpec } from "@utils/mc-utils";
 import { getEntry, render } from "astro:content";
 import Card from "@components/atoms/display/Card.svelte";
 import Markdown from "@components/content/Markdown.astro";
@@ -17,6 +18,8 @@ if (!friendsConfig.enable) {
 	return Astro.redirect("/404/");
 }
 
+const { hue, style, spec } = siteConfig.themeColor;
+const defaultColor = resolveScheme(hue, false, style as McStyle, spec as McSpec).primary!;
 const pageTitle = resolveI18nText(friendsConfig.title, I18nKey.friends);
 const pageDescription = resolveI18nText(
 	friendsConfig.description,
@@ -43,6 +46,6 @@ const markdownStylesheetAssets = rendered
             </Card>
         </div>
     )}
-    <FriendApplication client:load />
+    <FriendApplication {defaultColor} client:load />
     <CommentSection context={{key:"page:friends", path:Astro.url.pathname, title:pageTitle, language:siteConfig.lang}} />
 </MainGridLayout>
