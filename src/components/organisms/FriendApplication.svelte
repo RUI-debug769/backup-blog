@@ -52,22 +52,22 @@
 	</div>
 </section>
 <style>
-	.application {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,4vw,3.5rem);margin-block:1rem;padding:clamp(1rem,3vw,2rem);border-radius:1.25rem;background:#231f2d;color:#f3eff7}
+	.application {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,4vw,3.5rem);margin-block:1rem;padding:clamp(1rem,3vw,2rem);border-radius:var(--shape-corner-l);background:color-mix(in srgb,var(--card-bg) 75%,transparent);color:var(--on-surface)}
 	h2,h3 {font-size:clamp(1.2rem,2vw,1.65rem);font-weight:750}
-	h2 span {color:#ffc0cb}
-	p,label {color:#c1b8cb}
+	h2 span {color:var(--primary)}
+	p,label {color:var(--on-surface-variant)}
 	.fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.5rem}
 	label {font-weight:650;font-size:.9rem}
 	.wide {grid-column:1/-1}
 	.control,header {display:flex;align-items:center;gap:.65rem}
 	.control {margin-top:.35rem}
-	input,output {width:100%;min-width:0;padding:.7rem;border:2px solid #534a60;border-radius:.85rem;background:#2a2534;color:#f3eff7}
+	input,output {width:100%;min-width:0;padding:.7rem;border:2px solid var(--outline-variant);border-radius:var(--shape-corner-m);background:var(--surface);color:var(--on-surface)}
 	input[type=color] {width:3rem;height:2.75rem;padding:.12rem;flex:none}
-	.preview {display:flex;flex-direction:column;gap:1rem;min-width:0;padding:clamp(1rem,2.5vw,1.7rem);background:#2d2837;border-radius:1rem}
+	.preview {display:flex;flex-direction:column;gap:1rem;min-width:0;padding:clamp(1rem,2.5vw,1.7rem);background:var(--surface-container);border-radius:var(--shape-corner-l)}
 	header {justify-content:space-between;flex-wrap:wrap}
-	button {padding:.45rem .8rem;border:2px dashed currentColor;border-radius:.85rem;font-weight:700}
-	pre {flex:1;min-height:11rem;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid #443c50;border-radius:.85rem;background:#201c28;color:#e2dbe8;line-height:1.65}
-	.hint {padding:1rem;background:#423140;color:#ffb6c6;border-radius:.85rem}
+	button {color:var(--primary);padding:.45rem .8rem;border:2px dashed currentColor;border-radius:var(--shape-corner-m);font-weight:700}
+	pre {flex:1;min-height:11rem;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid var(--outline-variant);border-radius:var(--shape-corner-m);background:var(--surface);color:var(--on-surface);line-height:1.65}
+	.hint {padding:1rem;background:var(--primary-container);color:var(--on-primary-container);border-radius:var(--shape-corner-m)}
 	@media(max-width:760px){.application{grid-template-columns:1fr}}
 	@media(max-width:420px){.fields{grid-template-columns:1fr}}
 </style>
