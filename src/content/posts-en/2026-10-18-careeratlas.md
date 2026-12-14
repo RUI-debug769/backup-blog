@@ -6,6 +6,12 @@ tags: ["项目", "AI", "职业规划"]
 description: "CareerAtlas: a complete workflow asset library for structured self-assessment + career planning—a provenance-verified 79-question item bank, standard SOPs, external calibration, a Claude Skill, plus a Next.js assessment wizard app. AI is the test administrator, not a fortune teller."
 lang: "en"
 draft: false
+epigraph:
+  original: "That depends a good deal on where you want to get to"
+  translation: "这在很大程度上得看你想去哪儿。"
+  author: "Lewis Carroll"
+  work: "Alice’s Adventures in Wonderland"
+  url: "https://www.gutenberg.org/files/11/11-h/11-h.htm"
 ---
 
 Ask AI "What should I do with my life?" during a period of confusion, and you will mostly get a pile of correct-sounding platitudes: "The key is to find a direction you are passionate about." The problem is not that the model is unintelligent; it is the **lack of a process**: no standardized inputs, no calibration, and no output constraints, so AI can only keep you company in conversation, not administer an assessment.

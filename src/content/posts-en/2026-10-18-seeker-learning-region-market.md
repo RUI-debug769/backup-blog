@@ -6,6 +6,10 @@ tags: ["项目", "AI", "学习"]
 description: "Seeker / Learning Region Market: a self-directed learning environment built on top of dsh—complete learning scenarios packaged as hot-swappable Regions and curated by lineage in a market. Two heterogeneous Regions prove that the same kernel can support entirely different ways of learning."
 lang: "en"
 draft: false
+epigraph:
+  original: "What must a classroom leave behind so that another can take its place?"
+  translation: "一间教室要留下些什么，下一间教室才能接着上课？"
+  author: "Murdo"
 ---
 
 One app for studying machine-learning papers, another for drilling practice questions, and yet another for debate-based thinking training—every learning product rebuilds model integration, memory, and UI from scratch, while the "way of learning" itself is nailed into the product. Change the way you learn, and you have to change the entire world.

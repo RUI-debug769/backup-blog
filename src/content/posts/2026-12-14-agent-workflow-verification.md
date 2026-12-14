@@ -6,6 +6,12 @@ tags: ["AI", "Agent", "软件测试", "工程实践"]
 description: "拿同一个 TTLCache 回归缺陷，在七个开发入口里追踪技能加载、补丁和退出码。最有用的一次发现，是测试脚本自己改了实验条件。"
 lang: "zh-CN"
 draft: false
+epigraph:
+  original: "The first principle is that you must not fool yourself—and you are the easiest person to fool."
+  translation: "头一条，别骗自己。你最容易骗过的人，恰好就是你自己。"
+  author: "Richard P. Feynman"
+  work: "Cargo Cult Science"
+  url: "https://calteches.library.caltech.edu/51/2/CargoCult.htm"
 ---
 
 我把一套叫 App Dev Workflow 的开发工作流接进了几个常用的 Agent。验收时，我刻意没告诉它们这套工作流的名字。

@@ -318,3 +318,24 @@ test("enters the blog directly from the active intro", async ({page}) => {
 	await expect(page.locator("#featured-posts")).toBeAttached();
 	await expect(page).toHaveURL(/\/(#blog)?$/);
 });
+
+test("both editions share one readable bilingual epigraph", async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 812 });
+	let first: string[] | undefined;
+	for (const base of ["", "/en"]) {
+		await page.goto(base + translatedPost, { waitUntil: "domcontentloaded" });
+		const figure = page.locator("figure.post-epigraph");
+		await expect(figure).toHaveCount(1);
+		await expect(figure.locator("p[lang=en]")).toBeVisible();
+		await expect(figure.locator("p[lang=zh-CN]")).toBeVisible();
+		await expect(figure.locator("figcaption")).toContainText("Arthur Conan Doyle");
+		const lines = await figure.locator("p").allTextContents();
+		if (first) expect(lines).toEqual(first);
+		first = lines;
+		expect(await figure.evaluate(async (el) => {
+			const faces = await document.fonts.load("32px Italianno");
+			const kai = await document.fonts.load("22px MurdoKai", "你");
+			return kai.length > 0 && faces.length > 0 && el.scrollWidth <= el.clientWidth;
+		})).toBe(true);
+	}
+});

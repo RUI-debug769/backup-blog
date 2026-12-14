@@ -6,6 +6,12 @@ tags: ["项目", "AI", "职业规划"]
 description: "CareerAtlas：结构化自我测评 + 职业规划的完整工作流资产库——79 题溯源校验题库、标准 SOP、外部校准、Claude Skill，外加一个 Next.js 测评向导应用。AI 是施测员，不是算命先生。"
 lang: "zh-CN"
 draft: false
+epigraph:
+  original: "That depends a good deal on where you want to get to"
+  translation: "这在很大程度上得看你想去哪儿。"
+  author: "Lewis Carroll"
+  work: "Alice’s Adventures in Wonderland"
+  url: "https://www.gutenberg.org/files/11/11-h/11-h.htm"
 ---
 
 迷茫期问 AI"我该干什么"，多半会得到一堆正确的废话："关键是找到自己热爱的方向。"问题不在模型不聪明，在于**没有流程**：没有标准化输入、没有校准、没有产出约束，AI 只能陪聊，不能施测。

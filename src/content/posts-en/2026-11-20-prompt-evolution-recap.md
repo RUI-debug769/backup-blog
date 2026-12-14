@@ -6,6 +6,12 @@ tags: ["AI", "Prompt", "Seedream", "复盘"]
 description: "The same reference image, the same model, the same character—why did the first version fail to look like her, while the eighth version was unmistakably her? A complete record of the v1→v8 prompt iterations: what changed in each version, why it worked, and the instruction loop that made the improvements converge."
 lang: "en"
 draft: false
+epigraph:
+  original: "You see, but you do not observe."
+  translation: "你看见了，却没有观察。"
+  author: "Arthur Conan Doyle"
+  work: "A Scandal in Bohemia"
+  url: "https://www.gutenberg.org/files/1661/1661-h/1661-h.htm"
 ---
 
 The same reference image, the same model (Seedream 5.0 Pro), the same character—why did the first version "not look like her," while the eighth version "was unmistakably her"? The answer is not that the model became smarter, but that the prompt went through 8 versions—each one addressed a **specific problem visible in the previous version's images**, changed a sentence or a paragraph of the prompt, and then underwent acceptance review.

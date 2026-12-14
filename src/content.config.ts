@@ -8,6 +8,14 @@ const postsCollection = defineCollection({
 	loader: glob({ base: localized("./src/content/posts"), pattern: "**/*.{md,mdx}" }),
 	schema: z.object({
 		title: z.string(),
+		epigraph: z.object({
+			original: z.string().trim().min(1),
+			translation: z.string().trim().min(1),
+			author: z.string().trim().min(1),
+			work: z.string().optional(),
+			url: z.url({ protocol: /^https$/ }).optional(),
+			lang: z.string().default("en"),
+		}).optional(),
 		published: z.date(),
 		publishedAt: z.date().optional(),
 		updated: z.date().optional(),

@@ -6,6 +6,10 @@ tags: ["项目", "AI", "学习"]
 description: "Seeker / Learning Region Market：基于 dsh 二次开发的自学环境——完整学习场景封装成可热插拔的 Region，由市场按谱系策展。用两个异质 Region 证明同一内核能承载完全不同的学习法。"
 lang: "zh-CN"
 draft: false
+epigraph:
+  original: "What must a classroom leave behind so that another can take its place?"
+  translation: "一间教室要留下些什么，下一间教室才能接着上课？"
+  author: "Murdo"
 ---
 
 学机器学习论文用一个 App，刷题用一个 App，辩论练思维再换一个 App——每个学习产品都从零重造模型接入、记忆、UI，而"学法"本身反而被钉死在产品里。换个学法，就得换整个世界。

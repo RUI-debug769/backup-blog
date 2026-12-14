@@ -6,6 +6,10 @@ tags: ["AI", "硬件", "产品设计", "写作", "开源"]
 description: "In 0.3, \"writing\" was merely a longer summary. Version 0.4 turns it into a short story: the same original utterances, aiming for accuracy by day and authenticity by night. This post covers what the rework got right, what it got wrong, and what remains unfinished."
 lang: "en"
 draft: false
+epigraph:
+  original: "She said “I’m fine” twice. Which one did the summary keep?"
+  translation: "她说了两遍“没事”。摘要留下的是哪一遍？"
+  author: "Murdo"
 ---
 
 When I finished Diting 0.3 yesterday, I thought "writing" was done: add a button below the three columns, have the model expand the day's utterances into a web-style article, and as long as it read smoothly and hit the word count, that was enough.

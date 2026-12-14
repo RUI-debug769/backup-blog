@@ -6,10 +6,10 @@ tags: ["小说", "HOMOICON", "GEB", "意识与感质", "AI"]
 description: "一间本身即源代码的雨夜书房。物理公理在右侧可读写，观察者进程在桌前敲着代码；从真空静音与三维球面，到 delete(her) 后的 Quine 重生，再到一把挡不住倒流之雨的旧透明伞。"
 lang: "zh-CN"
 draft: false
----
-
-> *HOMOICON — the room that is its own source.*
-
+epigraph:
+  original: "HOMOICON — the room that is its own source."
+  translation: "同像之室，房间本身就是它的源代码。"
+  author: "Murdo"
 ---
 
 ## 第一章　雨夜、旧伞与未整理完的指针
