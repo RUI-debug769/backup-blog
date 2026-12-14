@@ -89,7 +89,7 @@ $effect(() => {
 onMount(() => {
 	const params = new URLSearchParams(window.location.search);
 	query = params.get("q") || "";
-	selectedTag = params.get("tag") || "";
+	selectedTag = tagItems.find(item => item.value === params.get("tag"))?.value ?? "";
 	group = groups.find(item => item.id === params.get("group"))?.id ?? "";
 	initialized = true;
 });
