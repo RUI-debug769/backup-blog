@@ -499,6 +499,34 @@ test.describe("mobile cold start", () => {
 			});
 		}
 
+		test(`honors the visible archive state before restoring preferences in ${lang}`, async ({ page }) => {
+			await page.addInitScript(() => {
+				localStorage.setItem("shirone:archive-collapsed", JSON.stringify({ year: { "2026": true } }));
+			});
+			const header = page.locator(".m3-blog-archive__header").first();
+			await beforeModules(page, base + "/archive/", async () => {
+				await expect(header).toContainText("2026");
+				await expect(header).toHaveAttribute("aria-expanded", "true");
+				await header.tap();
+			});
+			await expect(header).toHaveAttribute("aria-expanded", "false");
+			await header.tap();
+			await expect(header).toHaveAttribute("aria-expanded", "true");
+		});
+
+		test(`keeps the first gallery selection when the URL restores it in ${lang}`, async ({ page }) => {
+			const tag = page.locator(".album-section .m3-chip").filter({ hasText: "meta" });
+			await beforeModules(page, base + "/albums/?albumTag=meta", async () => {
+				await expect(tag).toHaveAttribute("aria-pressed", "false");
+				await tag.tap();
+			});
+			await expect(tag).toHaveAttribute("aria-pressed", "true");
+			await expect(page).toHaveURL(/albumTag=meta/);
+			await tag.tap();
+			await expect(tag).toHaveAttribute("aria-pressed", "false");
+			await expect(page).not.toHaveURL(/albumTag=/);
+		});
+
 		test(`switches archive grouping in ${lang}`, async ({ page }) => {
 			const label = page.locator('.archive-panel label:has(input[value="tag"])');
 			await beforeModules(page, base + "/archive/", () => label.tap());

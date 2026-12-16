@@ -33,8 +33,20 @@
 			state = { visit, fields: new Map(), clicks: [] };
 			pending.set(owner, state);
 		}
-		if (value !== undefined) state.fields.set(target, value);
-		else if (state.clicks.length < 16) state.clicks.push(target);
+		if (value !== undefined) {
+			state.fields.set(target, value);
+			return;
+		}
+		if (state.clicks.length >= 16) return;
+
+		// Restoring a saved group or URL filter may already fulfil the first tap.
+		// Later taps in the same group operate on the result of the earlier ones.
+		const group = target.matches(".m3-chip--filter") ? target.closest(".m3-chips") : target;
+		const attribute = target.matches(".m3-blog-archive__header") ? "aria-expanded"
+			: target.matches(".m3-chip--filter") ? "aria-pressed" : null;
+		const initial = attribute && !state.clicks.some(item => item.group === group)
+			? target.getAttribute(attribute) : null;
+		state.clicks.push({ button: target, group, attribute, initial });
 	}
 	function flush(owner) {
 		const state = pending.get(owner);
@@ -47,8 +59,11 @@
 			field.dispatchEvent(new Event("input", { bubbles: true }));
 			if (field.type === "range") field.dispatchEvent(new Event("change", { bubbles: true }));
 		}
-		for (const button of state.clicks) {
-			if (visit === state.visit && owner.isConnected && owner.contains(button)) button.click();
+		for (const { button, attribute, initial } of state.clicks) {
+			if (visit !== state.visit || !owner.isConnected) return;
+			if (!owner.contains(button)) continue;
+			if (initial !== null && button.getAttribute(attribute) !== initial) continue;
+			button.click();
 		}
 	}
 	document.addEventListener("astro:hydrate", event => {
