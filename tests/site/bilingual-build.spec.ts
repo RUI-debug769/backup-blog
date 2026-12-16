@@ -618,3 +618,26 @@ test.describe("mobile cold start", () => {
 		});
 	}
 });
+
+test.describe("mobile tag identity", () => {
+	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "no-preference" });
+
+	for (const base of ["", "/en"]) {
+		test(`the initially visible tag keeps its label and hit area in ${base || "zh"}`, async ({ page }) => {
+			const chips = page.locator(".moment-section__chips .m3-chip");
+			let tags: string[] = [];
+			await beforeModules(page, base + "/moments/", async () => {
+				await expect(chips.first()).toBeVisible();
+				tags = await chips.allTextContents();
+				const moving = await page.locator("#content-wrapper").evaluate(el =>
+					el.getAnimations().some(animation => animation.effect instanceof KeyframeEffect
+						&& animation.effect.getKeyframes().some(frame => frame.transform && frame.transform !== "none")));
+				expect(moving).toBe(false);
+				await chips.first().tap();
+			});
+			await expect(chips.first()).toHaveAttribute("aria-pressed", "true");
+			expect(await chips.allTextContents()).toEqual(tags);
+			expect(new URL(page.url()).searchParams.get("tag")).toBe(tags[0].trim());
+		});
+	}
+});

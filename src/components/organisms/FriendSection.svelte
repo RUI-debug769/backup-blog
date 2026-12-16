@@ -7,6 +7,7 @@ import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import { compareFilterTags } from "@utils/filter-tags";
 import { replaceFilters } from "@utils/filter-url";
 import { onMount } from "svelte";
 import type { FriendItem } from "../../data/friends";
@@ -33,7 +34,7 @@ const groups = [
 
 const tagItems = $derived(
 	Array.from(new Set(friends.flatMap((friend) => friend.tags)))
-		.sort((a, b) => a.localeCompare(b))
+		.sort(compareFilterTags)
 		.map((tag) => ({ value: tag, label: tag })),
 );
 

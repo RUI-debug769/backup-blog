@@ -8,6 +8,7 @@ import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import { compareFilterTags } from "@utils/filter-tags";
 import { replaceFilters } from "@utils/filter-url";
 import { onMount } from "svelte";
 import type { AlbumIndexItem } from "@/types/album";
@@ -30,7 +31,7 @@ let phaseTimers: ReturnType<typeof setTimeout>[] = [];
 
 const tagItems = $derived(
 	Array.from(new Set(albums.flatMap((album) => album.tags)))
-		.sort((a, b) => a.localeCompare(b))
+		.sort(compareFilterTags)
 		.map((tag) => ({ value: tag, label: tag })),
 );
 

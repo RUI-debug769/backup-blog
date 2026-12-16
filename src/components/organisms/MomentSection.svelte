@@ -19,6 +19,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import type { MomentItem } from "@utils/content-utils";
 import { initFancybox } from "@utils/fancybox-handler";
+import { compareFilterTags } from "@utils/filter-tags";
 import { replaceFilters } from "@utils/filter-url";
 import { onMount } from "svelte";
 
@@ -47,7 +48,7 @@ let phaseTimers: ReturnType<typeof setTimeout>[] = [];
 
 const tagItems = $derived(
 	Array.from(new Set(moments.flatMap((moment) => moment.tags)))
-		.sort((a, b) => a.localeCompare(b))
+		.sort(compareFilterTags)
 		.map((tag) => ({ value: tag, label: tag })),
 );
 
