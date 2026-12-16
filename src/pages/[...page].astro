@@ -1,11 +1,11 @@
 ---
+import Icosahedron from "@components/easter/Icosahedron.astro";
 import Pagination from "@components/molecules/Pagination.astro";
 import PostPage from "@components/organisms/PostPage.astro";
-import Icosahedron from "@components/easter/Icosahedron.astro";
-import type { GetStaticPaths } from "astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getPostUrl } from "@utils/url-utils";
+import type { GetStaticPaths } from "astro";
 import { postListConfig } from "@/config/postListConfig";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { getSortedPosts } from "../utils/content-utils";
@@ -19,10 +19,12 @@ export const getStaticPaths = (async ({ paginate }) => {
 		"2026-11-20-prompt-evolution-recap",
 	];
 	const byId = new Map(allBlogPosts.map((entry) => [entry.id, entry]));
-	const selectedPosts = featuredIds.flatMap((id) => {
-		const entry = byId.get(id);
-		return entry && !entry.data.encrypted ? [entry] : [];
-	}).slice(0, 3);
+	const selectedPosts = featuredIds
+		.flatMap((id) => {
+			const entry = byId.get(id);
+			return entry && !entry.data.encrypted ? [entry] : [];
+		})
+		.slice(0, 3);
 	return paginate(allBlogPosts, {
 		pageSize: postListConfig.pageSize,
 		props: { selectedPosts },

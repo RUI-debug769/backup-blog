@@ -29,7 +29,10 @@ const KIND_COLOR: Record<string, string> = {
 	post: "#4fd1c5",
 };
 
-export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData): (() => void) | undefined {
+export function initWikiGraph(
+	canvas: HTMLCanvasElement,
+	data: GraphData,
+): (() => void) | undefined {
 	if (!canvas || !data?.nodes?.length) return;
 	const ctx = canvas.getContext("2d");
 	if (!ctx) return;
@@ -75,7 +78,8 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData): (() =
 		});
 		edges.length = 0;
 		for (const [a, b] of data.edges) {
-			const na = index.get(a), nb = index.get(b);
+			const na = index.get(a);
+			const nb = index.get(b);
 			if (na && nb) edges.push([na, nb]);
 		}
 	}
@@ -95,39 +99,57 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData): (() =
 	let remainingSteps = 360;
 	function step() {
 		let movement = 0;
-		const cx = W / 2, cy = H / 2;
+		const cx = W / 2;
+		const cy = H / 2;
 		// 斥力
 		for (let i = 0; i < sim.length; i++) {
 			const a = sim[i];
 			for (let j = i + 1; j < sim.length; j++) {
 				const b = sim[j];
-				let dx = b.x - a.x, dy = b.y - a.y;
+				let dx = b.x - a.x;
+				let dy = b.y - a.y;
 				let d2 = dx * dx + dy * dy;
-				if (d2 < 1) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d2 = 1; }
+				if (d2 < 1) {
+					dx = Math.random() - 0.5;
+					dy = Math.random() - 0.5;
+					d2 = 1;
+				}
 				const d = Math.sqrt(d2);
 				const f = 900 / d2;
-				const fx = (dx / d) * f, fy = (dy / d) * f;
-				a.vx -= fx; a.vy -= fy;
-				b.vx += fx; b.vy += fy;
+				const fx = (dx / d) * f;
+				const fy = (dy / d) * f;
+				a.vx -= fx;
+				a.vy -= fy;
+				b.vx += fx;
+				b.vy += fy;
 			}
 		}
 		// 弹簧
 		for (const [a, b] of edges) {
-			const dx = b.x - a.x, dy = b.y - a.y;
+			const dx = b.x - a.x;
+			const dy = b.y - a.y;
 			const d = Math.hypot(dx, dy) || 1;
 			const f = (d - 92) * 0.012;
-			const fx = (dx / d) * f, fy = (dy / d) * f;
-			a.vx += fx; a.vy += fy;
-			b.vx -= fx; b.vy -= fy;
+			const fx = (dx / d) * f;
+			const fy = (dy / d) * f;
+			a.vx += fx;
+			a.vy += fy;
+			b.vx -= fx;
+			b.vy -= fy;
 		}
 		// 向心 + 阻尼
 		for (const n of sim) {
 			n.vx += (cx - n.x) * 0.0025;
 			n.vy += (cy - n.y) * 0.0025;
-			if (n === dragging) { n.vx = 0; n.vy = 0; continue; }
+			if (n === dragging) {
+				n.vx = 0;
+				n.vy = 0;
+				continue;
+			}
 			n.vx *= 0.86;
 			n.vy *= 0.86;
-			const oldX = n.x, oldY = n.y;
+			const oldX = n.x;
+			const oldY = n.y;
 			n.x += n.vx;
 			n.y += n.vy;
 			const m = n.r + 6;
@@ -174,7 +196,8 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData): (() =
 
 	let visible = true;
 	function wake() {
-		if (!raf && visible && !document.hidden && !reduced) raf = requestAnimationFrame(loop);
+		if (!raf && visible && !document.hidden && !reduced)
+			raf = requestAnimationFrame(loop);
 	}
 	let start = { x: 0, y: 0 };
 	function hit(x: number, y: number): SimNode | null {
@@ -182,7 +205,10 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData): (() =
 		let bestD = 18;
 		for (const n of sim) {
 			const d = Math.hypot(n.x - x, n.y - y);
-			if (d < Math.max(bestD, n.r + 6)) { bestD = d; best = n; }
+			if (d < Math.max(bestD, n.r + 6)) {
+				bestD = d;
+				best = n;
+			}
 		}
 		return best;
 	}
@@ -198,7 +224,9 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData): (() =
 			if (!dragMoved && Math.hypot(x - start.x, y - start.y) < 7) return;
 			remainingSteps = 360;
 			wake();
-			dragging.x = x; dragging.y = y; dragMoved = true;
+			dragging.x = x;
+			dragging.y = y;
+			dragMoved = true;
 			draw();
 			return;
 		}
@@ -230,7 +258,10 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData): (() =
 		dragMoved = false;
 		if (target && !moved) window.location.href = target.url;
 	});
-	canvas.addEventListener("pointercancel", () => { dragging = null; dragMoved = false; });
+	canvas.addEventListener("pointercancel", () => {
+		dragging = null;
+		dragMoved = false;
+	});
 	canvas.addEventListener("pointerleave", () => {
 		hovered = null;
 		if (tip) tip.hidden = true;
@@ -245,7 +276,10 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData): (() =
 		wake();
 	});
 	resizeObserver.observe(canvas);
-	const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); });
+	const observer = new IntersectionObserver(([entry]) => {
+		visible = entry.isIntersecting;
+		wake();
+	});
 	observer.observe(canvas);
 	document.addEventListener("visibilitychange", wake);
 	return () => {

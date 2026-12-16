@@ -10,14 +10,16 @@ export const zh_CN: Translation = {
 	[Key.navigation]: "导航菜单",
 	[Key.searchLoading]: "正在搜索…",
 	[Key.allEssays]: "全部思考文章",
-	[Key.homeIntroduction]: "把哲学、科研方法与数学工具做成 AI 工具，也记录建造过程和对意识的追问。",
+	[Key.homeIntroduction]:
+		"把哲学、科研方法与数学工具做成 AI 工具，也记录建造过程和对意识的追问。",
 	[Key.startReading]: "开始阅读",
 	[Key.featuredPosts]: "精选文章",
 	[Key.skipIntro]: "跳过开场",
 	[Key.playIntro]: "播放开场",
 	[Key.roomTitle]: "自指的房间",
 	[Key.roomDescription]: "四屏工作站、服务器机柜与流动的哥德尔数。",
-	[Key.roomViewLabel]: "三维工作室，四块屏幕显示角色建模、终端、渲染队列和系统图表。",
+	[Key.roomViewLabel]:
+		"三维工作室，四块屏幕显示角色建模、终端、渲染队列和系统图表。",
 	[Key.roomStillView]: "静态画面",
 	[Key.roomEnable3d]: "启用 3D",
 	[Key.translationUnavailable]: "这页暂无译文。",

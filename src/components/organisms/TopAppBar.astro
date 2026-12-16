@@ -1,4 +1,6 @@
 ---
+import IconButton from "@components/atoms/action/IconButton.svelte";
+import LanguageSwitch from "@components/atoms/navigation/LanguageSwitch.astro";
 /**
  * M3 Top App Bar — 全站顶栏（替代 Fuwari 卡片式 Navbar）。
  * fixed 全宽、surface 底色 + 底部细分隔线；左侧菜单按钮（开全端导航抽屉）、
@@ -7,7 +9,6 @@
  */
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import IconButton from "@components/atoms/action/IconButton.svelte";
 import Icon from "@iconify/svelte";
 import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
 import { url } from "@utils/url-utils";
@@ -15,7 +16,6 @@ import { siteConfig } from "@/config";
 import { navBarConfig } from "@/config/navBarConfig";
 import DisplaySettings from "./DisplaySettings.svelte";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
-import LanguageSwitch from "@components/atoms/navigation/LanguageSwitch.astro";
 import Search from "./Search.svelte";
 
 const { class: className, languageFallback } = Astro.props;

@@ -1,12 +1,12 @@
 ---
+import { getCollection } from "astro:content";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
 /**
  * 前沿日报/周报聚合页：按发布日期倒序列出全部报告。
  * 数据来自 reports collection（scripts/sync-reports.mjs 从 frontier-report 同步）。
  */
 import { url } from "@utils/url-utils";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { getCollection } from "astro:content";
-import { formatDateToYYYYMMDD } from "@utils/date-utils";
 
 const reports = (await getCollection("reports"))
 	.filter((r) => !r.data.draft)

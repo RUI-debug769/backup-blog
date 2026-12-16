@@ -1,16 +1,16 @@
 ---
-import { resolveScheme, type McStyle, type McSpec } from "@utils/mc-utils";
 import { getEntry, render } from "astro:content";
 import Card from "@components/atoms/display/Card.svelte";
 import Markdown from "@components/content/Markdown.astro";
-import FriendApplication from "@components/organisms/FriendApplication.svelte";
 import CommentSection from "@components/organisms/comment/CommentSection.astro";
-import { commentConfig, resolveCommentOptions, siteConfig } from "@/config";
+import FriendApplication from "@components/organisms/FriendApplication.svelte";
 import FriendSection from "@components/organisms/FriendSection.svelte";
 import I18nKey from "@i18n/i18nKey";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { getMarkdownStylesheetAssets } from "@utils/markdown-assets";
+import { type McSpec, type McStyle, resolveScheme } from "@utils/mc-utils";
+import { commentConfig, resolveCommentOptions, siteConfig } from "@/config";
 import { friendsConfig } from "@/config/friendsConfig";
 import { getFriendsList } from "../data/friends";
 
@@ -19,7 +19,8 @@ if (!friendsConfig.enable) {
 }
 
 const { hue, style, spec } = siteConfig.themeColor;
-const defaultColor = resolveScheme(hue, false, style as McStyle, spec as McSpec).primary!;
+const defaultColor = resolveScheme(hue, false, style as McStyle, spec as McSpec)
+	.primary!;
 const pageTitle = resolveI18nText(friendsConfig.title, I18nKey.friends);
 const pageDescription = resolveI18nText(
 	friendsConfig.description,

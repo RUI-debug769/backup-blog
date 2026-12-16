@@ -1,11 +1,14 @@
 ---
 import ArticleLayout from "@layouts/ArticleLayout.astro";
 import { articlePaths } from "@utils/article-paths";
-import { generatePermalinkSlug, hasCustomPermalink } from "@utils/permalink-utils";
+import {
+	generatePermalinkSlug,
+	hasCustomPermalink,
+} from "@utils/permalink-utils";
 import { permalinkConfig } from "@/config";
 
 export async function getStaticPaths() {
-	return articlePaths(entry => {
+	return articlePaths((entry) => {
 		if (!hasCustomPermalink(entry) && !permalinkConfig.enable) return [];
 		const permalink = generatePermalinkSlug(entry);
 		return permalink ? [{ permalink }] : [];

@@ -1,8 +1,4 @@
 ---
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import { url } from "@utils/url-utils";
-import { siteConfig } from "@/config/siteConfig";
 import BannerStage from "@components/organisms/BannerStage.astro";
 import CategoryBar from "@components/organisms/CategoryBar.astro";
 import ContextMenu from "@components/organisms/ContextMenu.svelte";
@@ -12,6 +8,8 @@ import RouteProgress from "@components/organisms/RouteProgress.svelte";
 import SideBar from "@components/organisms/SideBar.astro";
 import SiteNavigationDrawer from "@components/organisms/SiteNavigationDrawer.svelte";
 import TopAppBar from "@components/organisms/TopAppBar.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import {
 	generateGridClasses,
 	generateMainContentClasses,
@@ -20,8 +18,10 @@ import {
 	getResponsiveSidebarConfig,
 	isDualColumn,
 } from "@utils/responsive-utils";
+import { url } from "@utils/url-utils";
 import type { MarkdownHeading } from "astro";
 import { contextMenuConfig } from "@/config";
+import { siteConfig } from "@/config/siteConfig";
 import type { SidebarPage } from "@/types/sidebarConfig";
 import Layout from "./Layout.astro";
 
@@ -66,8 +66,14 @@ const {
 
 const isEnglish = siteConfig.base === "/en/";
 const isDetail = Boolean(translationKey);
-const alternateIndex = page === "post" ? "/archive/" : page === "reports"
-	? "/reports/" : page === "thinking" ? "/thinking/" : "/";
+const alternateIndex =
+	page === "post"
+		? "/archive/"
+		: page === "reports"
+			? "/reports/"
+			: page === "thinking"
+				? "/thinking/"
+				: "/";
 const alternateSection = url(alternateIndex, isEnglish ? "/" : "/en/");
 
 // 响应式侧栏配置（数据驱动布局）

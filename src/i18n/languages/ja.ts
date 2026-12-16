@@ -10,14 +10,17 @@ export const ja: Translation = {
 	[Key.navigation]: "ナビゲーション",
 	[Key.searchLoading]: "検索中…",
 	[Key.allEssays]: "すべての記事",
-	[Key.homeIntroduction]: "哲学、研究手法、数学を AI ツールにし、開発の過程と意識への問いを記録します。",
+	[Key.homeIntroduction]:
+		"哲学、研究手法、数学を AI ツールにし、開発の過程と意識への問いを記録します。",
 	[Key.startReading]: "読み始める",
 	[Key.featuredPosts]: "おすすめの記事",
 	[Key.skipIntro]: "イントロをスキップ",
 	[Key.playIntro]: "イントロを再生",
 	[Key.roomTitle]: "クワインの部屋",
-	[Key.roomDescription]: "4画面のワークステーション、サーバーラック、流れるゲーデル数。",
-	[Key.roomViewLabel]: "4台の画面に3Dエディター、ターミナル、レンダリングキュー、システムグラフが表示される作業室。",
+	[Key.roomDescription]:
+		"4画面のワークステーション、サーバーラック、流れるゲーデル数。",
+	[Key.roomViewLabel]:
+		"4台の画面に3Dエディター、ターミナル、レンダリングキュー、システムグラフが表示される作業室。",
 	[Key.roomStillView]: "静止画",
 	[Key.roomEnable3d]: "3D を有効にする",
 	[Key.translationUnavailable]: "このページの翻訳はまだありません。",
@@ -25,7 +28,8 @@ export const ja: Translation = {
 	[Key.browseChinese]: "中国語版を見る",
 	[Key.chineseEssay]: "この記事は中国語で読めます。",
 	[Key.searchNoResults]: "結果が見つかりませんでした。",
-	[Key.searchUnavailable]: "検索を利用できません。再読み込みするか、アーカイブをご覧ください。",
+	[Key.searchUnavailable]:
+		"検索を利用できません。再読み込みするか、アーカイブをご覧ください。",
 	[Key.home]: "Home",
 	[Key.about]: "About",
 	[Key.archive]: "Archive",
@@ -68,8 +72,7 @@ export const ja: Translation = {
 	[Key.books]: "書籍",
 	[Key.animeBanner]:
 		"視聴リスト — 視聴中の作品、見終えた作品、そして次の予定。",
-	[Key.booksBanner]:
-		"私の本棚 — 読書中、読了、そして次に読む本。",
+	[Key.booksBanner]: "私の本棚 — 読書中、読了、そして次に読む本。",
 	[Key.animeNoResults]: "条件に合うアニメがありません",
 	[Key.animeCounts]: "作品",
 	[Key.animeStatusWatching]: "視聴中",

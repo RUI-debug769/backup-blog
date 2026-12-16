@@ -10,14 +10,17 @@ export const id: Translation = {
 	[Key.navigation]: "Navigasi",
 	[Key.searchLoading]: "Mencari…",
 	[Key.allEssays]: "Semua esai",
-	[Key.homeIntroduction]: "Saya membangun alat AI dari filsafat, metode riset, dan matematika, lalu mencatat prosesnya dan pertanyaan tentang kesadaran.",
+	[Key.homeIntroduction]:
+		"Saya membangun alat AI dari filsafat, metode riset, dan matematika, lalu mencatat prosesnya dan pertanyaan tentang kesadaran.",
 	[Key.startReading]: "Mulai membaca",
 	[Key.featuredPosts]: "Artikel pilihan",
 	[Key.skipIntro]: "Lewati pembuka",
 	[Key.playIntro]: "Putar pembuka",
 	[Key.roomTitle]: "Ruang Quine",
-	[Key.roomDescription]: "Meja kerja dengan empat layar, kabinet server, dan aliran bilangan Gödel.",
-	[Key.roomViewLabel]: "Studio 3D dengan empat monitor yang menampilkan penyunting model, terminal, antrean render, dan grafik sistem.",
+	[Key.roomDescription]:
+		"Meja kerja dengan empat layar, kabinet server, dan aliran bilangan Gödel.",
+	[Key.roomViewLabel]:
+		"Studio 3D dengan empat monitor yang menampilkan penyunting model, terminal, antrean render, dan grafik sistem.",
 	[Key.roomStillView]: "Tampilan statis",
 	[Key.roomEnable3d]: "Aktifkan 3D",
 	[Key.translationUnavailable]: "Halaman ini belum diterjemahkan.",
@@ -25,7 +28,8 @@ export const id: Translation = {
 	[Key.browseChinese]: "Jelajahi versi Tionghoa",
 	[Key.chineseEssay]: "Esai ini tersedia dalam bahasa Tionghoa.",
 	[Key.searchNoResults]: "Tidak ada hasil.",
-	[Key.searchUnavailable]: "Pencarian tidak tersedia. Muat ulang halaman atau buka arsip.",
+	[Key.searchUnavailable]:
+		"Pencarian tidak tersedia. Muat ulang halaman atau buka arsip.",
 	[Key.home]: "Beranda",
 	[Key.about]: "Tentang",
 	[Key.archive]: "Arsip",

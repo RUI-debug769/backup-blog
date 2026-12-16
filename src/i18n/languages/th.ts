@@ -10,14 +10,16 @@ export const th: Translation = {
 	[Key.navigation]: "เมนูนำทาง",
 	[Key.searchLoading]: "กำลังค้นหา…",
 	[Key.allEssays]: "บทความทั้งหมด",
-	[Key.homeIntroduction]: "สร้างเครื่องมือ AI จากปรัชญา วิธีวิจัย และคณิตศาสตร์ พร้อมบันทึกการลงมือทำและคำถามเรื่องจิตสำนึก",
+	[Key.homeIntroduction]:
+		"สร้างเครื่องมือ AI จากปรัชญา วิธีวิจัย และคณิตศาสตร์ พร้อมบันทึกการลงมือทำและคำถามเรื่องจิตสำนึก",
 	[Key.startReading]: "เริ่มอ่าน",
 	[Key.featuredPosts]: "บทความแนะนำ",
 	[Key.skipIntro]: "ข้ามบทนำ",
 	[Key.playIntro]: "เล่นบทนำ",
 	[Key.roomTitle]: "ห้องควิน",
 	[Key.roomDescription]: "โต๊ะทำงานสี่จอ ตู้เซิร์ฟเวอร์ และสายธารของเลขเกอเดิล",
-	[Key.roomViewLabel]: "ห้องทำงานสามมิติที่มีสี่จอแสดงโปรแกรมแก้ไขโมเดล เทอร์มินัล คิวเรนเดอร์ และกราฟระบบ",
+	[Key.roomViewLabel]:
+		"ห้องทำงานสามมิติที่มีสี่จอแสดงโปรแกรมแก้ไขโมเดล เทอร์มินัล คิวเรนเดอร์ และกราฟระบบ",
 	[Key.roomStillView]: "ภาพนิ่ง",
 	[Key.roomEnable3d]: "เปิด 3D",
 	[Key.translationUnavailable]: "หน้านี้ยังไม่มีคำแปล",
@@ -65,8 +67,7 @@ export const th: Translation = {
 	[Key.anime]: "อนิเมะ",
 	[Key.books]: "หนังสือ",
 	[Key.animeBanner]: "รายการดูของฉัน — กำลังดู ดูจบแล้ว และคิวถัดไป",
-	[Key.booksBanner]:
-		"ชั้นหนังสือของฉัน — กำลังอ่าน อ่านจบแล้ว และเล่มถัดไป",
+	[Key.booksBanner]: "ชั้นหนังสือของฉัน — กำลังอ่าน อ่านจบแล้ว และเล่มถัดไป",
 	[Key.animeNoResults]: "ไม่มีอนิเมะที่ตรงกับตัวกรอง",
 	[Key.animeCounts]: "เรื่อง",
 	[Key.animeStatusWatching]: "กำลังดู",

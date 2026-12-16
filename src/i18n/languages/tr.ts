@@ -10,14 +10,17 @@ export const tr: Translation = {
 	[Key.navigation]: "Gezinme",
 	[Key.searchLoading]: "Aranıyor…",
 	[Key.allEssays]: "Tüm denemeler",
-	[Key.homeIntroduction]: "Felsefe, araştırma ve matematikten yapay zekâ araçları üretiyor, geliştirme sürecini ve bilinç üzerine soruları yazıyorum.",
+	[Key.homeIntroduction]:
+		"Felsefe, araştırma ve matematikten yapay zekâ araçları üretiyor, geliştirme sürecini ve bilinç üzerine soruları yazıyorum.",
 	[Key.startReading]: "Okumaya başla",
 	[Key.featuredPosts]: "Öne çıkan yazılar",
 	[Key.skipIntro]: "Açılışı atla",
 	[Key.playIntro]: "Açılışı oynat",
 	[Key.roomTitle]: "Quine Odası",
-	[Key.roomDescription]: "Dört ekranlı çalışma masası, bir sunucu kabini ve akan Gödel sayıları.",
-	[Key.roomViewLabel]: "Dört ekranda model düzenleyici, terminal, işleme kuyruğu ve sistem grafikleri gösterilen 3B çalışma odası.",
+	[Key.roomDescription]:
+		"Dört ekranlı çalışma masası, bir sunucu kabini ve akan Gödel sayıları.",
+	[Key.roomViewLabel]:
+		"Dört ekranda model düzenleyici, terminal, işleme kuyruğu ve sistem grafikleri gösterilen 3B çalışma odası.",
 	[Key.roomStillView]: "Sabit görünüm",
 	[Key.roomEnable3d]: "3B’yi aç",
 	[Key.translationUnavailable]: "Bu sayfanın çevirisi henüz yok.",
@@ -25,7 +28,8 @@ export const tr: Translation = {
 	[Key.browseChinese]: "Çince sürüme göz at",
 	[Key.chineseEssay]: "Bu yazı Çince olarak okunabilir.",
 	[Key.searchNoResults]: "Sonuç bulunamadı.",
-	[Key.searchUnavailable]: "Arama geçici olarak kullanılamıyor. Sayfayı yenileyin veya arşive göz atın.",
+	[Key.searchUnavailable]:
+		"Arama geçici olarak kullanılamıyor. Sayfayı yenileyin veya arşive göz atın.",
 	[Key.home]: "Anasayfa",
 	[Key.about]: "Hakkında",
 	[Key.archive]: "Arşiv",

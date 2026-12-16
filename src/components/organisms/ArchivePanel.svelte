@@ -12,9 +12,9 @@ import ArchiveList, {
 import Card from "@components/atoms/display/Card.svelte";
 import SegmentedButton from "@components/atoms/selection/SegmentedButton.svelte";
 import I18nKey from "@i18n/i18nKey";
-import { displayCategory } from "@utils/category-display";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import { displayCategory } from "@utils/category-display";
 import { formatCalendarDate } from "@utils/content-date";
 import { getPostUrlBySlug, url } from "@utils/url-utils";
 import { onMount } from "svelte";

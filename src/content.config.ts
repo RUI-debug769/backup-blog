@@ -2,20 +2,26 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-const localized = (dir: string) => (process.env.SITE_LANG === "en" ? dir + "-en" : dir);
+const localized = (dir: string) =>
+	process.env.SITE_LANG === "en" ? dir + "-en" : dir;
 
 const postsCollection = defineCollection({
-	loader: glob({ base: localized("./src/content/posts"), pattern: "**/*.{md,mdx}" }),
+	loader: glob({
+		base: localized("./src/content/posts"),
+		pattern: "**/*.{md,mdx}",
+	}),
 	schema: z.object({
 		title: z.string(),
-		epigraph: z.object({
-			original: z.string().trim().min(1),
-			translation: z.string().trim().min(1),
-			author: z.string().trim().min(1),
-			work: z.string().optional(),
-			url: z.url({ protocol: /^https$/ }).optional(),
-			lang: z.string().default("en"),
-		}).optional(),
+		epigraph: z
+			.object({
+				original: z.string().trim().min(1),
+				translation: z.string().trim().min(1),
+				author: z.string().trim().min(1),
+				work: z.string().optional(),
+				url: z.url({ protocol: /^https$/ }).optional(),
+				lang: z.string().default("en"),
+			})
+			.optional(),
 		published: z.date(),
 		publishedAt: z.date().optional(),
 		updated: z.date().optional(),
@@ -61,7 +67,10 @@ const postsCollection = defineCollection({
 });
 
 const specCollection = defineCollection({
-	loader: glob({ base: localized("./src/content/spec"), pattern: "**/*.{md,mdx}" }),
+	loader: glob({
+		base: localized("./src/content/spec"),
+		pattern: "**/*.{md,mdx}",
+	}),
 	schema: z.object({}),
 });
 
@@ -79,7 +88,10 @@ const seriesCollection = defineCollection({
 });
 
 const momentsCollection = defineCollection({
-	loader: glob({ base: localized("./src/content/moments"), pattern: "**/*.md" }),
+	loader: glob({
+		base: localized("./src/content/moments"),
+		pattern: "**/*.md",
+	}),
 	schema: z.object({
 		published: z.date(),
 		pinned: z.boolean().optional().default(false),
@@ -112,7 +124,11 @@ type IndexedCollection<T> = ReturnType<
 	typeof defineCollection<z.ZodType<IndexedEntry & T>, ReturnType<typeof glob>>
 >;
 
-const thinkingCollection: IndexedCollection<{ school: string; voice: string; source: string }> = defineCollection({
+const thinkingCollection: IndexedCollection<{
+	school: string;
+	voice: string;
+	source: string;
+}> = defineCollection({
 	loader: glob({ base: "./src/content/thinking", pattern: "**/*.md" }),
 	schema: z.object({
 		title: z.string(),
@@ -130,8 +146,15 @@ const thinkingCollection: IndexedCollection<{ school: string; voice: string; sou
  * 前沿日报/周报专栏：内容由 scripts/sync-reports.mjs 从 frontier-report 项目同步，
  * 文件名 daily-YYYY-MM-DD.md / weekly-YYYY-MM-DD.md，category 区分「前沿日报 / 前沿周报」。
  */
-const reportsCollection: IndexedCollection<{ category: string; draft: boolean; image: string }> = defineCollection({
-	loader: glob({ base: localized("./src/content/reports"), pattern: "**/*.md" }),
+const reportsCollection: IndexedCollection<{
+	category: string;
+	draft: boolean;
+	image: string;
+}> = defineCollection({
+	loader: glob({
+		base: localized("./src/content/reports"),
+		pattern: "**/*.md",
+	}),
 	schema: z.object({
 		title: z.string(),
 		published: z.date(),

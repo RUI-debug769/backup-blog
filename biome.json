@@ -49,6 +49,13 @@
 	},
 	"overrides": [
 		{
+			"includes": [
+				"src/data/books.fanqie.json",
+				"src/data/anime-snapshots/kazumi.json"
+			],
+			"json": { "formatter": { "expand": "always" } }
+		},
+		{
 			"includes": ["**/*.svelte", "**/*.astro", "**/*.vue"],
 			"linter": {
 				"rules": {

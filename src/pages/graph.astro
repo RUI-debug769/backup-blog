@@ -1,15 +1,15 @@
 ---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
 /**
  * /graph/：全站双链关系图（Obsidian 式）。
  * 服务端把 buildWikiGraph() 的结果序列化为 JSON，客户端 canvas 画力导向图：
  * 节点=文章（thinking 紫 / posts 青），边=出链；拖拽/悬停/点击跳转。
  */
 import { url } from "@utils/url-utils";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { buildWikiGraph } from "@utils/wiki-links";
 
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
 const graph = await buildWikiGraph();
 const nodes = [...graph.nodes.values()].map((n) => ({
 	id: n.id,

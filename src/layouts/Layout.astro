@@ -3,9 +3,6 @@ import { Font } from "astro:assets";
 import Snackbar from "@components/atoms/overlay/Snackbar.svelte";
 import ConfigCarrier from "@components/system/ConfigCarrier.astro";
 import UmamiRuntime from "@components/system/UmamiRuntime.astro";
-import Live2DWidget from "../components/Live2DWidget.astro";
-	import GrayScott from "../components/easter/GrayScott.astro";
-	import Konami from "../components/easter/Konami.astro";
 import { resolveAsset } from "@utils/asset-utils";
 import { createDefaultSchemeStyle } from "@utils/theme-utils";
 import { pathsEqual, toAbsoluteUrl, url } from "@utils/url-utils";
@@ -19,6 +16,9 @@ import {
 	umamiConfig,
 } from "@/config";
 import type { SidebarPage } from "@/types/sidebarConfig";
+import GrayScott from "../components/easter/GrayScott.astro";
+import Konami from "../components/easter/Konami.astro";
+import Live2DWidget from "../components/Live2DWidget.astro";
 import {
 	AUTO_MODE,
 	BANNER_HEIGHT,
@@ -52,8 +52,16 @@ interface Props {
 	canonicalPath?: string;
 }
 
-let { title, banner, ogImage, description, lang, setOGTypeArticle, page, canonicalPath } =
-	Astro.props;
+let {
+	title,
+	banner,
+	ogImage,
+	description,
+	lang,
+	setOGTypeArticle,
+	page,
+	canonicalPath,
+} = Astro.props;
 
 const initialPage =
 	page ?? (pathsEqual(Astro.url.pathname, url("/")) ? "home" : undefined);

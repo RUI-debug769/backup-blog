@@ -1,24 +1,47 @@
 ---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 /**
  * 书单页：本地 books.ts 数据 + scripts/books-sync.mjs 自动封面。
  * 视觉：书架卡片（2:3 封面、状态 pill、评分、感想、在读进度）。
  * 筛选：状态 chips + 题材 chips（可组合）+ 搜索框。
  */
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
 import { siteConfig } from "@/config/siteConfig";
 import {
-	booksData,
 	BOOK_STATUS_META,
-	bookSlug,
 	bookLink,
+	bookSlug,
+	booksData,
 } from "../data/books.ts";
 
 const zh = siteConfig.lang.startsWith("zh");
 const L = zh
-	? { all: "全部", allTopics: "全部题材", books: "本书", reading: "在读", search: "搜索书名 / 作者…", byStatus: "按状态筛选", byGenre: "按题材筛选", oracleTitle: "书架罗盘", oracleDesc: "28 题心理测评，从这整架书里替你挑出此刻最该读的那一本。", oracleCta: "去测一测" }
-	: { all: "All", allTopics: "All topics", books: "books", reading: "reading", search: "Search title / author…", byStatus: "Filter by status", byGenre: "Filter by genre", oracleTitle: "Shelf Oracle", oracleDesc: "A 28-question psychological assessment that picks the one book from this shelf you should read right now.", oracleCta: "Take the test" };
+	? {
+			all: "全部",
+			allTopics: "全部题材",
+			books: "本书",
+			reading: "在读",
+			search: "搜索书名 / 作者…",
+			byStatus: "按状态筛选",
+			byGenre: "按题材筛选",
+			oracleTitle: "书架罗盘",
+			oracleDesc: "28 题心理测评，从这整架书里替你挑出此刻最该读的那一本。",
+			oracleCta: "去测一测",
+		}
+	: {
+			all: "All",
+			allTopics: "All topics",
+			books: "books",
+			reading: "reading",
+			search: "Search title / author…",
+			byStatus: "Filter by status",
+			byGenre: "Filter by genre",
+			oracleTitle: "Shelf Oracle",
+			oracleDesc:
+				"A 28-question psychological assessment that picks the one book from this shelf you should read right now.",
+			oracleCta: "Take the test",
+		};
 const statusLabel = (s: keyof typeof BOOK_STATUS_META) =>
 	zh ? BOOK_STATUS_META[s].labelZh : BOOK_STATUS_META[s].label;
 const pageTitle = i18n(I18nKey.books);

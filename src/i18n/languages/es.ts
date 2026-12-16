@@ -10,14 +10,17 @@ export const es: Translation = {
 	[Key.navigation]: "Navegación",
 	[Key.searchLoading]: "Buscando…",
 	[Key.allEssays]: "Todos los ensayos",
-	[Key.homeIntroduction]: "Convierto la filosofía, la investigación y las matemáticas en herramientas de IA y escribo sobre cómo las construyo y qué me enseñan sobre la mente.",
+	[Key.homeIntroduction]:
+		"Convierto la filosofía, la investigación y las matemáticas en herramientas de IA y escribo sobre cómo las construyo y qué me enseñan sobre la mente.",
 	[Key.startReading]: "Empezar a leer",
 	[Key.featuredPosts]: "Artículos destacados",
 	[Key.skipIntro]: "Omitir la introducción",
 	[Key.playIntro]: "Reproducir la introducción",
 	[Key.roomTitle]: "La sala del quine",
-	[Key.roomDescription]: "Una estación de cuatro pantallas, un armario de servidores y un flujo de números de Gödel.",
-	[Key.roomViewLabel]: "Estudio 3D con cuatro monitores que muestran un editor de modelos, una terminal, una cola de renderizado y gráficos del sistema.",
+	[Key.roomDescription]:
+		"Una estación de cuatro pantallas, un armario de servidores y un flujo de números de Gödel.",
+	[Key.roomViewLabel]:
+		"Estudio 3D con cuatro monitores que muestran un editor de modelos, una terminal, una cola de renderizado y gráficos del sistema.",
 	[Key.roomStillView]: "Vista estática",
 	[Key.roomEnable3d]: "Activar 3D",
 	[Key.translationUnavailable]: "Esta página aún no tiene traducción.",
@@ -25,7 +28,8 @@ export const es: Translation = {
 	[Key.browseChinese]: "Explorar en chino",
 	[Key.chineseEssay]: "Este artículo está disponible en chino.",
 	[Key.searchNoResults]: "No se encontraron resultados.",
-	[Key.searchUnavailable]: "La búsqueda no está disponible. Recarga la página o consulta el archivo.",
+	[Key.searchUnavailable]:
+		"La búsqueda no está disponible. Recarga la página o consulta el archivo.",
 	[Key.home]: "Inicio",
 	[Key.about]: "Sobre mí",
 	[Key.archive]: "Archivo",
@@ -67,8 +71,7 @@ export const es: Translation = {
 	[Key.books]: "Libros",
 	[Key.animeBanner]:
 		"Mi lista de anime: lo que veo, lo que terminé y lo que sigue en cola.",
-	[Key.booksBanner]:
-		"Mi estantería — leyendo, leídos y pendientes.",
+	[Key.booksBanner]: "Mi estantería — leyendo, leídos y pendientes.",
 	[Key.animeNoResults]: "Ningún anime coincide con tu filtro",
 	[Key.animeCounts]: "animes",
 	[Key.animeStatusWatching]: "Viendo",

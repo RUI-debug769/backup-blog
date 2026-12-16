@@ -1,14 +1,14 @@
 ---
+import { getCollection, render } from "astro:content";
+import Markdown from "@components/content/Markdown.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
 /**
  * 前沿日报/周报详情页：直接嵌入云端生成的暖陶面板 HTML（与原邮件版逐像素一致）。
  * HTML 由 scripts/ai_report/run.py 写入 src/data/reports/<id>.html；
  * 没有 HTML 时退回渲染 .md 正文。
  */
 import { url } from "@utils/url-utils";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
-import Markdown from "@components/content/Markdown.astro";
-import { getCollection, render } from "astro:content";
-import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import "../../styles/report-warm.css";
 
 const rawHtml = import.meta.glob("/src/data/reports/*.html", {
@@ -38,9 +38,10 @@ const isWeekly =
 	entry.id.includes("weekly");
 const kind = isWeekly ? "Weekly" : "Daily";
 const dateStr = formatDateToYYYYMMDD(published);
-const innerHtml = import.meta.env.BASE_URL === "/en/"
-	? undefined
-	: rawHtml[`/src/data/reports/${entry.id}.html`];
+const innerHtml =
+	import.meta.env.BASE_URL === "/en/"
+		? undefined
+		: rawHtml[`/src/data/reports/${entry.id}.html`];
 ---
 
 <MainGridLayout title={title} description={`${title} — Frontier ${kind}`} page="reports" translationKey={`reports:${entry.id}`}>

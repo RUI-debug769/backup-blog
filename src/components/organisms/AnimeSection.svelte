@@ -121,7 +121,9 @@ function switchLayoutMode(mode: AnimeLayoutMode) {
 		/* Ignore local storage access failure */
 	}
 	requestAnimationFrame(() => {
-		cards.forEach((card, index) => flipFromRect(card, before[index], 400));
+		cards.forEach((card, index) => {
+			flipFromRect(card, before[index], 400);
+		});
 	});
 }
 
@@ -154,7 +156,8 @@ $effect(() => {
 onMount(() => {
 	const params = new URLSearchParams(window.location.search);
 	const requested = params.get("status");
-	selectedStatus = statusItems.find((item) => item.value === requested)?.value ?? "";
+	selectedStatus =
+		statusItems.find((item) => item.value === requested)?.value ?? "";
 	query = params.get("q") || "";
 	listMode = readStoredLayoutMode();
 	initialized = true;

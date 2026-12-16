@@ -168,7 +168,10 @@ export function applyThemeToDocument(theme: LIGHT_DARK_MODE): void {
 // A late callback from an interrupted transition must not restore an older choice.
 let themeRevision = 0;
 
-export function setTheme(theme: LIGHT_DARK_MODE, origin?: { x: number; y: number }): void {
+export function setTheme(
+	theme: LIGHT_DARK_MODE,
+	origin?: { x: number; y: number },
+): void {
 	localStorage.setItem("theme", theme);
 	const revision = ++themeRevision;
 
@@ -179,7 +182,9 @@ export function setTheme(theme: LIGHT_DARK_MODE, origin?: { x: number; y: number
 		getMotionPreference() === true ||
 		window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const canTransition =
-		origin && !reduceMotion && typeof document.startViewTransition === "function";
+		origin &&
+		!reduceMotion &&
+		typeof document.startViewTransition === "function";
 
 	if (!canTransition) {
 		applyThemeToDocument(theme);

@@ -69,8 +69,21 @@ function cancel() {
 	tick().then(() => document.getElementById("nav-drawer-switch")?.focus());
 }
 function handleNavClick(event: MouseEvent) {
-	if ((event.currentTarget as HTMLAnchorElement).target === "_blank" || event.ctrlKey || event.metaKey || event.shiftKey) { cancel(); return; }
-	document.addEventListener("swup:page:view", () => document.getElementById("swup-container")?.focus({preventScroll:true}), {once:true});
+	if (
+		(event.currentTarget as HTMLAnchorElement).target === "_blank" ||
+		event.ctrlKey ||
+		event.metaKey ||
+		event.shiftKey
+	) {
+		cancel();
+		return;
+	}
+	document.addEventListener(
+		"swup:page:view",
+		() =>
+			document.getElementById("swup-container")?.focus({ preventScroll: true }),
+		{ once: true },
+	);
 	open = false;
 }
 
@@ -84,7 +97,10 @@ onMount(() => {
 		open = !open;
 		if (open) {
 			requestAnimationFrame(() => {
-				if (open) drawerEl?.querySelector<HTMLElement>("a[href], button")?.focus({ preventScroll: true });
+				if (open)
+					drawerEl
+						?.querySelector<HTMLElement>("a[href], button")
+						?.focus({ preventScroll: true });
 			});
 		}
 	};
@@ -93,9 +109,16 @@ onMount(() => {
 		if (e.key === "Escape") cancel();
 		if (e.key !== "Tab" || !drawerEl) return;
 		const items = drawerEl.querySelectorAll<HTMLElement>("a[href],button");
-		const last = items[items.length - 1], first = items[0];
-		if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-		if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+		const last = items[items.length - 1];
+		const first = items[0];
+		if (e.shiftKey && document.activeElement === first) {
+			e.preventDefault();
+			last.focus();
+		}
+		if (!e.shiftKey && document.activeElement === last) {
+			e.preventDefault();
+			first.focus();
+		}
 	};
 	document.addEventListener("site-drawer:toggle", onToggle);
 	document.addEventListener("swup:content:replace", syncFromRoute);
@@ -120,7 +143,9 @@ $effect(() => {
 		}
 		root = root.parentElement;
 	}
-	return () => siblings.forEach(el => el.inert = false);
+	return () => {
+		for (const el of siblings) el.inert = false;
+	};
 });
 let drawerEl: HTMLElement | undefined = $state();
 </script>

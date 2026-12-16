@@ -10,14 +10,17 @@ export const ko: Translation = {
 	[Key.navigation]: "탐색 메뉴",
 	[Key.searchLoading]: "검색 중…",
 	[Key.allEssays]: "전체 글",
-	[Key.homeIntroduction]: "철학, 연구 방법, 수학을 AI 도구로 만들고, 만드는 과정과 의식에 대한 질문을 기록합니다.",
+	[Key.homeIntroduction]:
+		"철학, 연구 방법, 수학을 AI 도구로 만들고, 만드는 과정과 의식에 대한 질문을 기록합니다.",
 	[Key.startReading]: "읽기 시작",
 	[Key.featuredPosts]: "추천 글",
 	[Key.skipIntro]: "인트로 건너뛰기",
 	[Key.playIntro]: "인트로 재생",
 	[Key.roomTitle]: "콰인의 방",
-	[Key.roomDescription]: "화면 네 개를 갖춘 작업 공간, 서버 랙, 흐르는 괴델 수.",
-	[Key.roomViewLabel]: "모델 편집기, 터미널, 렌더링 대기열, 시스템 그래프가 네 화면에 표시되는 3D 작업실.",
+	[Key.roomDescription]:
+		"화면 네 개를 갖춘 작업 공간, 서버 랙, 흐르는 괴델 수.",
+	[Key.roomViewLabel]:
+		"모델 편집기, 터미널, 렌더링 대기열, 시스템 그래프가 네 화면에 표시되는 3D 작업실.",
 	[Key.roomStillView]: "정지 화면",
 	[Key.roomEnable3d]: "3D 켜기",
 	[Key.translationUnavailable]: "이 페이지의 번역이 아직 없습니다.",
@@ -25,7 +28,8 @@ export const ko: Translation = {
 	[Key.browseChinese]: "중국어판 둘러보기",
 	[Key.chineseEssay]: "이 글은 중국어로 읽을 수 있습니다.",
 	[Key.searchNoResults]: "검색 결과가 없습니다.",
-	[Key.searchUnavailable]: "검색을 사용할 수 없습니다. 새로고침하거나 보관함을 둘러보세요.",
+	[Key.searchUnavailable]:
+		"검색을 사용할 수 없습니다. 새로고침하거나 보관함을 둘러보세요.",
 	[Key.home]: "홈",
 	[Key.about]: "소개",
 	[Key.archive]: "아카이브",
@@ -67,8 +71,7 @@ export const ko: Translation = {
 	[Key.books]: "도서",
 	[Key.animeBanner]:
 		"내 시청 목록 — 보고 있는 작품, 다 본 작품, 그리고 다음 예정.",
-	[Key.booksBanner]:
-		"내 책장 — 읽는 중, 다 읽은 책, 그리고 다음에 읽을 책.",
+	[Key.booksBanner]: "내 책장 — 읽는 중, 다 읽은 책, 그리고 다음에 읽을 책.",
 	[Key.animeNoResults]: "조건에 맞는 애니메이션이 없습니다",
 	[Key.animeCounts]: "편",
 	[Key.animeStatusWatching]: "시청 중",

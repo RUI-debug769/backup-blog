@@ -1,14 +1,14 @@
 ---
+import { getCollection, render } from "astro:content";
+import Markdown from "@components/content/Markdown.astro";
+import BacklinksPanel from "@components/molecules/BacklinksPanel.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
 /**
  * 思考专栏详情页：渲染单篇「X-什么是学习 / X-怎么学习」。
  */
 import { url } from "@utils/url-utils";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
-import Markdown from "@components/content/Markdown.astro";
-import BacklinksPanel from "@components/molecules/BacklinksPanel.astro";
-import { getCollection, render } from "astro:content";
 import { getWikiConnections } from "@utils/wiki-links";
 
 export async function getStaticPaths() {
@@ -34,9 +34,7 @@ if (m) {
 	const labelEn = other === "什么是学习" ? "What is learning" : "How to learn";
 	sibling = { id: `${m[1]}-${other}`, label: other, labelEn };
 }
-const dateStr = published
-	? new Date(published).toISOString().slice(0, 10)
-	: "";
+const dateStr = published ? new Date(published).toISOString().slice(0, 10) : "";
 ---
 
 <MainGridLayout title={title} description={`${title} — 03 Thinking`} page="thinking" canonicalPath={isEnglish ? sourcePath : undefined} translationKey={isEnglish ? undefined : `thinking:${entry.id}`}>

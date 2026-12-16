@@ -10,14 +10,16 @@ export const zh_TW: Translation = {
 	[Key.navigation]: "導覽選單",
 	[Key.searchLoading]: "正在搜尋…",
 	[Key.allEssays]: "全部文章",
-	[Key.homeIntroduction]: "把哲學、科研方法與數學工具做成 AI 工具，也記錄打造過程和對意識的追問。",
+	[Key.homeIntroduction]:
+		"把哲學、科研方法與數學工具做成 AI 工具，也記錄打造過程和對意識的追問。",
 	[Key.startReading]: "開始閱讀",
 	[Key.featuredPosts]: "精選文章",
 	[Key.skipIntro]: "略過開場",
 	[Key.playIntro]: "播放開場",
 	[Key.roomTitle]: "自指的房間",
 	[Key.roomDescription]: "四螢幕工作站、伺服器機櫃與流動的哥德爾數。",
-	[Key.roomViewLabel]: "三維工作室，四個螢幕顯示角色建模、終端機、算圖佇列和系統圖表。",
+	[Key.roomViewLabel]:
+		"三維工作室，四個螢幕顯示角色建模、終端機、算圖佇列和系統圖表。",
 	[Key.roomStillView]: "靜態畫面",
 	[Key.roomEnable3d]: "啟用 3D",
 	[Key.translationUnavailable]: "這個頁面暫無譯文。",
@@ -65,8 +67,7 @@ export const zh_TW: Translation = {
 	[Key.anime]: "番劇",
 	[Key.books]: "書單",
 	[Key.animeBanner]: "我的追番清單 —— 正在看的、看完的、排隊的。",
-	[Key.booksBanner]:
-		"我的書架 —— 在讀的、讀完的、想讀的。",
+	[Key.booksBanner]: "我的書架 —— 在讀的、讀完的、想讀的。",
 	[Key.animeNoResults]: "沒有符合條件的番劇",
 	[Key.animeCounts]: "部番劇",
 	[Key.animeStatusWatching]: "在看",

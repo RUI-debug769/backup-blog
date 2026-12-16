@@ -10,14 +10,17 @@ export const vi: Translation = {
 	[Key.navigation]: "Điều hướng",
 	[Key.searchLoading]: "Đang tìm…",
 	[Key.allEssays]: "Tất cả bài viết",
-	[Key.homeIntroduction]: "Tôi xây dựng công cụ AI từ triết học, phương pháp nghiên cứu và toán học, rồi ghi lại quá trình cùng những câu hỏi về ý thức.",
+	[Key.homeIntroduction]:
+		"Tôi xây dựng công cụ AI từ triết học, phương pháp nghiên cứu và toán học, rồi ghi lại quá trình cùng những câu hỏi về ý thức.",
 	[Key.startReading]: "Bắt đầu đọc",
 	[Key.featuredPosts]: "Bài viết nổi bật",
 	[Key.skipIntro]: "Bỏ qua phần mở đầu",
 	[Key.playIntro]: "Phát phần mở đầu",
 	[Key.roomTitle]: "Căn phòng Quine",
-	[Key.roomDescription]: "Bàn làm việc bốn màn hình, tủ máy chủ và dòng số Gödel.",
-	[Key.roomViewLabel]: "Phòng làm việc 3D với bốn màn hình hiển thị trình dựng mô hình, thiết bị đầu cuối, hàng đợi kết xuất và biểu đồ hệ thống.",
+	[Key.roomDescription]:
+		"Bàn làm việc bốn màn hình, tủ máy chủ và dòng số Gödel.",
+	[Key.roomViewLabel]:
+		"Phòng làm việc 3D với bốn màn hình hiển thị trình dựng mô hình, thiết bị đầu cuối, hàng đợi kết xuất và biểu đồ hệ thống.",
 	[Key.roomStillView]: "Ảnh tĩnh",
 	[Key.roomEnable3d]: "Bật 3D",
 	[Key.translationUnavailable]: "Trang này chưa có bản dịch.",
@@ -25,7 +28,8 @@ export const vi: Translation = {
 	[Key.browseChinese]: "Xem bản tiếng Trung",
 	[Key.chineseEssay]: "Bài viết này có bản tiếng Trung.",
 	[Key.searchNoResults]: "Không tìm thấy kết quả.",
-	[Key.searchUnavailable]: "Tạm thời không thể tìm kiếm. Hãy tải lại trang hoặc xem kho lưu trữ.",
+	[Key.searchUnavailable]:
+		"Tạm thời không thể tìm kiếm. Hãy tải lại trang hoặc xem kho lưu trữ.",
 	[Key.home]: "Trang chủ",
 	[Key.about]: "Giới thiệu",
 	[Key.archive]: "Kho bài",
@@ -68,8 +72,7 @@ export const vi: Translation = {
 	[Key.books]: "Sách",
 	[Key.animeBanner]:
 		"Danh sách anime của tôi — đang xem, đã xem xong và dự định xem.",
-	[Key.booksBanner]:
-		"Giá sách của tôi — đang đọc, đã đọc và sắp đọc.",
+	[Key.booksBanner]: "Giá sách của tôi — đang đọc, đã đọc và sắp đọc.",
 	[Key.animeNoResults]: "Không có anime nào khớp bộ lọc",
 	[Key.animeCounts]: "bộ anime",
 	[Key.animeStatusWatching]: "Đang xem",

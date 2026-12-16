@@ -37,7 +37,11 @@ const expand = (): void => {
 
 // 失焦后延迟折叠，允许搜索结果点击先执行
 const handleBlur = (event: FocusEvent): void => {
-	if (event.relatedTarget instanceof Element && event.relatedTarget.closest("#search-panel")) return;
+	if (
+		event.relatedTarget instanceof Element &&
+		event.relatedTarget.closest("#search-panel")
+	)
+		return;
 	blurTimer = setTimeout(() => {
 		expanded = false;
 		oncollapse();

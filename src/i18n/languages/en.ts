@@ -10,14 +10,17 @@ export const en: Translation = {
 	[Key.navigation]: "Navigation",
 	[Key.searchLoading]: "Searching…",
 	[Key.allEssays]: "All essays",
-	[Key.homeIntroduction]: "Building AI tools from philosophy, research and mathematics. Notes on how they work and what they teach me about the mind.",
+	[Key.homeIntroduction]:
+		"Building AI tools from philosophy, research and mathematics. Notes on how they work and what they teach me about the mind.",
 	[Key.startReading]: "Start reading",
 	[Key.featuredPosts]: "Featured posts",
 	[Key.skipIntro]: "Skip intro",
 	[Key.playIntro]: "Play intro",
 	[Key.roomTitle]: "The Quine Room",
-	[Key.roomDescription]: "A four-screen workstation, a server cabinet and a stream of Gödel numbers.",
-	[Key.roomViewLabel]: "3D studio with four monitors showing a model editor, terminal, render queue and system charts.",
+	[Key.roomDescription]:
+		"A four-screen workstation, a server cabinet and a stream of Gödel numbers.",
+	[Key.roomViewLabel]:
+		"3D studio with four monitors showing a model editor, terminal, render queue and system charts.",
 	[Key.roomStillView]: "Still view",
 	[Key.roomEnable3d]: "Enable 3D",
 	[Key.translationUnavailable]: "No translation is available for this page.",
@@ -25,7 +28,8 @@ export const en: Translation = {
 	[Key.browseChinese]: "浏览中文版",
 	[Key.chineseEssay]: "This essay is available in Chinese.",
 	[Key.searchNoResults]: "No results found.",
-	[Key.searchUnavailable]: "Search is temporarily unavailable. Try reloading or browse the archive.",
+	[Key.searchUnavailable]:
+		"Search is temporarily unavailable. Try reloading or browse the archive.",
 	[Key.home]: "Home",
 	[Key.about]: "About",
 	[Key.archive]: "Archive",

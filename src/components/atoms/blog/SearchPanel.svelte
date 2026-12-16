@@ -17,7 +17,10 @@ export interface SearchResultItem {
 let {
 	results = [],
 	statusMessage = "",
-	more = false, busy = false, onmore, moreLabel = "",
+	more = false,
+	busy = false,
+	onmore,
+	moreLabel = "",
 	query = $bindable(""),
 	placeholder = "",
 	hideInputOnDesktop = false,
@@ -26,7 +29,10 @@ let {
 }: {
 	results?: SearchResultItem[];
 	statusMessage?: string;
-	more?: boolean; busy?: boolean; onmore?: () => void; moreLabel?: string;
+	more?: boolean;
+	busy?: boolean;
+	onmore?: () => void;
+	moreLabel?: string;
 	query?: string;
 	placeholder?: string;
 	hideInputOnDesktop?: boolean;

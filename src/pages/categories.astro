@@ -10,9 +10,9 @@ import PageHeader from "@components/atoms/display/PageHeader.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { displayCategory } from "@utils/category-display";
 import { getCategoryList } from "@utils/content-utils";
 import { getCategoryUrl } from "@utils/url-utils";
-import { displayCategory } from "@utils/category-display";
 
 const categories = await getCategoryList();
 const totalPosts = categories.reduce(
@@ -36,7 +36,9 @@ for (const c of categories) {
 	if (sub) node.subs.push({ name: sub, count: c.count, url: c.url });
 	else node.url = c.url;
 }
-const groups = [...tree.values()].sort((a, b) => a.name.localeCompare(b.name, "zh"));
+const groups = [...tree.values()].sort((a, b) =>
+	a.name.localeCompare(b.name, "zh"),
+);
 ---
 
 <MainGridLayout title={i18n(I18nKey.categories)} description={categorySummary} page="categories">

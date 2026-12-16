@@ -20,7 +20,7 @@ async function nextBatch() {
 	busy = true;
 	const batch = pending.slice(0, 8);
 	try {
-		const matches = await Promise.all(batch.map(item => item.data()));
+		const matches = await Promise.all(batch.map((item) => item.data()));
 		if (id !== latestSearch) return;
 		result = [...result, ...matches];
 		pending = pending.slice(batch.length);
@@ -64,7 +64,8 @@ const fakeResult: SearchResult[] = [
 
 const togglePanel = () => {
 	const panel = document.getElementById("search-panel");
-	if (panel && !panel.classList.contains("float-panel-closed")) return closeMobile();
+	if (panel && !panel.classList.contains("float-panel-closed"))
+		return closeMobile();
 	if (panel) {
 		panel.classList.remove("float-panel-closed");
 		panel?.querySelector("input")?.focus();
@@ -73,7 +74,9 @@ const togglePanel = () => {
 
 const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
 	if (isDesktop) {
-		document.getElementById("search-panel")?.classList.toggle("float-panel-closed", !show);
+		document
+			.getElementById("search-panel")
+			?.classList.toggle("float-panel-closed", !show);
 	}
 };
 
@@ -88,33 +91,42 @@ const search = async (value: string, isDesktop: boolean): Promise<void> => {
 	setPanelVisibility(Boolean(keyword), isDesktop);
 	if (!keyword) return;
 	timer = setTimeout(async () => {
-
 		try {
 			let matches: SearchResult[];
 			if (import.meta.env.DEV) {
 				matches = fakeResult;
 			} else {
-				const engine = window.pagefind ?? await window.__loadPagefind?.();
+				const engine = window.pagefind ?? (await window.__loadPagefind?.());
 				if (!engine) throw new Error("Pagefind is unavailable");
 				const response = await engine.search(keyword);
 				if (requestId !== latestSearch) return;
 				pending = response.results;
-				if (pending.length) { await nextBatch(); return; }
+				if (pending.length) {
+					await nextBatch();
+					return;
+				}
 				matches = [];
 			}
 			if (requestId !== latestSearch) return;
 			result = matches;
 			if (!matches.length) statusMessage = i18n(I18nKey.searchNoResults);
 		} catch {
-			if (requestId === latestSearch) statusMessage = i18n(I18nKey.searchUnavailable);
+			if (requestId === latestSearch)
+				statusMessage = i18n(I18nKey.searchUnavailable);
 		}
 	}, 150);
 };
 
-$: if (typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches) {
+$: if (
+	typeof window !== "undefined" &&
+	window.matchMedia("(min-width: 1024px)").matches
+) {
 	search(keywordDesktop, true);
 }
-$: if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
+$: if (
+	typeof window !== "undefined" &&
+	window.matchMedia("(max-width: 1023px)").matches
+) {
 	search(keywordMobile, false);
 }
 </script>

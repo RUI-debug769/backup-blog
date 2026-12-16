@@ -14,7 +14,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { type Dirent, existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
@@ -52,7 +52,7 @@ export interface MomentThumbnailOptions {
 }
 
 async function collectImages(directory: string): Promise<string[]> {
-	let entries;
+	let entries: Dirent[];
 	try {
 		entries = await fs.readdir(directory, { withFileTypes: true });
 	} catch {

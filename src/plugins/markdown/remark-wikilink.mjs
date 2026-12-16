@@ -40,7 +40,9 @@ function getCatalog(isEnglish) {
 }
 
 function localizeLink(node, routes) {
-	const match = node.url.match(/^(\/(?:thinking|posts|reports)\/[^?#]+?)(?:\/)?([?#].*)?$/);
+	const match = node.url.match(
+		/^(\/(?:thinking|posts|reports)\/[^?#]+?)(?:\/)?([?#].*)?$/,
+	);
 	if (!match) return;
 	try {
 		const localized = routes.get(decodeURIComponent(match[1]).toLowerCase());
@@ -59,15 +61,25 @@ export function remarkWikilink() {
 		visit(tree, (node, index, parent) => {
 			// A label can contain any depth of emphasis. Never expand a link inside it.
 			if (node.type === "link") localizeLink(node, routes);
-			if (node.type === "link" || node.type === "linkReference" ||
-				node.type === "code" || node.type === "inlineCode") return SKIP;
-			if (node.type !== "text" || !parent || index == null || !node.value.includes("[[")) return;
+			if (
+				node.type === "link" ||
+				node.type === "linkReference" ||
+				node.type === "code" ||
+				node.type === "inlineCode"
+			)
+				return SKIP;
+			if (
+				node.type !== "text" ||
+				!parent ||
+				index == null ||
+				!node.value.includes("[[")
+			)
+				return;
 			const parts = [];
 			let last = 0;
-			let m;
-			WIKILINK.lastIndex = 0;
-			while ((m = WIKILINK.exec(node.value)) !== null) {
-				if (m.index > last) parts.push({ type: "text", value: node.value.slice(last, m.index) });
+			for (const m of node.value.matchAll(WIKILINK)) {
+				if (m.index > last)
+					parts.push({ type: "text", value: node.value.slice(last, m.index) });
 				const target = m[1].trim();
 				const label = (m[2] ?? target).trim();
 				const url = wiki.get(target.toLowerCase());
@@ -78,14 +90,18 @@ export function remarkWikilink() {
 					children: [{ type: "text", value: label }],
 					data: {
 						hProperties: {
-							className: ["wikilink", url ? "wikilink--ok" : "wikilink--broken"],
+							className: [
+								"wikilink",
+								url ? "wikilink--ok" : "wikilink--broken",
+							],
 							"data-wikilink": target,
 						},
 					},
 				});
 				last = m.index + m[0].length;
 			}
-			if (last < node.value.length) parts.push({ type: "text", value: node.value.slice(last) });
+			if (last < node.value.length)
+				parts.push({ type: "text", value: node.value.slice(last) });
 			if (!last) return;
 			parent.children.splice(index, 1, ...parts);
 			return index + parts.length;

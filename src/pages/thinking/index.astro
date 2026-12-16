@@ -1,11 +1,11 @@
 ---
+import { getCollection } from "astro:content";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
 /**
  * 思考专栏首页：50 位思想者 × 2 篇（什么是学习 / 怎么学习），按学派分组。
  * 数据来自 thinking collection（Obsidian 03 thinking 导入）。
  */
 import { url } from "@utils/url-utils";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { getCollection } from "astro:content";
 
 const notes = await getCollection("thinking");
 
@@ -17,7 +17,11 @@ for (const n of notes) {
 	groups.get(school)!.push(n);
 }
 // 每组内按人物名聚合成对（"X-什么是学习" / "X-怎么学习"）
-type Pair = { who: string; what?: (typeof notes)[number]; how?: (typeof notes)[number] };
+type Pair = {
+	who: string;
+	what?: (typeof notes)[number];
+	how?: (typeof notes)[number];
+};
 const pairMap = new Map<string, Map<string, Pair>>();
 for (const [school, list] of groups) {
 	const pairs = new Map<string, Pair>();
@@ -46,21 +50,46 @@ const schoolOrder = [
 	"意识科学",
 ];
 const schools = [...pairMap.keys()].sort((a, b) => {
-	const ia = schoolOrder.indexOf(a), ib = schoolOrder.indexOf(b);
+	const ia = schoolOrder.indexOf(a);
+	const ib = schoolOrder.indexOf(b);
 	return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
 });
 
 const schoolMeta: Record<string, { philosophy: string; action: string }> = {
-	科学巨匠派: { philosophy: "跟问题待得足够久", action: "观察、思想实验、积累" },
-	"计算机与 AI 先驱": { philosophy: "智能与学习是可精确描述的机制", action: "建模、试错、表征" },
-	"AI 科学家": { philosophy: "智能 = 学会如何学习", action: "复现、推导、追问机制" },
-	"AI 建造者": { philosophy: "在真实反馈中长出来", action: "做产品、快速迭代、犯错" },
-	"投资/风险": { philosophy: "避开蠢比追求聪明简单", action: "逆向、能力圈、复利" },
-	企业经营: { philosophy: "向一切强者学，然后行动", action: "对标、复盘、在战争中学" },
+	科学巨匠派: {
+		philosophy: "跟问题待得足够久",
+		action: "观察、思想实验、积累",
+	},
+	"计算机与 AI 先驱": {
+		philosophy: "智能与学习是可精确描述的机制",
+		action: "建模、试错、表征",
+	},
+	"AI 科学家": {
+		philosophy: "智能 = 学会如何学习",
+		action: "复现、推导、追问机制",
+	},
+	"AI 建造者": {
+		philosophy: "在真实反馈中长出来",
+		action: "做产品、快速迭代、犯错",
+	},
+	"投资/风险": {
+		philosophy: "避开蠢比追求聪明简单",
+		action: "逆向、能力圈、复利",
+	},
+	企业经营: {
+		philosophy: "向一切强者学，然后行动",
+		action: "对标、复盘、在战争中学",
+	},
 	"行动/建造": { philosophy: "做出来才算", action: "实践、项目、调查" },
 	"效率/务实": { philosophy: "学习换来选择权", action: "压缩经验、学硬技能" },
-	东方心性派: { philosophy: "知行合一，学为成人", action: "事上磨、时习、自省" },
-	意识科学: { philosophy: "意识是整合/广播/预测的信息结构", action: "深度编码、自动化、利用误差" },
+	东方心性派: {
+		philosophy: "知行合一，学为成人",
+		action: "事上磨、时习、自省",
+	},
+	意识科学: {
+		philosophy: "意识是整合/广播/预测的信息结构",
+		action: "深度编码、自动化、利用误差",
+	},
 };
 
 const total = notes.length;

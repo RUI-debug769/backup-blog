@@ -9,8 +9,11 @@
  */
 
 import { siteConfig } from "@/config/siteConfig";
+
 const isEn = (siteConfig.lang || "").toLowerCase() === "en";
-const T = isEn ? { a: "Thought", b: "Tools", c: "Notes", d: "World" } : { a: "思想", b: "工具", c: "随笔", d: "世界" };
+const T = isEn
+	? { a: "Thought", b: "Tools", c: "Notes", d: "World" }
+	: { a: "思想", b: "工具", c: "随笔", d: "世界" };
 ---
 
 <div class="math-sig" aria-hidden="true">

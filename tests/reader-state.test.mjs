@@ -435,3 +435,56 @@ test("a62bfaa/c20b4ff: report dispatch is gated on push, provider fixtures stay 
 		/fixtures\/browser-posts/,
 	);
 });
+
+test("deployment accepts only successful current main pushes or explicit dispatch", async () => {
+	const { parse } = await import("yaml");
+	const workflow = (name) =>
+		parse(
+			readFileSync(
+				new URL("../.github/workflows/" + name + ".yml", import.meta.url),
+				"utf8",
+			),
+		);
+	const deploy = workflow("deploy");
+	assert.deepEqual(deploy.on, {
+		workflow_run: {
+			workflows: [workflow("ci").name],
+			types: ["completed"],
+			branches: ["main"],
+		},
+		workflow_dispatch: null,
+	});
+	// The guard uses only equality and boolean operators shared with JavaScript.
+	const guard = new Script(deploy.jobs["build-and-deploy"].if);
+	for (const event of ["push", "pull_request", "workflow_dispatch"])
+		for (const conclusion of ["success", "failure", "cancelled", "skipped"])
+			for (const repository of ["owner/blog", "fork/blog"])
+				for (const sha of ["current", "stale"]) {
+					const github = {
+						event_name: "workflow_run",
+						sha: "current",
+						repository: "owner/blog",
+						event: {
+							workflow_run: {
+								event,
+								conclusion,
+								head_sha: sha,
+								head_repository: { full_name: repository },
+							},
+						},
+					};
+					assert.equal(
+						guard.runInNewContext({ github }),
+						event === "push" &&
+							conclusion === "success" &&
+							repository === github.repository &&
+							sha === github.sha,
+					);
+				}
+	assert.equal(
+		guard.runInNewContext({
+			github: { event_name: "workflow_dispatch", event: {} },
+		}),
+		true,
+	);
+});

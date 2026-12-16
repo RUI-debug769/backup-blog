@@ -1,10 +1,10 @@
 ---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
 /**
  * /wiki/：全站知识索引（Karpathy LLM Wiki 的 index.md 概念）。
  * 结构由链接派生：按连接度排序、孤岛页面单独列出、断链作为 lint 报告。
  */
 import { url } from "@utils/url-utils";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { buildWikiGraph } from "@utils/wiki-links";
 
 const graph = await buildWikiGraph();
@@ -21,7 +21,10 @@ const brokenByTarget = new Map<string, number>();
 for (const b of graph.broken) {
 	brokenByTarget.set(b.target, (brokenByTarget.get(b.target) ?? 0) + 1);
 }
-const totalLinks = [...graph.outlinks.values()].reduce((s, a) => s + a.length, 0);
+const totalLinks = [...graph.outlinks.values()].reduce(
+	(s, a) => s + a.length,
+	0,
+);
 ---
 
 <MainGridLayout title="Wiki Index" description="全站知识索引：目录由双链派生" page="wiki">
