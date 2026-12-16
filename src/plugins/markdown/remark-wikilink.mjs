@@ -13,7 +13,7 @@ function getCatalog(isEnglish) {
 	const base = isEnglish ? "/en" : "";
 	if (catalogs.has(base)) return catalogs.get(base);
 	const wiki = new Map();
-	const routes = new Map();
+	const routes = new Map([["/thinking/00 index", `${base}/thinking/`]]);
 	for (const [section, folder] of [
 		["thinking", "thinking"],
 		["posts", isEnglish ? "posts-en" : "posts"],
@@ -52,7 +52,20 @@ function localizeLink(node, routes) {
 	}
 }
 
-const WIKILINK = /\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g;
+// CommonMark leaves the imported essay links with literal spaces in text
+// nodes. Recover only recognized destinations, never images or external URLs.
+const REFERENCE =
+	/\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]|(?<![!\[])\[(?<label>[^\[\]\r\n]+)\]\((?<path>\/thinking\/[^()?#\r\n]+?)\/?(?<suffix>[?#][^()\s]*)?\)/g;
+
+function essayReference(routes, { label, path, suffix = "" }) {
+	if (!path.includes(" ")) return;
+	const href = routes.get(path.toLowerCase());
+	const text = { type: "text", value: label };
+	if (href) return { type: "link", url: href + suffix, children: [text] };
+	// These references point outside the published collection. Keep the
+	// author's label without exposing an unusable local vault path as a URL.
+	if (path.startsWith("/thinking/01 learning/")) return text;
+}
 
 export function remarkWikilink() {
 	return (tree) => {
@@ -72,14 +85,21 @@ export function remarkWikilink() {
 				node.type !== "text" ||
 				!parent ||
 				index == null ||
-				!node.value.includes("[[")
+				!(node.value.includes("[[") || node.value.includes("](/thinking/"))
 			)
 				return;
 			const parts = [];
 			let last = 0;
-			for (const m of node.value.matchAll(WIKILINK)) {
+			for (const m of node.value.matchAll(REFERENCE)) {
+				const essay = m.groups.path && essayReference(routes, m.groups);
+				if (m.groups.path && !essay) continue;
 				if (m.index > last)
 					parts.push({ type: "text", value: node.value.slice(last, m.index) });
+				last = m.index + m[0].length;
+				if (essay) {
+					parts.push(essay);
+					continue;
+				}
 				const target = m[1].trim();
 				const label = (m[2] ?? target).trim();
 				const url = wiki.get(target.toLowerCase());
@@ -98,7 +118,6 @@ export function remarkWikilink() {
 						},
 					},
 				});
-				last = m.index + m[0].length;
 			}
 			if (last < node.value.length)
 				parts.push({ type: "text", value: node.value.slice(last) });

@@ -42,6 +42,16 @@ for (const lang of ["zh_CN", "en"]) {
 				transform(tree);
 				assert.deepEqual(links(tree), [href], file);
 				for (const suffix of ["", "/", "?q=a%2Fb#正文", "/#a"]) {
+					const raw = parser.parse(
+						"[read](/thinking/" + variant + suffix + ")",
+					);
+					transform(raw);
+					transform(raw);
+					assert.deepEqual(
+						links(raw),
+						[href + suffix.replace(/^\//, "")],
+						variant,
+					);
 					const url = "/thinking/" + encodeURIComponent(variant) + suffix;
 					const root = {
 						type: "root",
@@ -71,10 +81,44 @@ test("existing link labels cannot generate a second destination under formatting
 			]) {
 				const { code } = await renderer.render(md);
 				assert.equal(code.match(/<a\b/g)?.length, 1, md);
-				assert.match(code, /href="\/wiki\/">[^]*\[\[.*\]\][^]*<\/a>/, md);
+				assert.match(code, /href="\/wiki\/">[\s\S]*\[\[.*\]\][\s\S]*<\/a>/, md);
 			}
 		}
 	}
+});
+
+test("exported essay references share the same rendered and indexed targets", async () => {
+	const { indexWiki } = await import("../../src/utils/wiki-index.ts");
+	const renderer = await siteMarkdownProcessor.createRenderer({});
+	const ref = "[费曼](/thinking/Richard Feynman-怎么学习/)";
+	const index = "[目录](/thinking/00 INDEX/)";
+	const privateNote =
+		"[笔记](/thinking/01 learning/01 计算机/AI/29 意识的科学理论/)";
+	const body = [
+		ref,
+		index,
+		privateNote,
+		ref,
+		"`" + ref + "`",
+		"!" + ref,
+		"[x](/thinking/Unknown Note/)",
+	].join(" ");
+	const { code } = await renderer.render(body);
+	const id = "richard-feynman-怎么学习";
+	const path = "/thinking/" + encodeURIComponent(id) + "/";
+	assert.equal(code.split(path).length - 1, 2);
+	assert.match(code, /href="(?:\/en)?\/thinking\/">目录<\/a> 笔记 /);
+	assert.doesNotMatch(code, /01 learning/);
+	assert.ok(
+		code.includes("!" + ref) && code.includes("[x](/thinking/Unknown Note/)"),
+	);
+	const graph = indexWiki([
+		{ kind: "thinking", id: "source", body },
+		{ kind: "thinking", id, body: "" },
+	]);
+	assert.deepEqual(graph.outlinks.get("thinking:source"), ["thinking:" + id]);
+	assert.deepEqual(graph.backlinks.get("thinking:" + id), ["thinking:source"]);
+	assert.deepEqual(graph.broken, []);
 });
 
 test("all 512 directed graphs on three entries preserve the exact inverse, ignoring loops and duplicate citations", async () => {

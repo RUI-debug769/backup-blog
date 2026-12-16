@@ -149,6 +149,20 @@ test("opens the localized room directly when motion is reduced", async ({ page }
 });
 
 for (const base of ["", "/en"]) {
+	test(`opens imported titles with spaces and returns to the essay index in ${base || "zh"}`, async ({ page }) => {
+		await page.goto(base + "/thinking/胡适-怎么学习/");
+		const article = page.locator(".thinking-article");
+		const feynman = article.getByRole("link", { name: "Richard Feynman-怎么学习", exact: true });
+		const path = base + "/thinking/" + encodeURIComponent("richard-feynman-怎么学习") + "/";
+		await expect(feynman).toHaveAttribute("href", path);
+		await feynman.click();
+		await expect(article.locator("h1")).toContainText("Richard Feynman");
+		await expect(page).toHaveURL(new URL(path, page.url()).href);
+		await article.getByRole("link", { name: "00 INDEX", exact: true }).first().click();
+		await expect(page.locator(".thinking-people").first()).toBeVisible();
+		await expect(page).toHaveURL(new URL(base + "/thinking/", page.url()).href);
+	});
+
 	test(`follows essay references and old bookmarks in ${base || "zh"}`, async ({ page }) => {
 		await page.goto(base + "/thinking/胡适-怎么学习/");
 		const reference = page.locator(".thinking-article a").filter({hasText: "Dehaene-怎么学习"}).first();
