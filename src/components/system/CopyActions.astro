@@ -1,0 +1,43 @@
+---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+
+const success = i18n(I18nKey.copySuccess);
+const failure = i18n(I18nKey.copyFailed);
+---
+<!-- Clipboard writes must start inside the original gesture, even on a cold load. -->
+<script is:inline define:vars={{ success, failure }}>
+if (!window.__copyActionsBound) {
+	window.__copyActionsBound = true;
+	const notify = (message, icon) => {
+		window.dispatchEvent(new CustomEvent("m3e:snackbar", { detail: { message, icon } }));
+	};
+	document.addEventListener("copy:success", () => notify(success));
+	document.addEventListener("copy:failure", () => notify(failure));
+	document.addEventListener("click", async event => {
+		const button = event.target.closest?.("button");
+		if (!button) return;
+		let text;
+		let status;
+		if (button.id === "copy-post-link") text = location.href;
+		else if (button.hasAttribute("data-feed-copy-btn")) {
+			text = new URL(button.dataset.feedRelativeUrl, location.origin).href;
+		} else if (button.matches("astro-island[ssr] .application .preview button")) {
+			const form = button.closest(".application");
+			const fields = new Map([...form.querySelectorAll("input[data-field]")].map(input =>
+				[input.dataset.field, input.value || input.placeholder]));
+			text = ["site", "url", "owner", "desc", "image", "color"]
+				.map(key => key + ": " + JSON.stringify(fields.get(key))).join("\n");
+			form.querySelector("pre").textContent = text;
+			status = form.querySelector('[role="status"]');
+		} else return;
+		let copied = false;
+		try {
+			await navigator.clipboard.writeText(text);
+			copied = true;
+		} catch {}
+		if (status) status.textContent = copied ? success : failure;
+		else notify(copied ? success : failure, copied ? "material-symbols:link-rounded" : undefined);
+	}, true);
+}
+</script>

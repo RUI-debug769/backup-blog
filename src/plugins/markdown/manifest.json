@@ -723,7 +723,7 @@
 			"styles": ["src/styles/markdown/expressive-code.css"],
 			"runtime": {
 				"mode": "client-enhanced",
-				"modules": ["src/utils/code-copy.ts", "src/utils/code-collapse.ts"],
+				"modules": ["src/utils/code-copy.js", "src/utils/code-collapse.ts"],
 				"network": []
 			},
 			"docs": ["docs/markdown-extensions.md"],

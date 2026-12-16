@@ -78,7 +78,7 @@ async function copy() {
 				<label class:wide={field.name === "url" || field.name === "desc"}>
 					{i18n(field.label)}
 					<span class="control">
-						<input type={field.type} placeholder={examples[field.name]} bind:value={values[field.name]} oninput={() => handleInput(field.name)} />
+						<input data-field={field.name} type={field.type} placeholder={examples[field.name]} bind:value={values[field.name]} oninput={() => handleInput(field.name)} />
 						{#if field.name === "color"}<output>{values.color}</output>{/if}
 					</span>
 				</label>

@@ -25,14 +25,19 @@ export function setupBooksFilter(): void {
 	const countLabel = count.dataset.label ?? "{count}";
 	const singleLabel = count.dataset.labelOne ?? countLabel;
 	const address = new URL(location.href);
-	const filter = (kind: string) =>
-		chips.find(
-			(c) =>
-				c.dataset.kind === kind &&
-				c.dataset.filter === address.searchParams.get(kind),
-		)?.dataset.filter ?? "all";
-	// A reader can type while this route's module is downloading.
-	if (!search.value) search.value = address.searchParams.get("q") ?? "";
+	// An early tap or an explicit clear takes precedence over a shared URL.
+	const filter = (kind: string) => {
+		const options = chips.filter((chip) => chip.dataset.kind === kind);
+		const row = options[0]?.parentElement;
+		const selected = row?.dataset.selection ?? address.searchParams.get(kind);
+		if (row) row.dataset.ready = "true";
+		return (
+			options.find((chip) => chip.dataset.filter === selected)?.dataset
+				.filter ?? "all"
+		);
+	};
+	if (!search.value && !search.dataset.edited)
+		search.value = address.searchParams.get("q") ?? "";
 	const state = {
 		status: filter("status"),
 		genre: filter("genre"),

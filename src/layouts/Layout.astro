@@ -2,6 +2,8 @@
 import { Font } from "astro:assets";
 import Snackbar from "@components/atoms/overlay/Snackbar.svelte";
 import ConfigCarrier from "@components/system/ConfigCarrier.astro";
+import CopyActions from "@components/system/CopyActions.astro";
+import FirstInteraction from "@components/system/FirstInteraction.astro";
 import UmamiRuntime from "@components/system/UmamiRuntime.astro";
 import { resolveAsset } from "@utils/asset-utils";
 import { createDefaultSchemeStyle } from "@utils/theme-utils";
@@ -279,6 +281,8 @@ const isHome = pathsEqual(Astro.url.pathname, homeUrl);
 		data-banner-has-desktop={String(hasDesktopBanner)}
 		data-banner-has-mobile={String(hasMobileBanner)}
 	>
+		<FirstInteraction />
+		<CopyActions />
 		<Live2DWidget />
 		<GrayScott />
 		<Konami />
@@ -339,7 +343,6 @@ const isHome = pathsEqual(Astro.url.pathname, homeUrl);
 import { initLastUpdatedNotices } from "../utils/last-updated-notice";
 import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import { WALLPAPER_MODE_CHANGE_EVENT, BANNER_HEIGHT, BANNER_HEIGHT_EXTEND } from "../constants/constants";
-import { copyPageLink } from "../utils/copy-page-link";
 
 function setClickOutsideToClose(panel: string, ignores: string[]) {
 	document.addEventListener('click', event => {
@@ -368,13 +371,6 @@ function init() {
 }
 init();
 initLastUpdatedNotices();
-
-document.addEventListener("click", async (event) => {
-	const target = event.target;
-	if (!(target instanceof Element) || !target.closest("#copy-post-link")) return;
-
-	void copyPageLink();
-});
 
 const setup = () => {
 	if (!window.swup || window.__shironeNavigationBound) return;

@@ -156,10 +156,6 @@ const posts = allPosts.slice(0, 6);
 </div>
 
 <script>
-	import { showSnackbar } from "@utils/snackbar";
-	import I18nKey from "@i18n/i18nKey";
-	import { i18n } from "@i18n/translation";
-
 	function syncDynamicFeedUrls(): void {
 		if (typeof window === "undefined") return;
 		const currentOrigin = window.location.origin;
@@ -197,23 +193,4 @@ const posts = allPosts.slice(0, 6);
 
 	bindSwupFeedHook();
 	document.addEventListener("swup:enable", bindSwupFeedHook, { once: true });
-
-	document.addEventListener("click", async (event) => {
-		const target = event.target as HTMLElement | null;
-		const btn = target?.closest<HTMLElement>("[data-feed-copy-btn]");
-		if (!btn) return;
-		const relativeUrl = btn.dataset.feedRelativeUrl || "";
-		const feedUrl =
-			btn.dataset.feedUrl || new URL(relativeUrl, window.location.origin).href;
-		if (!feedUrl) return;
-
-		try {
-			await navigator.clipboard.writeText(feedUrl);
-			showSnackbar(i18n(I18nKey.copySuccess), {
-				icon: "material-symbols:link-rounded",
-			});
-		} catch {
-			showSnackbar(i18n(I18nKey.copyFailed));
-		}
-	});
 </script>

@@ -150,7 +150,7 @@ type MarkdownSyntaxSnapshot = {
 | code-tree | trees + code | `code-tree.ts`、复制交互 | 条件 CSS + 选择器动态 JS |
 | collapse-panels | disclosures | 无 | 条件 CSS，原生 `<details>` |
 | content-annotation | inline enhancements | 无 | 条件 CSS，原生 Popover |
-| expressive-code | code | `code-copy.ts`、`code-collapse.ts` | 条件 CSS + 分离的动态 JS |
+| expressive-code | code | `code-copy.js`、`code-collapse.ts` | 条件 CSS + 首屏代码复制内联，动态内容按需加载 |
 | file-tree | disclosures + trees | 无 | 条件 CSS，原生 `<details>` |
 | image-grid | media | Fancybox | 条件 CSS；灯箱等待用户意图 |
 | image-presentation | media | 无 | 条件 CSS，纯 SSR |

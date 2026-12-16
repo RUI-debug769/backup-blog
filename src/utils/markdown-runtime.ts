@@ -49,8 +49,8 @@ const runtimeDescriptors: MarkdownRuntimeDescriptor[] = [
 	{
 		selector: ".copy-btn",
 		initialize: async () => {
-			const { initCodeCopyButtons } = await import("./code-copy");
-			initCodeCopyButtons();
+			if (document.documentElement.dataset.codeCopyBound !== "true")
+				await import("./code-copy.js");
 		},
 	},
 	{

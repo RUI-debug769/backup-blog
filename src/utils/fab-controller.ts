@@ -512,6 +512,7 @@ export function initFabController(): FabController {
 		controllerInstance = new FabController();
 		(window as unknown as { __shironeFab: FabController }).__shironeFab =
 			controllerInstance;
+		document.dispatchEvent(new Event("fab:ready"));
 	} else {
 		controllerInstance.syncPageState();
 	}

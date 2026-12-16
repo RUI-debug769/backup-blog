@@ -402,37 +402,46 @@ test("copies an untitled code block from the toolbar on a phone", async ({ page 
 	})).toBe(true);
 });
 
+async function beforeModules(page: import("@playwright/test").Page, path: string, interact: () => Promise<void>) {
+	const errors: string[] = [];
+	page.on("pageerror", error => errors.push(error.message));
+	let release!: () => void;
+	const pending = new Promise<void>((resolve) => { release = resolve; });
+	let held = 0;
+	await page.route("**/*", async (route) => {
+		if (route.request().resourceType() === "script") {
+			held++;
+			await pending;
+		}
+		await route.fallback();
+	});
+	try {
+		await page.goto(path, { waitUntil: "commit" });
+		await interact();
+		expect(held).toBeGreaterThan(0);
+	} finally {
+		release();
+	}
+	await page.waitForFunction(() => !!window.swup);
+	expect(errors).toEqual([]);
+}
+
 test.describe("first mobile Wiki visit", () => {
 	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
 	for (const base of ["", "/en"]) {
 		test(`first tap opens navigation before modules load in ${base || "zh"}`, async ({ page }) => {
-			let release!: () => void;
-			const pending = new Promise<void>((resolve) => { release = resolve; });
-			let held = 0;
-			await page.route("**/*", async (route) => {
-				if (route.request().resourceType() === "script") {
-					held++;
-					await pending;
-				}
-				await route.fallback();
-			});
 			const button = page.locator("#nav-drawer-switch");
 			const panel = page.locator(".site-drawer__panel");
 			const books = panel.locator(`a[href="${base}/books/"]`);
-			try {
-				await page.goto(base + "/wiki/", { waitUntil: "commit" });
+			await beforeModules(page, base + "/wiki/", async () => {
 				await button.tap();
 				await expect(panel).toBeVisible();
-				expect(held).toBeGreaterThan(0);
 				expect(await page.evaluate(() => !!window.swup)).toBe(false);
 				await expect(button).toHaveAttribute("aria-expanded", "true");
 				await panel.getByRole("button", { name: base ? /Life/ : /生活/ }).tap();
 				await expect(books).toBeVisible();
-			} finally {
-				release();
-			}
-			await page.waitForFunction(() => !!window.swup);
+			});
 			await expect(books).toBeVisible();
 			await books.tap();
 			await expect(page.locator("#books-search")).toBeVisible();
@@ -443,6 +452,169 @@ test.describe("first mobile Wiki visit", () => {
 			await page.keyboard.press("Escape");
 			await expect(panel).toBeHidden();
 			await expect(button).toBeFocused();
+		});
+	}
+});
+
+test.describe("mobile cold start", () => {
+	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+	for (const base of ["", "/en"]) {
+		const lang = base || "zh";
+		test(`opens settings once, then closes on the next tap in ${lang}`, async ({ page }) => {
+			const settings = page.locator("#display-settings-switch");
+			const panel = page.locator("#display-setting");
+			await beforeModules(page, base + "/about/", () => settings.tap());
+			await expect(panel).not.toHaveClass(/float-panel-closed/);
+			await expect(panel).toBeVisible();
+			await settings.tap();
+			await expect(panel).toHaveClass(/float-panel-closed/);
+		});
+
+		test(`respects the last shelf filter and an explicitly cleared query in ${lang}`, async ({ page }) => {
+			const status = page.locator('.books-chip[data-filter="reading"]');
+			const search = page.locator("#books-search");
+			await beforeModules(page, base + "/books/?q=old", async () => {
+				await search.fill("new");
+				await search.fill("");
+				await page.locator('.books-chip[data-filter="completed"]').tap();
+				await status.tap();
+			});
+			await expect(status).toHaveAttribute("aria-pressed", "true");
+			await expect(search).toHaveValue("");
+			await expect(page).toHaveURL(/\/books\/\?status=reading$/);
+			await expect(page.locator('#books-grid .book-card[data-status="reading"]').first()).toBeVisible();
+		});
+
+		for (const route of ["projects", "friends", "anime", "moments", "albums"]) {
+			test(`keeps the first search in ${lang}/${route}`, async ({ page }) => {
+				const search = page.locator('#swup-container astro-island input[type="search"]');
+				await beforeModules(page, base + "/" + route + "/?q=initial", async () => {
+					await search.fill("changed");
+					await search.fill("coldstart");
+				});
+				await expect(page).toHaveURL(/[?&]q=coldstart(?:&|$)/);
+				await expect(search).toHaveValue("coldstart");
+				await expect(page.locator("#swup-container :is(.catalog__empty, .friend-section__empty, .album-section__empty, .anime-section__empty, .moment-section__empty)")).toBeVisible();
+			});
+		}
+
+		test(`switches archive grouping in ${lang}`, async ({ page }) => {
+			const label = page.locator('.archive-panel label:has(input[value="tag"])');
+			await beforeModules(page, base + "/archive/", () => label.tap());
+			await expect(label).toHaveClass(/selected/);
+			await expect(page.locator(".m3-blog-archive__header").first()).not.toContainText("2026");
+		});
+
+		test(`keeps the gallery filter in ${lang}`, async ({ page }) => {
+			const chip = page.locator(".album-section .m3-chip").first();
+			await beforeModules(page, base + "/albums/", () => chip.tap());
+			await expect(chip).toHaveAttribute("aria-pressed", "true");
+			await expect(page).toHaveURL(/albumTag=meta/);
+		});
+
+		test(`changes anime layout in ${lang}`, async ({ page }) => {
+			const list = page.locator(".anime-section__layout-btn").last();
+			await beforeModules(page, base + "/anime/", () => list.tap());
+			await expect(list).toHaveAttribute("aria-pressed", "true");
+		});
+
+		test(`cancels pending settings on a second tap in ${lang}`, async ({ page }) => {
+			const settings = page.locator("#display-settings-switch");
+			await beforeModules(page, base + "/wiki/", async () => {
+				await settings.tap();
+				await settings.tap();
+			});
+			await expect(page.locator("#display-setting")).toHaveClass(/float-panel-closed/);
+			await expect(settings).not.toHaveAttribute("aria-busy", "true");
+		});
+
+		test(`opens the first photo in ${lang}`, async ({ page }) => {
+			await beforeModules(page, base + "/albums/rebuilding/", () => page.locator(".album-gallery__item").first().tap());
+			await expect(page.locator(".fancybox__container")).toBeVisible();
+		});
+
+		test(`handles article copy and share in ${lang}`, async ({ page, context }) => {
+			await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+			const read = () => page.evaluate(() => navigator.clipboard.readText());
+			await beforeModules(page, base + translatedPost, async () => {
+				await page.locator("#copy-post-link").tap();
+				expect(await read()).toBe(page.url());
+				const frame = page.locator(".expressive-code figure.frame").first();
+				await frame.locator(".copy-btn").tap();
+				const lines = await frame.locator("pre code .code:not(summary *)").allTextContents();
+				expect(await read()).toBe(lines.map(line => line === "\n" ? "" : line).join("\n"));
+				await page.locator("[data-article-share] button").tap();
+			});
+			await expect(page.locator("dialog.m3-dialog[open]")).toBeVisible();
+		});
+
+		test(`preserves a link application and its first copy in ${lang}`, async ({ page, context }) => {
+			await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+			const form = page.locator(".application");
+			await beforeModules(page, base + "/friends/", async () => {
+				await form.locator('[data-field="site"]').fill("Early tap");
+				await form.locator('[data-field="url"]').fill("https://example.org/");
+				await form.locator("button").tap();
+				expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('site: "Early tap"');
+			});
+			await expect(form.locator("pre")).toContainText('url: "https://example.org/"');
+			await expect(form.locator('[data-field="site"]')).toHaveValue("Early tap");
+		});
+
+		test(`closes the notice and edits pagination immediately in ${lang}`, async ({ page }) => {
+			await beforeModules(page, base + "/2/", async () => {
+				const close = page.locator(".announcement-close-btn:visible").first();
+				await close.tap();
+				await expect(close).toHaveCount(0);
+				await page.locator(".m3-blog-pagination__jump").tap();
+				await expect(page.locator(".m3-blog-pagination__jump-input")).toBeFocused();
+				await page.keyboard.press("Escape");
+				await expect(page.locator(".m3-blog-pagination__jump")).toBeVisible();
+			});
+			await expect(page.locator(".announcement-close-btn:visible")).toHaveCount(0);
+		});
+
+		test(`keeps the first mute request until the player is ready in ${lang}`, async ({ page }) => {
+			const mute = page.locator("[data-music-player] button[aria-pressed]").first();
+			await beforeModules(page, base + "/about/", () => mute.tap({timeout: 3500}));
+			await expect(mute).toHaveAttribute("aria-pressed", "true");
+		});
+
+		test(`opens the mobile contents panel in ${lang}`, async ({ page }) => {
+			const panel = page.locator("#floating-toc-panel");
+			await beforeModules(page, base + translatedPost, () => page.locator("#fab-toc-btn button").tap());
+			await expect(panel).toHaveClass(/is-open/);
+			await panel.locator("#floating-toc-close-btn").tap();
+			await expect(panel).not.toHaveClass(/is-open/);
+		});
+
+		for (const feed of ["rss", "atom"]) {
+			test(`copies the ${lang}/${feed} URL within the first gesture`, async ({ page, context }) => {
+				await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+				await beforeModules(page, base + "/" + feed + "/", async () => {
+					await page.locator("[data-feed-copy-btn]").tap();
+					expect(await page.evaluate(() => navigator.clipboard.readText()))
+						.toBe(new URL(base + "/" + feed + ".xml", page.url()).href);
+				});
+			});
+		}
+
+		test(`keeps settings closed on navigation and handles the next page in ${lang}`, async ({ page }) => {
+			const settings = page.locator("#display-settings-switch");
+			const menu = page.locator("#nav-drawer-switch");
+			await beforeModules(page, base + "/about/", async () => {
+				await settings.tap();
+				await menu.tap();
+			});
+			await expect(page.locator("#display-setting")).toHaveClass(/float-panel-closed/);
+			await page.locator('.site-drawer__panel [data-drawer-key="friends"]').tap();
+			await expect(page.locator("#swup-container .friend-section")).toBeVisible();
+			await expect(page.locator(".site-drawer__panel")).toBeHidden();
+			await settings.tap();
+			await expect(page.locator("#display-setting")).not.toHaveClass(/float-panel-closed/);
+			await settings.tap();
+			await expect(page.locator("#display-setting")).toHaveClass(/float-panel-closed/);
 		});
 	}
 });

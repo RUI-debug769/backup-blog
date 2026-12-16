@@ -140,6 +140,10 @@ onMount(() => {
 		unsubscribe = runtime.subscribe((next) => {
 			snapshot = next;
 		});
+		if (playerEl) {
+			playerEl.dataset.ready = "true";
+			playerEl.dispatchEvent(new Event("music:ready"));
+		}
 		// preload: "metadata" —— 组件进入视口时预取歌单元数据（仅元信息，不预取音频）。
 		// 未配置/配置 "none" 时保持按需：等用户播放或展开播放列表才请求。
 		if (

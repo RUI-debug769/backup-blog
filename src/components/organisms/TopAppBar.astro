@@ -137,16 +137,6 @@ function isActive(link: (typeof links)[number]): boolean {
 	}
 
 	function loadTopAppBar() {
-		const settingBtn = document.getElementById("display-settings-switch");
-		if (settingBtn) {
-			settingBtn.onclick = () => {
-				const settingPanel = document.getElementById("display-setting");
-				if (settingPanel) {
-					settingPanel.classList.toggle("float-panel-closed");
-				}
-			};
-		}
-
 		syncTopAppBarNavigation();
 		document.querySelectorAll<HTMLElement>("[data-nav-key]").forEach((link) => {
 			link.onclick = () => {

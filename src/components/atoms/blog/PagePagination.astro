@@ -77,6 +77,62 @@ const jumpFirst = buildUrl(1);
 const pageLabel = (p: number) => labels.page.replace("{page}", String(p));
 ---
 
+<script is:inline>
+if (!window.__pageJumpBound) {
+	window.__pageJumpBound = true;
+	// 移动端页码跳转：点击「当前 / 总页」徽标原地变输入框，
+	// Enter 跳转（第 1 页用 data-href-first，其余替换模板占位符）、
+	// Esc / 失焦 / 非法输入还原徽标。
+	// 事件委托挂在 document 上：分页器在 Swup 容器内，导航替换 DOM 后委托依然有效。
+	document.addEventListener("click", (event) => {
+		const btn = event.target.closest(
+			".m3-blog-pagination__jump",
+		);
+		if (!btn) return;
+
+		const current = btn.dataset.current || "1";
+		const total = Number(btn.dataset.total || "1");
+		const template = btn.dataset.hrefTemplate || "";
+		const first = btn.dataset.hrefFirst || "/";
+		const btnLabel = btn.getAttribute("aria-label") || "";
+
+		const input = document.createElement("input");
+		input.type = "text";
+		input.inputMode = "numeric";
+		input.maxLength = String(total).length;
+		input.value = current;
+		input.className = "m3-blog-pagination__jump-input";
+		input.setAttribute("aria-label", btnLabel);
+
+		const restore = () => {
+			// Replacing a focused input synchronously fires blur on some phones.
+			input.removeEventListener("blur", restore);
+			if (input.parentElement) input.replaceWith(btn);
+		};
+
+		btn.replaceWith(input);
+		input.focus();
+		input.select();
+
+		const commit = () => {
+			const n = Number.parseInt(input.value, 10);
+			if (!Number.isInteger(n) || n < 1 || n > total) {
+				restore();
+				return;
+			}
+			window.location.href =
+				n === 1 ? first : template.replace("{page}", String(n));
+		};
+
+		input.addEventListener("keydown", (event) => {
+			if (event.key === "Enter") commit();
+			if (event.key === "Escape") restore();
+		});
+		input.addEventListener("blur", restore);
+	});
+}
+</script>
+
 <div class:list={["m3-blog-pagination", className]} style={style}>
 	<!-- 移动端简化版：prev + 当前/总页（点击跳转）+ next -->
 	<div class="m3-blog-pagination__mobile">
@@ -299,56 +355,3 @@ const pageLabel = (p: number) => labels.page.replace("{page}", String(p));
 			width: 1.25rem
 			height: 1.25rem
 </style>
-
-<script>
-	// 移动端页码跳转：点击「当前 / 总页」徽标原地变输入框，
-	// Enter 跳转（第 1 页用 data-href-first，其余替换模板占位符）、
-	// Esc / 失焦 / 非法输入还原徽标。
-	// 事件委托挂在 document 上：分页器在 Swup 容器内，导航替换 DOM 后委托依然有效。
-	document.addEventListener("click", (event) => {
-		const btn = (event.target as HTMLElement | null)?.closest<HTMLElement>(
-			".m3-blog-pagination__jump",
-		);
-		if (!btn) return;
-
-		const current = btn.dataset.current || "1";
-		const total = Number(btn.dataset.total || "1");
-		const template = btn.dataset.hrefTemplate || "";
-		const first = btn.dataset.hrefFirst || "/";
-		const btnLabel = btn.getAttribute("aria-label") || "";
-
-		const input = document.createElement("input");
-		input.type = "text";
-		input.inputMode = "numeric";
-		input.maxLength = String(total).length;
-		input.value = current;
-		input.className = "m3-blog-pagination__jump-input";
-		input.setAttribute("aria-label", btnLabel);
-
-		const restore = () => {
-			if (input.parentElement) {
-				input.replaceWith(btn);
-			}
-		};
-
-		btn.replaceWith(input);
-		input.focus();
-		input.select();
-
-		const commit = () => {
-			const n = Number.parseInt(input.value, 10);
-			if (!Number.isInteger(n) || n < 1 || n > total) {
-				restore();
-				return;
-			}
-			window.location.href =
-				n === 1 ? first : template.replace("{page}", String(n));
-		};
-
-		input.addEventListener("keydown", (event) => {
-			if (event.key === "Enter") commit();
-			if (event.key === "Escape") restore();
-		});
-		input.addEventListener("blur", restore);
-	});
-</script>

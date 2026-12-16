@@ -1,0 +1,117 @@
+<!-- Install before the first controls are parsed. Swup keeps this document listener. -->
+<script is:inline>
+(() => {
+	if (window.__firstInteractionBound) return;
+	window.__firstInteractionBound = true;
+
+	// Only local controls opt in. Never replay links, submissions or clipboard writes.
+	const controls = [
+		".m3-chip", ".group-tabs button", ".anime-section__layout-btn",
+		".m3-blog-archive__header",
+		".album-gallery__item", "[data-article-share] button", ".m3-calendar button",
+	].join(",");
+	const pending = new WeakMap();
+	let visit = 0;
+	let settings;
+	function clearSettings() {
+		settings?.removeAttribute("aria-busy");
+		settings = undefined;
+	}
+	function cancel() {
+		visit++;
+		clearSettings();
+	}
+	window.addEventListener("pagehide", cancel);
+	document.addEventListener("swup:visit:start", cancel);
+	document.addEventListener("keydown", event => {
+		if (event.key === "Escape") clearSettings();
+	});
+
+	function remember(owner, target, value) {
+		let state = pending.get(owner);
+		if (!state || state.visit !== visit) {
+			state = { visit, fields: new Map(), clicks: [] };
+			pending.set(owner, state);
+		}
+		if (value !== undefined) state.fields.set(target, value);
+		else if (state.clicks.length < 16) state.clicks.push(target);
+	}
+	function flush(owner) {
+		const state = pending.get(owner);
+		if (!state) return;
+		pending.delete(owner);
+		if (visit !== state.visit || !owner.isConnected) return;
+		for (const [field, value] of state.fields) {
+			if (!owner.contains(field)) continue;
+			field.value = value;
+			field.dispatchEvent(new Event("input", { bubbles: true }));
+			if (field.type === "range") field.dispatchEvent(new Event("change", { bubbles: true }));
+		}
+		for (const button of state.clicks) {
+			if (visit === state.visit && owner.isConnected && owner.contains(button)) button.click();
+		}
+	}
+	document.addEventListener("astro:hydrate", event => {
+		if (settings && event.target.querySelector("#display-setting")) {
+			if (settings.isConnected) document.getElementById("display-setting").classList.remove("float-panel-closed");
+			clearSettings();
+		}
+		flush(event.target);
+	}, true);
+	document.addEventListener("music:ready", event => flush(event.target), true);
+	document.addEventListener("fab:ready", () => flush(document.getElementById("floating-controls")));
+
+	document.addEventListener("input", ({ target }) => {
+		if (!(target instanceof HTMLInputElement)) return;
+		if (target.id === "books-search") {
+			target.dataset.edited = "true";
+			return;
+		}
+		const player = target.closest("[data-music-player]");
+		if (player) {
+			if (!player.hasAttribute("data-ready")) remember(player, target, target.value);
+			return;
+		}
+		const island = target.closest("astro-island[ssr]");
+		if (island && target.matches('input[type="search"], .application input')) {
+			remember(island, target, target.value);
+		}
+	}, true);
+
+	document.addEventListener("click", event => {
+		if (!(event.target instanceof Element)) return;
+		const button = event.target.closest("button");
+		if (button?.id === "display-settings-switch") {
+			const panel = document.getElementById("display-setting");
+			if (panel) panel.classList.toggle("float-panel-closed");
+			else if (settings) clearSettings();
+			else {
+				settings = button;
+				button.setAttribute("aria-busy", "true");
+			}
+			return;
+		}
+		clearSettings();
+		if (!button || button.disabled || event.defaultPrevented) return;
+		if (button.matches(".books-chip")) {
+			const row = button.parentElement;
+			if (row.hasAttribute("data-ready")) return;
+			for (const chip of row.querySelectorAll(".books-chip")) {
+				chip.classList.toggle("is-active", chip === button);
+				chip.setAttribute("aria-pressed", String(chip === button));
+			}
+			row.dataset.selection = button.dataset.filter;
+			return;
+		}
+		const player = button.closest("[data-music-player]");
+		const fab = button.closest("#floating-controls");
+		const owner = player ? (!player.hasAttribute("data-ready") && player)
+			: fab ? (!window.__shironeFab && fab)
+			: button.matches(controls) && button.closest("astro-island[ssr]");
+		if (!owner) return;
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		remember(owner, button);
+	}, true);
+})();
+</script>

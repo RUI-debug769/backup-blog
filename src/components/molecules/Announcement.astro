@@ -23,6 +23,22 @@ const isExternal =
 const closeDuration = Number(config.closeDuration ?? 86400);
 ---
 
+<script is:inline>
+	window.closeAnnouncement = function () {
+		const widgetLayouts = document.querySelectorAll(
+			'widget-layout[data-id="announcement"]',
+		);
+		if (widgetLayouts.length > 0) {
+			widgetLayouts.forEach((widget) => {
+				const container = widget.closest(".sidebar-widget") || widget;
+				container.style.display = "none";
+			});
+			localStorage.setItem("announcementClosed", "true");
+			localStorage.setItem("announcementClosedTime", Date.now().toString());
+		}
+	};
+</script>
+
 <!-- 组件显示由 sidebarConfig 统一控制，有内容时渲染 -->
 {contentText && (
 	<WidgetLayout
@@ -151,20 +167,6 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 		return elapsedSeconds > durationSeconds;
 	}
 
-	function closeAnnouncement() {
-		const widgetLayouts = document.querySelectorAll<HTMLElement>(
-			'widget-layout[data-id="announcement"]',
-		);
-		if (widgetLayouts.length > 0) {
-			widgetLayouts.forEach((widget) => {
-				const container = widget.closest<HTMLElement>(".sidebar-widget") || widget;
-				container.style.display = "none";
-			});
-			localStorage.setItem(STORAGE_KEY_CLOSED, "true");
-			localStorage.setItem(STORAGE_KEY_TIME, Date.now().toString());
-		}
-	}
-
 	function checkAnnouncementClosed() {
 		const widgetLayouts = document.querySelectorAll<HTMLElement>(
 			'widget-layout[data-id="announcement"]',
@@ -210,9 +212,7 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 	document.addEventListener("swup:content:replace", checkAnnouncementClosed);
 
 	const globalObj = window as unknown as {
-		closeAnnouncement: () => void;
 		checkAnnouncementClosed: () => void;
 	};
-	globalObj.closeAnnouncement = closeAnnouncement;
 	globalObj.checkAnnouncementClosed = checkAnnouncementClosed;
 </script>
