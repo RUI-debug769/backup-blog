@@ -1,0 +1,289 @@
+---
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import {
+	type ResolvedNavBarLink,
+	resolveNavBarLinks,
+	resolvePageKey,
+} from "@utils/nav-utils";
+import { url } from "@utils/url-utils";
+import { siteConfig } from "@/config";
+import { navBarConfig } from "@/config/navBarConfig";
+
+const active = resolvePageKey(Astro.url);
+const items = resolveNavBarLinks(navBarConfig.links);
+const selected = (item: ResolvedNavBarLink) =>
+	Boolean(active && item.pageKey === active);
+function linkProps(item: ResolvedNavBarLink) {
+	return {
+		href: item.url && !item.external ? url(item.url) : item.url,
+		target: item.external ? "_blank" : undefined,
+		rel: item.external ? "noopener noreferrer" : undefined,
+		"data-drawer-key": item.pageKey,
+		"aria-current": selected(item) ? ("page" as const) : undefined,
+	};
+}
+---
+
+<dialog id="site-drawer" class="site-drawer" aria-modal="true" aria-label={siteConfig.title}>
+	<div class="site-drawer__scrim" aria-hidden="true"></div>
+	<div class="site-drawer__panel">
+		<div class="site-drawer__brand">
+			<div class="site-drawer__title">{siteConfig.title}</div>
+			<div class="site-drawer__subtitle">{siteConfig.subtitle}</div>
+		</div>
+		<nav class="site-drawer__nav" aria-label={i18n(I18nKey.navigation)}>
+			{items.map(item => item.children ? (
+				<div class="site-drawer__group">
+					<button type="button" class="site-drawer__group-head" aria-expanded={item.children.some(selected)}>
+						{item.icon && <span class="site-drawer__group-icon" aria-hidden="true"><Icon icon={item.icon} /></span>}
+						<span class="site-drawer__group-label">{item.name}</span>
+						<span class="site-drawer__group-arrow" aria-hidden="true"><Icon icon="material-symbols:keyboard-arrow-down" /></span>
+					</button>
+					<div class="site-drawer__group-body">
+						{item.children.map(child => child.url && (
+							<a class="site-drawer__item site-drawer__item--child" {...linkProps(child)}>
+								{child.icon && <span class="site-drawer__item-icon" aria-hidden="true"><Icon icon={child.icon} /></span>}
+								<span class="site-drawer__item-label">{child.name}</span>
+							</a>
+						))}
+					</div>
+				</div>
+			) : item.url && (
+				<a class="site-drawer__item" {...linkProps(item)}>
+					{item.icon && <span class="site-drawer__item-icon" aria-hidden="true"><Icon icon={item.icon} /></span>}
+					<span class="site-drawer__item-label">{item.name}</span>
+				</a>
+			))}
+		</nav>
+	</div>
+</dialog>
+
+<!-- Install before the trigger is parsed. Navigation works while modules are still downloading. -->
+<script is:inline>
+(() => {
+	const drawer = document.getElementById("site-drawer");
+	const trigger = () => document.getElementById("nav-drawer-switch");
+	function toggle() {
+		if (drawer.open) drawer.close();
+		else drawer.showModal();
+		trigger()?.setAttribute("aria-expanded", String(drawer.open));
+	}
+	document.addEventListener("site-drawer:toggle", toggle);
+	document.addEventListener("click", event => {
+		if (event.target instanceof Element && event.target.closest("#nav-drawer-switch")) toggle();
+	});
+	drawer.addEventListener("close", () => {
+		if (!drawer.open) trigger()?.setAttribute("aria-expanded", "false");
+	});
+	drawer.addEventListener("click", event => {
+		const group = event.target.closest("button");
+		if (group) {
+			group.setAttribute("aria-expanded", String(group.getAttribute("aria-expanded") !== "true"));
+			return;
+		}
+		const link = event.target.closest("a");
+		if (!link && !event.target.closest(".site-drawer__scrim")) return;
+		drawer.close();
+		if (link && link.target !== "_blank" && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+			document.addEventListener("swup:page:view", () => {
+				document.getElementById("swup-container")?.focus({ preventScroll: true });
+			}, { once: true });
+		} else trigger()?.focus({ preventScroll: true });
+	});
+	drawer.addEventListener("keydown", event => {
+		if (event.key === "Escape") {
+			event.preventDefault();
+			drawer.close();
+			trigger()?.focus({ preventScroll: true });
+		}
+		if (event.key !== "Tab") return;
+		const items = Array.from(drawer.querySelectorAll("a,button")).filter(el => el.getClientRects().length);
+		const first = items[0], last = items.at(-1);
+		if (document.activeElement === (event.shiftKey ? first : last)) {
+			event.preventDefault();
+			(event.shiftKey ? last : first)?.focus();
+		}
+	});
+})();
+</script>
+
+<style lang="stylus">
+.site-drawer
+	position: fixed
+	inset: 0
+	padding: 0
+	margin: 0
+	border: none
+	width: 100%
+	height: 100%
+	max-width: none
+	max-height: none
+	background: transparent
+
+	&::backdrop
+		background: transparent
+
+	&__scrim
+		position: absolute
+		inset: 0
+		background: unquote("color-mix(in oklab, var(--scrim, #000) 32%, transparent)")
+		opacity: 0
+		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard)
+
+	&[open] &__scrim
+		opacity: 1
+
+	/* 面板：360dp 宽、surface-container-low、右侧 16dp 大圆角，左侧滑入 */
+	&__panel
+		position: absolute
+		top: 0
+		bottom: 0
+		left: 0
+		display: flex
+		flex-direction: column
+		width: 360px
+		max-width: 85vw
+		box-sizing: border-box
+		background: var(--surface-container-low)
+		color: var(--on-surface)
+		border-radius: 0 var(--shape-corner-l) var(--shape-corner-l) 0
+		transform: translateX(-100%)
+		transition: transform var(--m3e-duration-long) var(--m3e-easing-emphasized-decelerate)
+
+	&[open] &__panel
+		transform: translateX(0)
+
+	&__brand
+		padding: var(--m3e-space-5) var(--shape-corner-xl) var(--m3e-space-3)
+		flex: none
+
+	&__title
+		font: var(--m3e-type-title-large)
+		color: var(--on-surface)
+
+	&__subtitle
+		margin-top: var(--m3e-space-1)
+		font: var(--m3e-type-body-medium)
+		color: var(--on-surface-variant)
+
+	&__nav
+		flex: 1
+		overflow-y: auto
+		padding: var(--m3e-space-2) var(--m3e-space-3) var(--m3e-space-4)
+
+	/* 一级/子项：全宽 56dp，选中整项 secondary-container 全圆 pill */
+	&__item
+		display: flex
+		align-items: center
+		gap: var(--m3e-space-3)
+		width: 100%
+		min-height: 56px
+		box-sizing: border-box
+		padding: 0 var(--m3e-space-4)
+		border-radius: var(--shape-corner-full)
+		color: var(--on-surface-variant)
+		text-decoration: none
+		cursor: pointer
+		transition:
+			background-color var(--m3e-duration-short) var(--m3e-easing-standard),
+			color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+		&:hover
+			background: unquote("color-mix(in oklab, var(--on-surface) 8%, transparent)")
+
+		&:focus-visible
+			outline: 2px solid var(--secondary)
+			outline-offset: -2px
+
+		&[aria-current="page"]
+			background: var(--secondary-container)
+			color: var(--on-secondary-container)
+			&:hover
+				background: var(--secondary-container)
+
+		&--child
+			min-height: 48px
+			padding-left: var(--m3e-space-8)
+
+	&__item-icon
+		display: flex
+		flex: none
+		color: var(--on-surface-variant)
+		> :global(svg)
+			width: 1.5rem
+			height: 1.5rem
+
+	&__item[aria-current="page"] &__item-icon
+		color: var(--on-secondary-container)
+
+	&__item-label
+		flex: 1
+		min-width: 0
+		font: var(--m3e-type-label-large)
+		white-space: nowrap
+		overflow: hidden
+		text-overflow: ellipsis
+
+	&__item--child &__item-label
+		font: var(--m3e-type-body-medium)
+
+	/* 分组头部 */
+	&__group
+		margin-top: 4px
+
+	&__group-head
+		display: flex
+		align-items: center
+		gap: 12px
+		width: 100%
+		min-height: 56px
+		box-sizing: border-box
+		padding: 0 16px
+		border: none
+		border-radius: var(--shape-corner-full)
+		background: none
+		color: var(--on-surface-variant)
+		cursor: pointer
+		transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard)
+		&:hover
+			background: unquote("color-mix(in oklab, var(--on-surface) 8%, transparent)")
+		&:focus-visible
+			outline: 2px solid var(--secondary)
+			outline-offset: -2px
+
+	&__group:has([aria-current="page"]) &__group-head
+		background: var(--secondary-container)
+		color: var(--on-secondary-container)
+
+	&__group-icon
+		display: flex
+		flex: none
+		> :global(svg)
+			width: 1.5rem
+			height: 1.5rem
+
+	&__group-label
+		flex: 1
+		text-align: left
+		font: var(--m3e-type-label-large)
+		color: var(--on-surface-variant)
+
+	&__group-arrow
+		display: flex
+		flex: none
+		transition: transform var(--m3e-duration-short) var(--m3e-easing-standard)
+		> :global(svg)
+			width: 1.25rem
+			height: 1.25rem
+
+	&__group-head[aria-expanded="true"] &__group-arrow
+		transform: rotate(180deg)
+
+	&__group-head[aria-expanded="false"] + &__group-body
+		display: none
+
+	&__group-body
+		padding: 4px 0 8px
+</style>

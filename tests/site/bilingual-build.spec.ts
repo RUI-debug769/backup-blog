@@ -401,3 +401,48 @@ test("copies an untitled code block from the toolbar on a phone", async ({ page 
 			&& Math.abs(icon.x + icon.width / 2 - bounds.x - bounds.width / 2) < 2;
 	})).toBe(true);
 });
+
+test.describe("first mobile Wiki visit", () => {
+	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+	for (const base of ["", "/en"]) {
+		test(`first tap opens navigation before modules load in ${base || "zh"}`, async ({ page }) => {
+			let release!: () => void;
+			const pending = new Promise<void>((resolve) => { release = resolve; });
+			let held = 0;
+			await page.route("**/*", async (route) => {
+				if (route.request().resourceType() === "script") {
+					held++;
+					await pending;
+				}
+				await route.fallback();
+			});
+			const button = page.locator("#nav-drawer-switch");
+			const panel = page.locator(".site-drawer__panel");
+			const books = panel.locator(`a[href="${base}/books/"]`);
+			try {
+				await page.goto(base + "/wiki/", { waitUntil: "commit" });
+				await button.tap();
+				await expect(panel).toBeVisible();
+				expect(held).toBeGreaterThan(0);
+				expect(await page.evaluate(() => !!window.swup)).toBe(false);
+				await expect(button).toHaveAttribute("aria-expanded", "true");
+				await panel.getByRole("button", { name: base ? /Life/ : /生活/ }).tap();
+				await expect(books).toBeVisible();
+			} finally {
+				release();
+			}
+			await page.waitForFunction(() => !!window.swup);
+			await expect(books).toBeVisible();
+			await books.tap();
+			await expect(page.locator("#books-search")).toBeVisible();
+			await expect(panel).toBeHidden();
+			await expect(button).toHaveAttribute("aria-expanded", "false");
+			await button.tap();
+			await expect(books).toHaveAttribute("aria-current", "page");
+			await page.keyboard.press("Escape");
+			await expect(panel).toBeHidden();
+			await expect(button).toBeFocused();
+		});
+	}
+});

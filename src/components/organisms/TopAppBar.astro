@@ -5,7 +5,7 @@ import LanguageSwitch from "@components/atoms/navigation/LanguageSwitch.astro";
  * M3 Top App Bar — 全站顶栏（替代 Fuwari 卡片式 Navbar）。
  * fixed 全宽、surface 底色 + 底部细分隔线；左侧菜单按钮（开全端导航抽屉）、
  * 站点标题（回首页）、右侧搜索/显示设置/主题切换。
- * 菜单按钮点击派发 site-drawer:toggle 事件，由 SiteNavigationDrawer 监听开合。
+ * 移动菜单由首屏内联的 SiteNavigationDrawer 处理。
  */
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
@@ -42,7 +42,7 @@ function isActive(link: (typeof links)[number]): boolean {
 	]}
 >
 	<div class="relative max-w-[var(--page-width)] mx-auto h-16 px-3 md:px-5 flex items-center gap-1">
-		<IconButton id="nav-drawer-switch" label={i18n(I18nKey.navigation)} class="shrink-0 lg:!hidden">
+		<IconButton id="nav-drawer-switch" ariaControls="site-drawer" ariaExpanded={false} label={i18n(I18nKey.navigation)} class="shrink-0 lg:!hidden">
 			<Icon icon="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
 		</IconButton>
 		<a
@@ -108,6 +108,12 @@ function isActive(link: (typeof links)[number]): boolean {
 	}
 
 	function setTopAppBarNavigation(pageKey: string) {
+		document.querySelectorAll<HTMLElement>("[data-drawer-key]").forEach((link) => {
+			if (pageKey && link.dataset.drawerKey === pageKey) {
+				link.setAttribute("aria-current", "page");
+				link.closest(".site-drawer__group")?.querySelector("button")?.setAttribute("aria-expanded", "true");
+			} else link.removeAttribute("aria-current");
+		});
 		document.querySelectorAll<HTMLElement>("[data-nav-key]").forEach((link) => {
 			const active = (link.dataset.navKey || "") === pageKey;
 			link.classList.toggle("top-app-bar__nav-link--active", active);
@@ -131,13 +137,6 @@ function isActive(link: (typeof links)[number]): boolean {
 	}
 
 	function loadTopAppBar() {
-		const drawerBtn = document.getElementById("nav-drawer-switch");
-		if (drawerBtn) {
-			drawerBtn.onclick = () => {
-				document.dispatchEvent(new CustomEvent("site-drawer:toggle"));
-			};
-		}
-
 		const settingBtn = document.getElementById("display-settings-switch");
 		if (settingBtn) {
 			settingBtn.onclick = () => {

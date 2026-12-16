@@ -6,7 +6,7 @@ import FloatingControls from "@components/organisms/FloatingControls.astro";
 import Footer from "@components/organisms/Footer.astro";
 import RouteProgress from "@components/organisms/RouteProgress.svelte";
 import SideBar from "@components/organisms/SideBar.astro";
-import SiteNavigationDrawer from "@components/organisms/SiteNavigationDrawer.svelte";
+import SiteNavigationDrawer from "@components/organisms/SiteNavigationDrawer.astro";
 import TopAppBar from "@components/organisms/TopAppBar.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
@@ -90,6 +90,7 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
 <slot slot="head" name="head"></slot>
 <a class="skip-main" href="#swup-container" data-no-swup>{i18n(I18nKey.skipContent)}</a>
 <style>.skip-main { position:fixed; top:0; left:1rem; z-index:100; transform:translateY(-110%); background:var(--surface); color:var(--on-surface); padding:.75rem; }.skip-main:focus {transform:none}</style>
+<SiteNavigationDrawer />
 <!-- Navbar -->
 <header id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
     <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
@@ -157,7 +158,6 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
     </div>
 </div>
 
-<SiteNavigationDrawer client:load />
 {contextMenuConfig.enable && (
 	<ContextMenu
 		actions={contextMenuConfig.actions}
