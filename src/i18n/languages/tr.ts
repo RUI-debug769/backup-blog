@@ -5,6 +5,7 @@ export const tr: Translation = {
 	[Key.graphRelations]: "Bağlantıları keşfet",
 	[Key.graphOutgoing]: "Giden bağlantılar",
 	[Key.graphIncoming]: "Gelen bağlantılar",
+	[Key.resultCountOne]: "{count} sonuç",
 	[Key.resultCount]: "{count} sonuç",
 	[Key.skipContent]: "İçeriğe geç",
 	[Key.navigation]: "Gezinme",

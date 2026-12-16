@@ -5,6 +5,7 @@ export const en: Translation = {
 	[Key.graphRelations]: "Explore relationships",
 	[Key.graphOutgoing]: "Outgoing links",
 	[Key.graphIncoming]: "Incoming links",
+	[Key.resultCountOne]: "{count} match",
 	[Key.resultCount]: "{count} matches",
 	[Key.skipContent]: "Skip to content",
 	[Key.navigation]: "Navigation",

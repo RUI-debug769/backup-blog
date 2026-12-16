@@ -14,6 +14,7 @@ enum I18nKey {
 	graphRelations = "graphRelations",
 	graphOutgoing = "graphOutgoing",
 	graphIncoming = "graphIncoming",
+	resultCountOne = "resultCountOne",
 	resultCount = "resultCount",
 	skipContent = "skipContent",
 	navigation = "navigation",

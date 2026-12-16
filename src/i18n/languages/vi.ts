@@ -5,6 +5,7 @@ export const vi: Translation = {
 	[Key.graphRelations]: "Khám phá liên kết",
 	[Key.graphOutgoing]: "Liên kết đi",
 	[Key.graphIncoming]: "Liên kết đến",
+	[Key.resultCountOne]: "{count} kết quả",
 	[Key.resultCount]: "{count} kết quả",
 	[Key.skipContent]: "Đến nội dung chính",
 	[Key.navigation]: "Điều hướng",

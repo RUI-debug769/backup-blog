@@ -23,6 +23,7 @@ export function setupBooksFilter(): void {
 	const empty = document.getElementById("books-empty");
 	if (!count || !empty) return;
 	const countLabel = count.dataset.label ?? "{count}";
+	const singleLabel = count.dataset.labelOne ?? countLabel;
 	const address = new URL(location.href);
 	const filter = (kind: string) =>
 		chips.find(
@@ -84,7 +85,8 @@ export function setupBooksFilter(): void {
 		}
 		more.hidden = shown >= matches.length;
 		empty.hidden = matches.length > 0;
-		count.textContent = countLabel.replace("{count}", String(matches.length));
+		const label = matches.length === 1 ? singleLabel : countLabel;
+		count.textContent = label.replace("{count}", String(matches.length));
 		replaceFilters({
 			status: state.status === "all" ? "" : state.status,
 			genre: state.genre === "all" ? "" : state.genre,

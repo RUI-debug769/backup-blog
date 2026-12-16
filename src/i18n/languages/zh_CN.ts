@@ -5,6 +5,7 @@ export const zh_CN: Translation = {
 	[Key.graphRelations]: "查看引用关系",
 	[Key.graphOutgoing]: "引用的文章",
 	[Key.graphIncoming]: "引用本文的文章",
+	[Key.resultCountOne]: "匹配 {count} 本",
 	[Key.resultCount]: "匹配 {count} 本",
 	[Key.skipContent]: "跳到正文",
 	[Key.navigation]: "导航菜单",

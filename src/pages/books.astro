@@ -123,7 +123,12 @@ const reading = counts.reading ?? 0;
 			</div>
 		</div>
 
-		<output id="books-matches" aria-live="polite" data-label={i18n(I18nKey.resultCount)}></output>
+		<output
+			id="books-matches"
+			aria-live="polite"
+			data-label-one={i18n(I18nKey.resultCountOne)}
+			data-label={i18n(I18nKey.resultCount)}
+		></output>
 		<div class="books-grid" id="books-grid">
 			{
 				books.map((book) => {

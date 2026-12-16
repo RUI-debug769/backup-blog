@@ -80,11 +80,9 @@ for (const base of ["", "/en"]) {
 							entry.genres.includes(expected.genre)) &&
 						entry.text.includes(expected.q.trim().toLowerCase()),
 				);
+				const n = filtered.length;
 				await expect(result).toHaveText(
-					(await result.getAttribute("data-label"))!.replace(
-						"{count}",
-						String(filtered.length),
-					),
+					base ? (n === 1 ? "1 match" : `${n} matches`) : `匹配 ${n} 本`,
 				);
 				expect(
 					await page
@@ -132,6 +130,18 @@ for (const base of ["", "/en"]) {
 					await check();
 				}
 			}
+			// Exercise zero, one and many with the actual catalog, including a reload at one.
+			const unique = entries.find(({ text }) =>
+				entries.filter((entry) => entry.text.includes(text.trim())).length === 1,
+			)!;
+			for (const q of [unique.text.trim() + "-not-found", "", unique.text.trim()]) {
+				expected.q = q;
+				await input.fill(q);
+				await check();
+			}
+			await expect(page.locator("#books-grid .book-card")).toHaveCount(1);
+			await page.reload();
+			await check();
 			expected.q = entries[0].text.slice(0, 2);
 			await input.fill(expected.q);
 			await page.reload();

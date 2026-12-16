@@ -5,6 +5,7 @@ export const zh_TW: Translation = {
 	[Key.graphRelations]: "查看引用關係",
 	[Key.graphOutgoing]: "引用的文章",
 	[Key.graphIncoming]: "引用本文的文章",
+	[Key.resultCountOne]: "符合條件的書籍：{count} 本",
 	[Key.resultCount]: "符合條件的書籍：{count} 本",
 	[Key.skipContent]: "跳至正文",
 	[Key.navigation]: "導覽選單",

@@ -5,6 +5,7 @@ export const id: Translation = {
 	[Key.graphRelations]: "Jelajahi hubungan",
 	[Key.graphOutgoing]: "Tautan keluar",
 	[Key.graphIncoming]: "Tautan masuk",
+	[Key.resultCountOne]: "{count} hasil",
 	[Key.resultCount]: "{count} hasil",
 	[Key.skipContent]: "Lewati ke konten",
 	[Key.navigation]: "Navigasi",

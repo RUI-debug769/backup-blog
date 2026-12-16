@@ -5,6 +5,7 @@ export const th: Translation = {
 	[Key.graphRelations]: "ดูความสัมพันธ์",
 	[Key.graphOutgoing]: "ลิงก์ขาออก",
 	[Key.graphIncoming]: "ลิงก์ขาเข้า",
+	[Key.resultCountOne]: "พบ {count} รายการ",
 	[Key.resultCount]: "พบ {count} รายการ",
 	[Key.skipContent]: "ข้ามไปยังเนื้อหา",
 	[Key.navigation]: "เมนูนำทาง",

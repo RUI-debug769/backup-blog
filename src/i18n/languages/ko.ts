@@ -5,6 +5,7 @@ export const ko: Translation = {
 	[Key.graphRelations]: "연결 관계 보기",
 	[Key.graphOutgoing]: "나가는 링크",
 	[Key.graphIncoming]: "들어오는 링크",
+	[Key.resultCountOne]: "검색 결과 {count}권",
 	[Key.resultCount]: "검색 결과 {count}권",
 	[Key.skipContent]: "본문으로 이동",
 	[Key.navigation]: "탐색 메뉴",

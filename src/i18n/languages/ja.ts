@@ -5,6 +5,7 @@ export const ja: Translation = {
 	[Key.graphRelations]: "リンク関係を表示",
 	[Key.graphOutgoing]: "発リンク",
 	[Key.graphIncoming]: "被リンク",
+	[Key.resultCountOne]: "一致する本：{count} 冊",
 	[Key.resultCount]: "一致する本：{count} 冊",
 	[Key.skipContent]: "本文へ移動",
 	[Key.navigation]: "ナビゲーション",
