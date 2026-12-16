@@ -163,6 +163,7 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
 </Layout>
 
 <script>
+	const loadGraph = () => import("@utils/wiki-graph-runtime");
 	let mounted: HTMLElement | null = null;
 	let dispose: (() => void) | undefined;
 	async function mountPage() {
@@ -171,8 +172,13 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
 		dispose?.();
 		dispose = undefined;
 		mounted = page;
-		if (page?.dataset.currentPage === "graph") {
-			const { initWikiGraph } = await import("@utils/wiki-graph-runtime");
+		if (page?.dataset.currentPage === "wiki") {
+			// Warm the small graph module while reading the index, before Swup fetches the graph.
+			if (!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) {
+				void loadGraph().catch(() => {});
+			}
+		} else if (page?.dataset.currentPage === "graph") {
+			const { initWikiGraph } = await loadGraph();
 			if (!page.isConnected) return;
 			dispose = initWikiGraph(page.querySelector("canvas")!, JSON.parse(page.querySelector("#wiki-data")!.textContent!));
 		} else if (page?.dataset.currentPage === "books") {

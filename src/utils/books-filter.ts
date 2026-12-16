@@ -1,71 +1,112 @@
+import { replaceFilters } from "./filter-url";
+
 const batchSize = 36;
 
-export function setupBooksFilter() {
+export function setupBooksFilter(): void {
 	const grid = document.querySelector<HTMLElement>("#books-grid");
 	const search = document.querySelector<HTMLInputElement>("#books-search");
 	const more = document.querySelector<HTMLButtonElement>("#books-more");
 	if (!grid || !search || !more) return;
-	const chips = Array.from(document.querySelectorAll<HTMLButtonElement>(".books-chip"));
-	const cards = Array.from(grid.querySelectorAll<HTMLElement>(".book-card"));
-	const count = document.querySelector<HTMLOutputElement>("#books-matches")!;
-	const empty = document.getElementById("books-empty")!;
+	const chips = Array.from(
+		document.querySelectorAll<HTMLButtonElement>(".books-chip"),
+	);
+	const cards = Array.from(
+		grid.querySelectorAll<HTMLElement>(".book-card"),
+		(card) => ({
+			card,
+			status: card.dataset.status,
+			genres: card.dataset.genres?.split("|"),
+			text: card.dataset.search,
+		}),
+	);
+	const count = document.querySelector<HTMLOutputElement>("#books-matches");
+	const empty = document.getElementById("books-empty");
+	if (!count || !empty) return;
+	const countLabel = count.dataset.label ?? "{count}";
 	const address = new URL(location.href);
-	const filter = (kind: string) => chips.find(c => c.dataset.kind === kind && c.dataset.filter === address.searchParams.get(kind))?.dataset.filter ?? "all";
-	const state = { status: filter("status"), genre: filter("genre"), q: address.searchParams.get("q") || "" };
-	search.value = state.q;
+	const filter = (kind: string) =>
+		chips.find(
+			(c) =>
+				c.dataset.kind === kind &&
+				c.dataset.filter === address.searchParams.get(kind),
+		)?.dataset.filter ?? "all";
+	// A reader can type while this route's module is downloading.
+	if (!search.value) search.value = address.searchParams.get("q") ?? "";
+	const state = {
+		status: filter("status"),
+		genre: filter("genre"),
+		q: search.value,
+	};
 	let matches = cards;
 	let shown = 0;
 
-	function appendBatch(limit: number) {
-		grid!.append(...matches.slice(shown, limit));
+	const appendBatch = (limit: number) => {
+		grid.append(...matches.slice(shown, limit).map((item) => item.card));
 		shown = Math.min(limit, matches.length);
-		more!.hidden = shown >= matches.length;
-	}
+		more.hidden = shown >= matches.length;
+	};
 
-	function apply() {
+	const apply = (updateChips: boolean) => {
 		const query = state.q.trim().toLowerCase();
-		matches = cards.filter(({dataset}) =>
-			(state.status === "all" || dataset.status === state.status) &&
-			(state.genre === "all" || dataset.genres?.split("|").includes(state.genre)) &&
-			(!query || dataset.search?.includes(query))
+		matches = cards.filter(
+			({ status, genres, text }) =>
+				(state.status === "all" || status === state.status) &&
+				(state.genre === "all" || genres?.includes(state.genre)) &&
+				(!query || text?.includes(query)),
 		);
-		for (const chip of chips) {
-			const active = state[chip.dataset.kind === "genre" ? "genre" : "status"] === chip.dataset.filter;
-			chip.classList.toggle("is-active", active);
-			chip.setAttribute("aria-pressed", String(active));
+		if (updateChips) {
+			for (const chip of chips) {
+				const active =
+					state[chip.dataset.kind === "genre" ? "genre" : "status"] ===
+					chip.dataset.filter;
+				chip.classList.toggle("is-active", active);
+				chip.setAttribute("aria-pressed", String(active));
+			}
 		}
-		grid!.replaceChildren();
-		shown = 0;
-		const anchorIndex = matches.findIndex(card => "#" + encodeURIComponent(card.id) === location.hash);
-		appendBatch(Math.max(batchSize, anchorIndex + 1));
+		const hash = location.hash;
+		let anchorIndex = -1;
+		if (hash) {
+			try {
+				const id = decodeURIComponent(hash.slice(1));
+				anchorIndex = matches.findIndex(({ card }) => card.id === id);
+			} catch {
+				// A malformed fragment cannot select a book.
+			}
+		}
+		shown = Math.min(matches.length, Math.max(batchSize, anchorIndex + 1));
+		const visible = matches.slice(0, shown);
+		// Preserve decoded covers and focus when a query leaves the first page unchanged.
+		if (
+			grid.childElementCount !== shown ||
+			visible.some(({ card }, i) => grid.children[i] !== card)
+		) {
+			grid.replaceChildren(...visible.map((item) => item.card));
+		}
+		more.hidden = shown >= matches.length;
 		empty.hidden = matches.length > 0;
-		count.textContent = count.dataset.label!.replace("{count}", String(matches.length));
-		const dest = new URL(location.href);
-		for (const [key, value] of Object.entries(state)) {
-			if (key === "q" ? !value : value === "all") dest.searchParams.delete(key);
-			else dest.searchParams.set(key, value);
-		}
-		if (dest.href !== location.href) {
-			const previous = history.state;
-			const next = previous?.source === "swup"
-				? { ...previous, url: dest.pathname + dest.search + dest.hash }
-				: previous;
-			history.replaceState(next, "", dest);
-		}
-	}
+		count.textContent = countLabel.replace("{count}", String(matches.length));
+		replaceFilters({
+			status: state.status === "all" ? "" : state.status,
+			genre: state.genre === "all" ? "" : state.genre,
+			q: state.q,
+		});
+	};
 
-	apply();
+	apply(true);
 	more.addEventListener("click", () => {
-		const first = matches[shown];
+		const first = matches[shown]?.card;
 		appendBatch(shown + batchSize);
 		first?.querySelector<HTMLAnchorElement>("a")?.focus();
 	});
-	chips.forEach(chip => chip.addEventListener("click", () => {
-		state[chip.dataset.kind === "genre" ? "genre" : "status"] = chip.dataset.filter || "all";
-		apply();
-	}));
+	for (const chip of chips) {
+		chip.addEventListener("click", () => {
+			state[chip.dataset.kind === "genre" ? "genre" : "status"] =
+				chip.dataset.filter || "all";
+			apply(true);
+		});
+	}
 	search.addEventListener("input", () => {
 		state.q = search.value;
-		apply();
+		apply(false);
 	});
 }

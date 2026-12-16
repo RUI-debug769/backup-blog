@@ -8,6 +8,7 @@
 import datetime
 import glob
 import os
+import re
 
 import common as rc
 import warm_theme as wt
@@ -138,22 +139,22 @@ def parse_weekly_json(raw):
 
 
 def issue_number(reports_dir, date_str=None):
-    """下一期 = 已存档 weekly-*.md 数 + 1。
-
-    同一天重跑同一份周报时沿用已有期号（幂等），避免 No.01 被改写成 No.02。
-    """
-    if date_str:
-        path = os.path.join(reports_dir, "weekly-%s.md" % date_str)
-        if os.path.exists(path):
-            try:
-                with open(path, encoding="utf-8") as f:
-                    head = f.read(600)
-            except OSError:
-                head = ""
-            m = __import__("re").search(r"No\.(\d+)", head)
-            if m:
-                return int(m.group(1))
-    return len(glob.glob(os.path.join(reports_dir, "weekly-*.md"))) + 1
+    """同日沿用原期号。新刊跳过已使用的最大期号，兼容不含期号的旧存档。"""
+    archives = glob.glob(os.path.join(reports_dir, "weekly-*.md"))
+    current = f"weekly-{date_str}.md" if date_str else None
+    highest = len(archives)
+    for path in archives:
+        try:
+            with open(path, encoding="utf-8") as f:
+                match = re.search(r"No\.(\d+)", f.read(600))
+        except (OSError, UnicodeError):
+            continue
+        if match:
+            number = int(match.group(1))
+            if os.path.basename(path) == current:
+                return number
+            highest = max(highest, number)
+    return highest + 1
 
 
 def _kind_tag_text(kind, seq):

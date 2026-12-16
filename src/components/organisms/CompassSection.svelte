@@ -10,6 +10,7 @@
  * - 分组筛选与搜索可叠加。
  * 分组标题用站内 SectionTitle 语言（归档/日历同款），不引入额外装置。
  */
+
 import Chips from "@components/atoms/action/Chips.svelte";
 import Card from "@components/atoms/display/Card.svelte";
 import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
@@ -20,6 +21,7 @@ import SectionTitle from "@components/molecules/SectionTitle.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import { replaceFilters } from "@utils/filter-url";
 import { onMount } from "svelte";
 import type { CompassShelf } from "../../data/compass";
 
@@ -96,17 +98,7 @@ $effect(() => {
 	const q = query;
 	const g = selectedGroup;
 	if (!initialized) return;
-	const params = new URLSearchParams(window.location.search);
-	params.delete("q");
-	params.delete("group");
-	if (q) params.set("q", q);
-	if (g) params.set("group", g);
-	const qs = params.toString();
-	history.replaceState(
-		history.state,
-		"",
-		qs ? `?${qs}` : window.location.pathname,
-	);
+	replaceFilters({ q, group: g });
 });
 
 onMount(() => {

@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import I18nKey from "../../src/i18n/i18nKey";
+import { i18n } from "../../src/i18n/translation";
 import { registerPersistentShellSync } from "./feature-page";
 
 // 本文件断言的页面已 enable:false（访问重定向 /404/），整文件跳过；页面重新启用时移除本 hook 即可恢复。
@@ -21,7 +23,7 @@ test.describe("游戏展示页", () => {
 			"games",
 		);
 		await expect(page.locator(".page-header__title")).toHaveText("Games");
-		await expect(page.locator(".games-section__count")).toHaveText("2 games");
+		await expect(page.locator(".games-section__count")).toHaveText(`2 ${i18n(I18nKey.gamesCounts)}`);
 
 		const minecraft = page.locator('[data-game="minecraft"]');
 		await expect(minecraft.locator("h2")).toHaveText("Minecraft");
@@ -75,7 +77,7 @@ test.describe("游戏展示页", () => {
 			page.locator(".games-section__loading .m3-loading--contained"),
 		).toBeVisible();
 		await expect(page.locator(".game-card")).toHaveCount(1);
-		await expect(page.locator(".games-section__count")).toHaveText("1 games");
+		await expect(page.locator(".games-section__count")).toHaveText(`1 ${i18n(I18nKey.gamesCounts)}`);
 		await expect(
 			page.locator('[data-game="nte-neverness-to-everness"]'),
 		).toBeVisible();
@@ -92,7 +94,7 @@ test.describe("游戏展示页", () => {
 		await searchInput.fill("Unknown9999");
 		await expect(page.locator(".game-card")).toHaveCount(0);
 		await expect(page.locator(".games-section__empty")).toContainText(
-			"No games matched your filters",
+			i18n(I18nKey.gamesNoResults),
 		);
 	});
 

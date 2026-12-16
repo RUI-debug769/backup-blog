@@ -5,7 +5,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { visit } from "unist-util-visit";
+import { SKIP, visit } from "unist-util-visit";
 
 const catalogs = new Map();
 
@@ -39,17 +39,15 @@ function getCatalog(isEnglish) {
 	return catalog;
 }
 
-function localizeLinks(tree, routes) {
-	visit(tree, "link", (node) => {
-		const match = node.url.match(/^(\/(?:thinking|posts|reports)\/[^?#]+?)(?:\/)?([?#].*)?$/);
-		if (!match) return;
-		try {
-			const localized = routes.get(decodeURIComponent(match[1]).toLowerCase());
-			if (localized) node.url = localized + (match[2] ?? "");
-		} catch {
-			// Invalid escapes are left as authored.
-		}
-	});
+function localizeLink(node, routes) {
+	const match = node.url.match(/^(\/(?:thinking|posts|reports)\/[^?#]+?)(?:\/)?([?#].*)?$/);
+	if (!match) return;
+	try {
+		const localized = routes.get(decodeURIComponent(match[1]).toLowerCase());
+		if (localized) node.url = localized + (match[2] ?? "");
+	} catch {
+		// Invalid escapes are left as authored.
+	}
 }
 
 const WIKILINK = /\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g;
@@ -58,18 +56,12 @@ export function remarkWikilink() {
 	return (tree) => {
 		const isEnglish = process.env.SITE_LANG === "en";
 		const { wiki, routes } = getCatalog(isEnglish);
-		localizeLinks(tree, routes);
-		visit(tree, "text", (node, index, parent) => {
-			if (!parent || typeof index !== "number") return;
-			if (!node.value.includes("[[")) return;
-			if (
-				parent.type === "code" ||
-				parent.type === "inlineCode" ||
-				parent.type === "link" ||
-				parent.type === "linkReference"
-			) {
-				return;
-			}
+		visit(tree, (node, index, parent) => {
+			// A label can contain any depth of emphasis. Never expand a link inside it.
+			if (node.type === "link") localizeLink(node, routes);
+			if (node.type === "link" || node.type === "linkReference" ||
+				node.type === "code" || node.type === "inlineCode") return SKIP;
+			if (node.type !== "text" || !parent || index == null || !node.value.includes("[[")) return;
 			const parts = [];
 			let last = 0;
 			let m;
@@ -94,7 +86,9 @@ export function remarkWikilink() {
 				last = m.index + m[0].length;
 			}
 			if (last < node.value.length) parts.push({ type: "text", value: node.value.slice(last) });
-			if (parts.length) parent.children.splice(index, 1, ...parts);
+			if (!last) return;
+			parent.children.splice(index, 1, ...parts);
+			return index + parts.length;
 		});
 	};
 }

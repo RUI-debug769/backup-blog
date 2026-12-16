@@ -25,15 +25,42 @@ const HOME_SUBTITLES = Array.isArray(HOME_TEXT.subtitle)
 const FIRST_SUBTITLE = HOME_SUBTITLES[0];
 const TYPEWRITER = HOME_TEXT.typewriter;
 
-function isBannerAsset(value: string): boolean {
-	return /\/assets\/(?:images\/)?banner\//.test(decodeURIComponent(value));
-}
-
-function isBannerVariant(
-	value: string,
-	variant: "desktop" | "mobile",
-): boolean {
-	return decodeURIComponent(value).includes(`/banner/${variant}/`);
+// Use the SSR picture and slide lists as the resource catalog. Production
+// replaces the source directories with fingerprinted AVIF/WebP candidates.
+async function bannerRequests(page: import("@playwright/test").Page) {
+	const response = await page.request.get("/");
+	expect(response.ok()).toBe(true);
+	const html = await response.text();
+	const resources = await page.evaluate(markup => {
+		const template = document.createElement("template");
+		template.innerHTML = markup;
+		const stage = template.content.querySelector<HTMLElement>("#banner-wrapper")!;
+		const urls: [string, string][] = [];
+		for (const variant of ["desktop", "mobile"]) {
+			const list = JSON.parse(stage.getAttribute("data-" + variant + "-images")!);
+			for (const slides of [list.light, list.dark]) {
+				slides?.forEach((src: string, i: number) => urls.push([src, variant + "/" + (i + 1)]));
+			}
+		}
+		for (const source of stage.querySelectorAll("picture source")) {
+			const variant = source.media.includes("min-width") ? "desktop" : "mobile";
+			for (const candidate of source.srcset.split(",")) {
+				urls.push([candidate.trim().split(/\s+/)[0], variant + "/1"]);
+			}
+		}
+		return urls;
+	}, html);
+	const catalog = new Map(resources.map(([src, slide]) => [new URL(src, response.url()).href, slide]));
+	expect([...catalog.values()]).toContain("desktop/1");
+	expect([...catalog.values()]).toContain("mobile/1");
+	const requests: string[] = [];
+	page.on("request", request => {
+		const url = request.url();
+		const path = decodeURIComponent(url).match(/\/banner\/(desktop|mobile)\/(\d+)\.webp/);
+		const slide = catalog.get(url) ?? (path && path[1] + "/" + path[2]);
+		if (slide) requests.push(slide);
+	});
+	return { requests, html };
 }
 
 async function waitForBannerState(
@@ -125,10 +152,9 @@ async function expectWavesAnimated(
 	animated: boolean,
 ) {
 	await expect(page.locator(".banner-waves")).toBeVisible();
-	const animationCount = await page
-		.locator(".banner-waves")
-		.evaluate((waves) => waves.getAnimations({ subtree: true }).length);
-	expect(animationCount > 0).toBe(animated);
+	await expect.poll(() => page.locator(".banner-waves").evaluate(
+		waves => waves.getAnimations({ subtree: true }).length > 0,
+	)).toBe(animated);
 }
 
 async function expectRouteProgressAtAppBarBottom(
@@ -343,7 +369,7 @@ test.describe("banner wallpaper", () => {
 			{ width: 390, height: 844 },
 		]) {
 			await page.setViewportSize(viewport);
-			await page.goto("/", { waitUntil: "domcontentloaded" });
+			await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 			await waitForBannerState(page, true);
 			await expect(
 				page.locator(".banner-stage__media picture source"),
@@ -354,7 +380,7 @@ test.describe("banner wallpaper", () => {
 	test("detaches initial picture sources after a runtime theme switch", async ({
 		page,
 	}) => {
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await expect(
 			page.locator(".banner-stage__media picture source"),
@@ -373,7 +399,7 @@ test.describe("banner wallpaper", () => {
 	});
 
 	test("desktop exposes subtitle typewriter controls", async ({ page }) => {
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await expect(page.locator("#banner-wrapper")).toHaveAttribute(
 			"data-subtitle-typewriter-enabled",
@@ -404,12 +430,9 @@ test.describe("banner wallpaper", () => {
 	test("desktop loads only desktop images and types home subtitle", async ({
 		page,
 	}) => {
-		const requests: string[] = [];
-		page.on("request", (request) => {
-			if (isBannerAsset(request.url())) requests.push(request.url());
-		});
+		const { requests } = await bannerRequests(page);
 
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		expect(
 			await page
@@ -431,9 +454,9 @@ test.describe("banner wallpaper", () => {
 			/^[4-9]\d{2}(\.\d+)?px$/,
 		);
 		expect(
-			requests.some((request) => isBannerVariant(request, "desktop")),
+			requests.some((request) => request.startsWith("desktop/")),
 		).toBe(true);
-		expect(requests.some((request) => isBannerVariant(request, "mobile"))).toBe(
+		expect(requests.some((request) => request.startsWith("mobile/"))).toBe(
 			false,
 		);
 	});
@@ -441,7 +464,7 @@ test.describe("banner wallpaper", () => {
 	test("desktop progress moves below the app bar after leaving the Banner", async ({
 		page,
 	}) => {
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await expect(page.locator(".route-progress")).toHaveCSS("top", "0px");
 
@@ -459,10 +482,7 @@ test.describe("banner wallpaper", () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		const requests: string[] = [];
-		page.on("request", (request) => {
-			if (isBannerAsset(request.url())) requests.push(request.url());
-		});
+		const { requests } = await bannerRequests(page);
 
 		await page.goto(ARTICLE_PATH, { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, false);
@@ -478,21 +498,18 @@ test.describe("banner wallpaper", () => {
 
 	test("mobile home loads only mobile image resources", async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		const requests: string[] = [];
-		page.on("request", (request) => {
-			if (isBannerAsset(request.url())) requests.push(request.url());
-		});
+		const { requests } = await bannerRequests(page);
 
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await expectWavesAnimated(page, true);
 		await expectBannerOverlap(page);
 		await expectWaveGeometry(page, "0.72");
-		expect(requests.some((request) => isBannerVariant(request, "mobile"))).toBe(
+		expect(requests.some((request) => request.startsWith("mobile/"))).toBe(
 			true,
 		);
 		expect(
-			requests.some((request) => isBannerVariant(request, "desktop")),
+			requests.some((request) => request.startsWith("desktop/")),
 		).toBe(false);
 	});
 
@@ -500,7 +517,7 @@ test.describe("banner wallpaper", () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 768, height: 900 });
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await expectWavesAnimated(page, true);
 		await expectBannerOverlap(page);
@@ -509,40 +526,22 @@ test.describe("banner wallpaper", () => {
 
 	test("solid preference persists after SSR banner discovery", async ({
 		page,
-		request,
 	}) => {
-		const response = await request.get("/");
-		expect(response.ok()).toBe(true);
-		const html = await response.text();
-		expect(html).toContain("assets/images/banner/desktop/");
+		const { requests, html } = await bannerRequests(page);
 		expect(html).toContain('fetchpriority="high"');
 		await page.addInitScript(() =>
 			localStorage.setItem("wallpaper-mode", "none"),
 		);
-		const requests: string[] = [];
-		page.on("request", (request) => {
-			if (isBannerAsset(request.url())) requests.push(request.url());
-		});
 
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, false);
 		await expect(page.locator("#banner-wrapper")).toBeHidden();
 		await expect(page.locator(".banner-waves")).toBeHidden();
 		await expectCompactTop(page);
 		// Solid 模式可在首图请求前隐藏横幅；SSR 候选必须存在，且只发现首张桌面图。
 		// 同一张图可能以多种候选格式（AVIF/WebP、不同宽度）被请求，按幻灯片去重。
-		const discovered = [
-			...new Set(
-				requests
-					.map((request) => {
-						const match = decodeURIComponent(request).match(
-							/\/banner\/(desktop|mobile)\/(\d+)\.webp/,
-						);
-						return match ? `${match[1]}/${match[2]}` : null;
-					})
-					.filter((slide): slide is string => Boolean(slide)),
-			),
-		];
+		const discovered = [...new Set(requests)];
 		expect(discovered.length).toBeLessThanOrEqual(1);
 		if (discovered.length === 1) expect(discovered[0]).toBe("desktop/1");
 	});
@@ -550,7 +549,7 @@ test.describe("banner wallpaper", () => {
 	test("display settings switches modes immediately and persists", async ({
 		page,
 	}) => {
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await page.locator("#display-settings-switch").click();
 		await page.getByText(SOLID_LABEL, { exact: true }).click();
@@ -570,7 +569,7 @@ test.describe("banner wallpaper", () => {
 	test("automatic carousel crossfades to the next desktop image", async ({
 		page,
 	}) => {
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		const desktopImageCount = await page
 			.locator("#banner-wrapper")
@@ -606,7 +605,7 @@ test.describe("banner wallpaper", () => {
 	test("carousel visits every desktop image in order without repeating the first slide", async ({
 		page,
 	}) => {
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		const images = await page.locator("#banner-wrapper").evaluate((stage) => {
 			const value = (stage as HTMLElement).dataset.desktopImages;
@@ -661,7 +660,7 @@ test.describe("banner wallpaper", () => {
 
 	test("reduced motion keeps the initial slide static", async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await expect(
 			page.locator("#banner-wrapper [data-banner-home-copy] .banner-stage__quote"),
@@ -686,7 +685,7 @@ test.describe("banner wallpaper", () => {
 		await page.addInitScript(() =>
 			localStorage.setItem("mc-motion", "reduced"),
 		);
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await expect(
 			page.locator("#banner-wrapper [data-banner-home-copy] .banner-stage__quote"),
@@ -701,7 +700,7 @@ test.describe("banner wallpaper", () => {
 	test("Swup replaces contextual copy without retaining the previous page", async ({
 		page,
 	}) => {
-		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.goto("/#blog", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await expect(page.locator("#banner-wrapper")).toHaveAttribute(
 			"data-copy-mode",
@@ -765,7 +764,7 @@ test.describe("banner wallpaper", () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 1440, height: 1000 });
-		await page.goto("/", { waitUntil: "networkidle" });
+		await page.goto("/#blog", { waitUntil: "networkidle" });
 		await page.waitForFunction(() => Boolean(window.swup?.hooks));
 		await page.evaluate((path) => window.swup?.navigate(path), ARTICLE_PATH);
 		await page.waitForFunction(
@@ -851,7 +850,7 @@ test.describe("banner wallpaper", () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto("/", { waitUntil: "networkidle" });
+		await page.goto("/#blog", { waitUntil: "networkidle" });
 		await waitForBannerState(page, true);
 		await expect(page.locator(".banner-waves")).toHaveCount(1);
 

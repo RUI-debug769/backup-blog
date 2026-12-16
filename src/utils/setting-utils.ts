@@ -165,8 +165,12 @@ export function applyThemeToDocument(theme: LIGHT_DARK_MODE): void {
 	applyCurrentScheme();
 }
 
+// A late callback from an interrupted transition must not restore an older choice.
+let themeRevision = 0;
+
 export function setTheme(theme: LIGHT_DARK_MODE, origin?: { x: number; y: number }): void {
 	localStorage.setItem("theme", theme);
+	const revision = ++themeRevision;
 
 	// 圆形扩散切换（参考 koharu 的波纹过渡）。关键：主题应用必须可靠生效——
 	// View Transition 的回调在无渲染帧/异常时可能不执行，所以带「兜底立即应用」：
@@ -184,7 +188,7 @@ export function setTheme(theme: LIGHT_DARK_MODE, origin?: { x: number; y: number
 
 	let applied = false;
 	const applyOnce = () => {
-		if (applied) return;
+		if (applied || revision !== themeRevision) return;
 		applied = true;
 		applyThemeToDocument(theme);
 	};
@@ -195,6 +199,8 @@ export function setTheme(theme: LIGHT_DARK_MODE, origin?: { x: number; y: number
 		vt.ready
 			.then(() => {
 				window.clearTimeout(fallback);
+				if (revision !== themeRevision) return;
+				applyOnce();
 				const { x, y } = origin;
 				const radius = Math.hypot(
 					Math.max(x, window.innerWidth - x),
@@ -215,7 +221,7 @@ export function setTheme(theme: LIGHT_DARK_MODE, origin?: { x: number; y: number
 				);
 			})
 			.catch(() => applyOnce());
-		vt.finished.finally(applyOnce);
+		vt.finished.then(applyOnce, applyOnce);
 	} catch {
 		// 任何 View Transition 异常都退化为直接应用
 		applyOnce();

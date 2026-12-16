@@ -1,0 +1,167 @@
+提交	分类	核对主题	原始提交标题
+5102cfd	其他变化	未单列缺陷	MUR DOS LOG v2 — Shirone 重建（代码/配置/素材）
+7a06f2f	其他变化	未单列缺陷	feat: Live2D 看板娘 + 音乐封面素材
+6988774	其他变化	未单列缺陷	feat: 音乐播放器 19 首（128kbps 压缩）
+6f9c47b	修复标记	主题过渡	fix: 主题切换可靠生效——View Transition 回调加兜底应用(350ms 强制)
+adf1a6d	其他变化	未单列缺陷	feat: 新增「思考」专栏——50 位思想家 × 2 篇（什么是学习/怎么学习）
+8988cbd	其他变化	未单列缺陷	style: 思考专栏界面文案改英文，与站内其他页面一致（内容保持中文）
+995b325	其他变化	未单列缺陷	feat: about 去食品 + 不蒜子访问统计 + Giscus 评论 + Powered by 署名体系
+0e487b5	其他变化	未单列缺陷	feat: 评论区改黑白漫画手账主题(明暗双版自定义 CSS)
+a239188	关联变化	检索与文章	feat: 全站双链（Karpathy LLM Wiki 式）——[[wikilink]]渲染/反链面板/关系图/知识索引
+28e9711	修复标记	评论	fix: Giscus 自定义主题改走 jsDelivr CDN——修复 CORS 拦截导致评论区主题丢失
+6d9ae3c	关联变化	读者路径	feat: 导航 Wiki 入口直接指向 /graph/ 图谱；图谱页加目录链接
+6d85aa9	其他变化	未单列缺陷	feat: 前沿日报/周报专栏 /reports/ + 本机同步脚本
+05b11ea	内容或文档	未单列缺陷	moment: 微信推送 10-29 12:26
+aedceeb	内容或文档	未单列缺陷	moment: 微信推送 10-29 12:37
+30a57fa	其他变化	未单列缺陷	style: /reports/ 专栏界面与报告标题改英文(内容保持中文)
+7f8d135	其他变化	未单列缺陷	feat: 日报/周报云端生成——GitHub Actions 每日定时抓 RSS + ARK 模型整理
+21fe015	其他变化	未单列缺陷	feat: 日报/周报详情页改暖陶暗色主题——与邮件版观感一致
+8b78f59	其他变化	未单列缺陷	feat: 日报新增「赛事机会」板块(Devpost 黑客松) + 计数行改 auto-generated
+beae343	其他变化	未单列缺陷	feat: 黑客松只挑线上+杭州附近 + 日报同步发邮件(QQ SMTP 暖陶 HTML)
+df12b8a	内容或文档	未单列缺陷	report: 2026-10-29 日报（黑客松过滤为线上）+ QQ SMTP secrets 已配
+f3d522f	修复标记	发信	fix: QQ 邮箱 From 头改纯地址（修 550 From invalid）
+37ec86d	其他变化	未单列缺陷	feat: 赛事机会合并中外源——赛氪中国黑客松 + Devpost 国际
+821d4a4	内容或文档	未单列缺陷	moment: 微信推送 10-29 17:42
+1208add	内容或文档	未单列缺陷	moment: 微信推送 10-29 17:45
+4c8c7b9	关联变化	统计	feat: 不蒜子故障→换 GoatCounter 骨架（注册后填子域名即可显示）
+c4cab6c	修复标记	统计	fix: GoatCounter 接入完成——murdo 子域名 + 公开 counter/TOTAL.json 计数显示
+3f07d17	修复标记	统计	fix: GoatCounter 统计脚本移到 Footer.astro——注入 HTML 里的 script 不执行
+e741411	修复标记	统计	fix(stats): GoatCounter 统计立即填充并覆盖双页脚，补单页阅读数
+b394065	其他变化	未单列缺陷	refactor(reports): 日报/周报生成器迁移到 Python 包 scripts/ai_report
+1c7fd6d	其他变化	未单列缺陷	chore: 雨夜文案统一为自指开场，hello 重写为两代迭代说明
+f0b077a	修复标记	统计	fix(stats): 自建 GoatCounter 信标，绕开国内不可达的 gc.zgo.at
+d943206	其他变化	未单列缺陷	feat(reports): 日报/周报接入 DeepSeek 联网搜索 + 暖陶面板复刻
+33d9cfb	内容或文档	未单列缺陷	report: daily 2026-10-29
+a62bfaa	关联变化	工作流	ci(reports): 推送后显式派发部署（GITHUB_TOKEN 提交不触发 push 工作流）
+253215b	修复标记	期号与禁发	fix(reports): 周报期号同日幂等；workflow 增加 dry_run 开关
+a5dd885	内容或文档	未单列缺陷	report: daily 2026-10-29
+1a543fc	内容或文档	未单列缺陷	report: weekly 2026-10-29
+3842121	关联变化	补报	feat(reports): 移植补发模式与 --catchup 补漏（原版 BACKFILL_NOTICE 逐字复用）
+8f0c6c2	内容或文档	未单列缺陷	docs(reports): 补充 --catchup 与部署联动说明
+1f3ae5d	其他变化	未单列缺陷	feat(reports): 外国人名与外国公司机构名保留原文，不做音译
+27abf8f	内容或文档	未单列缺陷	report: daily 2026-10-29
+3f7fa73	内容或文档	未单列缺陷	report: weekly 2026-10-29
+b3d08d6	内容或文档	未单列缺陷	report: daily 2026-10-30
+dbf0f93	内容或文档	未单列缺陷	moment: 微信推送 10-30 18:09
+2440eec	内容或文档	未单列缺陷	moment: 微信推送 10-30 18:40
+a6530c7	内容或文档	未单列缺陷	moment: 微信推送 10-30 18:48
+e6126d8	内容或文档	未单列缺陷	report: daily 2026-10-31
+a819b77	其他变化	未单列缺陷	feat(reports): 赛事段纳入阿里云天池与 Kaggle（算法竞赛亦可）
+f77b66d	内容或文档	未单列缺陷	report: daily 2026-10-31
+b9761c2	其他变化	未单列缺陷	feat(reports): 天池与 Kaggle 提到必查顺序，命中即收
+81336a0	关联变化	发信	feat(reports): 新增 --resend 重发已归档报告，workflow 增加 resend 输入
+396d0ab	内容或文档	未单列缺陷	docs(reports): 记录 --resend 用法
+b4c3a4c	内容或文档	未单列缺陷	report: weekly 2026-10-31
+2b9eff9	内容或文档	未单列缺陷	report: daily 2026-11-01
+1a0cdc0	其他变化	未单列缺陷	feat(posts): 周记《五十四个提交之后，博客变成了一张可以互相引用的图》+ 公众号草稿
+5c1759f	内容或文档	未单列缺陷	report: daily 2026-11-02
+7e94593	其他变化	未单列缺陷	feat(writing): 微信来稿整理与 AI 采访两条写作流水线
+6568092	内容或文档	未单列缺陷	draft: 微信长文 11-03 09:03
+2c0e1f5	内容或文档	未单列缺陷	post: 微信长文 用AI学习的一点感触
+6031868	内容或文档	未单列缺陷	draft: 移入正式 用AI学习的一点感触
+e209c01	其他变化	未单列缺陷	chore: 移除 /wp 流程的测试文章
+22df479	内容或文档	未单列缺陷	report: daily 2026-11-03
+06bc676	内容或文档	未单列缺陷	report: daily 2026-11-04
+59168c0	内容或文档	未单列缺陷	report: daily 2026-11-05
+a03c822	内容或文档	未单列缺陷	post: 谛听 —— 一个只听你一个人说话的东西
+ed13aab	内容或文档	未单列缺陷	report: daily 2026-11-06
+58f9112	内容或文档	未单列缺陷	post: 谛听 —— 改成现在真实的样子
+9adcae8	内容或文档	未单列缺陷	docs(covers): add personalized ACG cover design
+72e53d6	关联变化	封面	feat(covers): add deterministic cover resolver
+b4dc93e	关联变化	读者路径	feat(books): 书架页重做 + Open Library 自动封面
+18b42b8	其他变化	未单列缺陷	feat(covers): add curated ACG illustration library
+dd3406d	关联变化	封面	feat(covers): unify curated covers across post views
+388c59f	内容或文档	未单列缺陷	post: 谛听 0.4 从记到写的返工
+82f977f	修复标记	编译	fix(ci): 修复 Astro 类型检查的既有报错
+854af4e	内容或文档	未单列缺陷	report: daily 2026-11-07
+01ab8b1	合并	未单列缺陷	Merge pull request #7 from RUI-debug769/claude/acg-post-covers
+ac560e2	内容或文档	未单列缺陷	report: weekly 2026-11-07
+917fc74	内容或文档	未单列缺陷	docs(post): 谛听 0.4 补记——口水词治理
+769fbdb	内容或文档	未单列缺陷	report: daily 2026-11-08
+42655aa	内容或文档	未单列缺陷	report: daily 2026-11-09
+6c60782	内容或文档	未单列缺陷	report: daily 2026-11-10
+9012ef0	内容或文档	未单列缺陷	report: daily 2026-11-11
+3196066	内容或文档	未单列缺陷	report: daily 2026-11-12
+d1d8f74	内容或文档	未单列缺陷	report: daily 2026-11-13
+ae5320c	内容或文档	未单列缺陷	report: daily 2026-11-14
+ae40754	内容或文档	未单列缺陷	report: weekly 2026-11-14
+6807b27	内容或文档	未单列缺陷	moment: 微信推送 11-14 20:32
+99909c4	内容或文档	未单列缺陷	report: daily 2026-11-15
+b0a770c	内容或文档	未单列缺陷	report: daily 2026-11-16
+b5a4687	内容或文档	未单列缺陷	report: daily 2026-11-17
+1381a41	内容或文档	未单列缺陷	report: daily 2026-11-18
+de9c063	内容或文档	未单列缺陷	report: daily 2026-11-19
+e4ab281	其他变化	未单列缺陷	feat(blog): Prompt 迭代复盘博文 + 分类目录层级化（参考 cosine）
+0b3ed88	其他变化	未单列缺陷	feat(blog): 项目图片迁移图床（GitHub image-host + jsDelivr gcore 镜像）
+7c4225d	内容或文档	未单列缺陷	report: daily 2026-11-20
+d28c116	其他变化	未单列缺陷	feat(covers): 按既有约束扩充 7 张 ACG 封面并同步图床
+0dc35a6	关联变化	封面	feat(covers): 新 ACG 图分配到对应文章，12 篇封面唯一且全部取自图床库
+48a95ec	关联变化	导航与语言	feat(blog): 全站中英文一键切换（双构建镜像 + 正文预翻译）+ 小屏导航重合修复
+329bfcf	关联变化	导航与语言	feat(blog): 碗形弧形导航（动态半径+碰撞修正防重叠）+ reports/moments/series/snippets 集合英文化
+a4b13cf	修复标记	导航与语言	fix(blog): 弧度随宽度动态变化（宽平窄弯）+ 分类名英文化
+bbbc03f	修复标记	导航与语言	fix(blog): 分类名英文化补全（目录渲染/侧栏列表）+ 页脚交换图双语
+9690fd7	内容或文档	未单列缺陷	report: daily 2026-11-21
+d034066	内容或文档	未单列缺陷	report: weekly 2026-11-21
+af3dc6e	内容或文档	未单列缺陷	report: daily 2026-11-22
+542f80b	内容或文档	未单列缺陷	report: daily 2026-11-23
+51a23c0	内容或文档	未单列缺陷	report: daily 2026-11-24
+1df472d	内容或文档	未单列缺陷	report: daily 2026-11-25
+388b20e	内容或文档	未单列缺陷	report: daily 2026-11-26
+23f012f	内容或文档	未单列缺陷	report: daily 2026-11-27
+f9c4efc	内容或文档	未单列缺陷	report: daily 2026-11-28
+d7d154a	内容或文档	未单列缺陷	report: weekly 2026-11-28
+1973861	内容或文档	未单列缺陷	report: daily 2026-11-29
+517a360	内容或文档	未单列缺陷	report: daily 2026-11-30
+5d18af4	内容或文档	未单列缺陷	report: daily 2026-12-01
+ebf8629	内容或文档	未单列缺陷	report: daily 2026-12-02
+25d3c6e	内容或文档	未单列缺陷	report: daily 2026-12-04
+3c9bdd6	内容或文档	未单列缺陷	report: daily 2026-12-04
+01da662	内容或文档	未单列缺陷	report: daily 2026-12-05
+f446f0f	内容或文档	未单列缺陷	report: weekly 2026-12-05
+240d7b9	内容或文档	未单列缺陷	report: daily 2026-12-06
+08d2545	关联变化	读者路径	Sync Fanqie bookshelf into Books page; localize books page and nav labels
+9a60872	修复标记	导航与语言	fix(i18n): keep client-rendered UI in the English site's language
+d478f02	其他变化	未单列缺陷	backup: 2026-12-07 11:25:46 | session: manual | auto-commit by Claude
+a64a4c4	关联变化	导航与语言	Optimize top navbar layout, grouping, and glass pill styling
+1a5b2b9	关联变化	横幅	test(banner): align CI fixtures and stabilize solid-mode check
+75d315f	合并	未单列缺陷	Merge remote-tracking branch 'origin/main' into fix/ci-banner-tests
+f1ee8d0	内容或文档	未单列缺陷	post: add NovelRAG (Hermes memory/dream + Story EPUB RAG)
+988810b	内容或文档	未单列缺陷	report: daily 2026-12-07
+299746a	修复标记	检索与文章	fix(blog): improve bilingual discovery and reading
+5b36840	内容或文档	未单列缺陷	content(blog): add PawMorph development journal
+129fb05	修复标记	撤稿	fix(blog): publish the Tripo pet modeling pipeline
+60d6033	关联变化	撤稿	content(blog): remove the Tripo pet modeling article
+e8f46c5	其他变化	未单列缺陷	feat(blog): publish the 3D Quine Room
+21b9560	关联变化	开场	feat(blog): connect the opening animation to the Quine Room
+f046005	关联变化	开场	feat(blog): release the wordless room opening
+3172418	其他变化	未单列缺陷	style(blog): match the room mode switch to Skip
+7e30b48	关联变化	开场	perf(blog): accelerate the 3D room and opening
+39085db	内容或文档	未单列缺陷	report: daily 2026-12-08
+b92554b	内容或文档	未单列缺陷	report: daily 2026-12-09
+ae6c99b	其他变化	未单列缺陷	feat(books): add Shelf Oracle entry
+7f94117	其他变化	未单列缺陷	post(story): publish HOMOICON novella 同像之室
+c7837b1	内容或文档	未单列缺陷	report: daily 2026-12-10
+e95147b	内容或文档	未单列缺陷	report: daily 2026-12-11
+e38dc62	内容或文档	未单列缺陷	report: daily 2026-12-12
+59736f2	内容或文档	未单列缺陷	report: weekly 2026-12-12
+7f0214b	内容或文档	未单列缺陷	report: daily 2026-12-13
+e63b077	修复标记	读者路径	fix(blog): restore reader navigation and verify bilingual production routes
+ce97e32	修复标记	历史导航	fix(navigation): restore history traversals before Swup starts
+db9cca8	内容或文档	未单列缺陷	docs(blog): 记录 Agent 工作流的自动触发与独立验收
+7d5fc86	其他变化	未单列缺陷	feat(writing): route personal posts to the matching bilingual writing skill
+e8bd87a	关联变化	检索与文章	feat(blog): typeset bilingual epigraphs for all posts with locally subset calligraphy
+c20b4ff	修复标记	编译、横幅与评论	fix(ci): isolate comment providers and restore browser fixtures, banner selectors and wiki types
+b054105	修复标记	路径与别名	fix(blog): handle Windows paths and preserve canonical essay URLs on case-insensitive disks
+9c06a28	关联变化	相册与番剧	feat(blog): add classified photos, restore Kazumi and open link submissions
+6972a1e	修复标记	复制按钮	fix(blog): center the copy icon inside its toolbar button
+07b5e53	其他变化	未单列缺陷	chore(anime): refresh the public Kazumi snapshot
+0ffe0cf	关联变化	友链	feat(friends): group site cards and prepare link-exchange requests
+c48d761	合并	未单列缺陷	Merge published blog updates and preserve the GitHub link exchange route
+47aa8a7	关联变化	友链	Retain shared friend searches and both application paths
+29b1217	其他变化	未单列缺陷	Schedule daily Kazumi refresh
+89416ea	合并	未单列缺陷	Merge remote-tracking branch 'origin/main' into fix/early-history-ci
+315460b	关联变化	友链	Style the bilingual link request form and live configuration preview
+424b9bf	关联变化	友链	Use the site theme and reveal the page texture in the link request form
+0dc4c49	关联变化	友链	Default link requests to the active site primary color until manually set
+95df61b	内容或文档	未单列缺陷	report: daily 2026-12-14
+1370797	合并	未单列缺陷	Merge remote-tracking branch 'origin/main' into fix/friend-default-color

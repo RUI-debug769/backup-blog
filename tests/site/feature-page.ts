@@ -38,8 +38,11 @@ export function registerPersistentShellSync(
 ): void {
 	test(title, async ({ page }) => {
 		await page.goto(testCase.fromPath, { waitUntil: "domcontentloaded" });
-		await page.getByRole("button", { name: "More", exact: true }).click();
-		await page.locator(`a[data-nav-key="${testCase.key}"]`).click();
+		const link = page.locator(`a[data-nav-key="${testCase.key}"]`);
+		const group = page.locator("[data-nav-group]").filter({ has: link });
+		const trigger = group.locator(":scope > button");
+		if (await trigger.count()) await trigger.hover();
+		await link.click();
 
 		await expect(page).toHaveURL(testCase.toPath);
 		await expect(page.locator("#swup-container")).toHaveAttribute(

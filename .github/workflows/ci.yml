@@ -85,6 +85,9 @@ jobs:
       - name: Run unit tests
         run: node --test "tests/**/*.test.mjs"
 
+      - name: Check report numbering and mail behavior offline
+        run: python3 -B -m unittest discover -s tests -p 'test_*.py'
+
   build:
     name: Build (Node.js ${{ matrix.node }})
     runs-on: ubuntu-latest

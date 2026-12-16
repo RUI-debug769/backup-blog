@@ -21,7 +21,7 @@ for (const theme of ["light", "dark"]) {
 				attributeOldValue: true,
 			});
 		}, theme);
-		await page.goto("/", { waitUntil: "load" });
+		await page.goto("/#blog", { waitUntil: "load" });
 
 		const result = await page.evaluate(() => {
 			const root = document.documentElement;

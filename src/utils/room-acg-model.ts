@@ -13,6 +13,7 @@ import {
 	MeshStandardMaterial,
 	OrthographicCamera,
 	Scene,
+	type Texture,
 	Vector3,
 	type WebGLRenderer,
 	WebGLRenderTarget,
@@ -20,7 +21,21 @@ import {
 
 export type CharacterView = "clay" | "topology" | "material";
 
-export function roomCharacterPreview(width: number, height: number) {
+export function roomCharacterPreview(
+	width: number,
+	height: number,
+): {
+	texture: Texture;
+	readonly triangles: number;
+	setModel(model: Group): void;
+	render(
+		renderer: WebGLRenderer,
+		time: number,
+		view: CharacterView,
+		economical: boolean,
+	): void;
+	dispose(): void;
+} {
 	const target = new WebGLRenderTarget(width, height);
 	const scene = new Scene();
 	scene.background = new Color(0x252d30);

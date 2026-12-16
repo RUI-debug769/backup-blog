@@ -176,7 +176,8 @@ const isHome = pathsEqual(Astro.url.pathname, homeUrl);
 					const explicit = location.hash === "#intro";
 					const navigation = performance.getEntriesByType("navigation")[0];
 					const external = !document.referrer || new URL(document.referrer).origin !== location.origin;
-					const direct = autoPlay && !location.hash && external && (!navigation || navigation.type === "navigate");
+					// Swup replays head scripts on internal visits with the original document's referrer.
+					const direct = document.readyState === "loading" && autoPlay && !location.hash && external && (!navigation || navigation.type === "navigate");
 					if (explicit || direct) location.replace(`${roomUrl}${location.search}#intro`);
 				})();
 			</script>

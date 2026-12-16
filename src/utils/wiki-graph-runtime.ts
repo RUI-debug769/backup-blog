@@ -29,7 +29,7 @@ const KIND_COLOR: Record<string, string> = {
 	post: "#4fd1c5",
 };
 
-export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
+export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData): (() => void) | undefined {
 	if (!canvas || !data?.nodes?.length) return;
 	const ctx = canvas.getContext("2d");
 	if (!ctx) return;
@@ -46,10 +46,12 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
 	let dragging: SimNode | null = null;
 	let dragMoved = false;
 
-	// 边引用
-	const edges = data.edges
-		.map(([a, b]) => [index.get(a), index.get(b)] as const)
-		.filter(([a, b]) => a && b);
+	const edges: [SimNode, SimNode][] = [];
+	const degrees = new Map<string, number>();
+	for (const [a, b] of data.edges) {
+		degrees.set(a, (degrees.get(a) ?? 0) + 1);
+		if (a !== b) degrees.set(b, (degrees.get(b) ?? 0) + 1);
+	}
 
 	function layoutInit() {
 		const n = data.nodes.length;
@@ -66,7 +68,7 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
 				y: H / 2 + Math.sin(angle) * rr,
 				vx: 0,
 				vy: 0,
-				r: 3.5 + Math.min(6, (data.edges.filter((e) => e[0] === d.id || e[1] === d.id).length) * 1.1),
+				r: 3.5 + Math.min(6, (degrees.get(d.id) ?? 0) * 1.1),
 			};
 			sim.push(node);
 			index.set(d.id, node);
@@ -74,7 +76,7 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
 		edges.length = 0;
 		for (const [a, b] of data.edges) {
 			const na = index.get(a), nb = index.get(b);
-			if (na && nb) edges.push([na, nb] as const);
+			if (na && nb) edges.push([na, nb]);
 		}
 	}
 
@@ -111,7 +113,6 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
 		}
 		// 弹簧
 		for (const [a, b] of edges) {
-			if (!a || !b) continue;
 			const dx = b.x - a.x, dy = b.y - a.y;
 			const d = Math.hypot(dx, dy) || 1;
 			const f = (d - 92) * 0.012;
@@ -143,7 +144,6 @@ export function initWikiGraph(canvas: HTMLCanvasElement, data: GraphData) {
 		ctx!.strokeStyle = "rgba(139, 155, 255, 0.16)";
 		ctx!.lineWidth = 1;
 		for (const [a, b] of edges) {
-			if (!a || !b) continue;
 			ctx!.beginPath();
 			ctx!.moveTo(a.x, a.y);
 			ctx!.lineTo(b.x, b.y);

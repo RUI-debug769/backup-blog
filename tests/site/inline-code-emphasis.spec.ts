@@ -24,7 +24,7 @@ for (const navigation of ["direct", "swup"] as const) {
 		if (navigation === "direct") {
 			await page.goto(POST_PATH, { waitUntil: "load" });
 		} else {
-			await page.goto("/");
+			await page.goto("/#blog");
 			await page.waitForFunction(() => Boolean(window.swup));
 			await page.evaluate((path) => {
 				window.swup?.navigate(path);

@@ -37,7 +37,7 @@ export function line(
 	points: Position[],
 	color: number,
 	opacity: number,
-) {
+): LineSegments<BufferGeometry, LineBasicMaterial> {
 	const geometry = new BufferGeometry().setFromPoints(
 		points.map((point) => new Vector3(...point)),
 	);
@@ -55,7 +55,7 @@ export function box(
 	edge: number = palette.outline,
 	opacity = 0.46,
 	bevel = 0.018,
-) {
+): Mesh<BufferGeometry, MeshStandardMaterial> {
 	let room = parent;
 	while (room.parent) room = room.parent;
 	let cache = roomBoxes.get(room);

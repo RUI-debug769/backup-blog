@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import I18nKey from "../../src/i18n/i18nKey";
+import { i18n } from "../../src/i18n/translation";
 import { registerPersistentShellSync } from "./feature-page";
 
 // 本文件断言的页面已 enable:false（访问重定向 /404/），整文件跳过；页面重新启用时移除本 hook 即可恢复。
@@ -22,7 +24,7 @@ test.describe("设备展示页", () => {
 		);
 		await expect(page.locator(".page-header__title")).toHaveText("My Devices");
 		await expect(page.locator(".devices-section__count")).toHaveText(
-			"5 devices",
+			`5 ${i18n(I18nKey.devicesCounts)}`,
 		);
 
 		const macbook = page.locator('[data-device="macbook-pro-16"]');
@@ -72,7 +74,7 @@ test.describe("设备展示页", () => {
 		).toBeVisible();
 		await expect(page.locator(".device-card")).toHaveCount(2);
 		await expect(page.locator(".devices-section__count")).toHaveText(
-			"2 devices",
+			`2 ${i18n(I18nKey.devicesCounts)}`,
 		);
 		await expect(page.locator('[data-device="iphone-16-pro"]')).toBeVisible();
 		await expect(page.locator('[data-device="ipad-pro-11"]')).toBeVisible();
@@ -91,7 +93,7 @@ test.describe("设备展示页", () => {
 		await searchInput.fill("Unknown9999");
 		await expect(page.locator(".device-card")).toHaveCount(0);
 		await expect(page.locator(".devices-section__empty")).toContainText(
-			"No devices matched your filters",
+			i18n(I18nKey.devicesNoResults),
 		);
 	});
 

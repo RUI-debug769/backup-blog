@@ -15,7 +15,7 @@ import {
 	TorusGeometry,
 	Vector3,
 } from "three";
-import { box, palette, type Position } from "./room-geometry";
+import { box, type Position, palette } from "./room-geometry";
 
 type InstrumentKind = "scope" | "receiver" | "deck";
 
@@ -151,7 +151,7 @@ export function instrument(
 	at: Position,
 	width: number,
 	kind: InstrumentKind,
-) {
+): Group {
 	const holder = new Group();
 	holder.position.set(...at);
 	room.add(holder);
@@ -275,7 +275,10 @@ const boardFaces = [
 	[1.6634, 2.0192],
 ].map(([floor, ceiling]) => ({ floor: floor * 1.74, ceiling: ceiling * 1.74 }));
 
-export function bookcases(room: Group, walnut: MeshStandardMaterial) {
+export function bookcases(
+	room: Group,
+	walnut: MeshStandardMaterial,
+): { shelf: Group; frame: Group }[] {
 	const cases: { shelf: Group; frame: Group }[] = [];
 	const ebony = new MeshStandardMaterial({ color: 0x343238, roughness: 0.83 });
 	const hardware = new MeshStandardMaterial({
@@ -347,7 +350,7 @@ export function bookcases(room: Group, walnut: MeshStandardMaterial) {
 	return cases;
 }
 
-export function shelvedBooks(model: Group, shelves: Group[]) {
+export function shelvedBooks(model: Group, shelves: Group[]): void {
 	const groups = Array.from({ length: 7 }, () => new Group());
 	for (const part of [...model.children]) {
 		const volume = /^BKE_([0-3])(?:Cover|Pages)$/.exec(part.name);

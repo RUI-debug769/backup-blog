@@ -113,7 +113,21 @@ const fragmentShader = `
 	}
 `;
 
-export function godelStream() {
+export function godelStream(): {
+	points: Points<BufferGeometry, ShaderMaterial>;
+	uniforms: {
+		atlas: { value: CanvasTexture<HTMLCanvasElement> };
+		clock: { value: number };
+		viewportHeight: { value: number };
+		frameAspect: { value: number };
+		pixelRatio: { value: number };
+		portrait: { value: number };
+		wake: { value: Vector4 };
+		tail: { value: Vector4 };
+	};
+	setDensity(scale: number): void;
+	dispose(): void;
+} {
 	const atlas = glyphTexture();
 	const positions: number[] = [];
 	const signals: number[] = [];

@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /**
- * 动效回归锁定（归档页年份折叠，use:collapse 插件）：
+ * 动效回归锁定（归档页分组折叠，use:collapse 插件）：
  * - 正常模式：展开/收起播放高度过渡（动画期间为中间值）；
  * - Reduce Motion（系统 + 站点开关）：直接到位、不播动画；
  * - aria-expanded 与内容显隐正确。
@@ -9,9 +9,41 @@ import { expect, test } from "@playwright/test";
 test.describe("Site motion", () => {
 	test.use({ viewport: { width: 1280, height: 900 } });
 
-	async function openArchive(page: import("@playwright/test").Page) {
+	async function groupByCategory(page: Page) {
+		const items = page.locator(".m3-blog-archive__item");
+		const urls = () =>
+			items.evaluateAll((links) =>
+				links.map((link) => link.getAttribute("href")).sort(),
+			);
+		const original = await urls();
+		expect(original.length).toBeGreaterThan(0);
+		await page
+			.getByRole("group", { name: /归档分组|Group archive by/ })
+			.getByText(/^(按分类|By Category)$/)
+			.click();
+		const titles = page.locator(".m3-blog-archive__group-title");
+		await expect(titles.nth(1)).toBeVisible();
+		await expect(titles.first()).not.toHaveText(/^\d{4}$/);
+		const names = await titles.allTextContents();
+		expect(new Set(names).size).toBe(names.length);
+		expect(await urls()).toEqual(original);
+	}
+
+	async function openArchive(page: Page) {
 		await page.goto("/archive/", { waitUntil: "networkidle" });
 		await page.waitForTimeout(600);
+		// A new archive can have just one year. Its categories still exercise
+		// the same collapse action and persisted grouping state.
+		if ((await page.locator(".m3-blog-archive__group").count()) < 2)
+			await groupByCategory(page);
+	}
+
+	async function assertGroupCount(page: Page) {
+		const group = page.locator(".m3-blog-archive__group").nth(1);
+		const label = await group.locator(".m3-blog-archive__count").innerText();
+		const count = Number(label.match(/\d+/)?.[0]);
+		expect(count).toBeGreaterThan(0);
+		await expect(group.locator(".m3-blog-archive__item")).toHaveCount(count);
 	}
 
 	async function bodyHeight(
@@ -31,7 +63,7 @@ test.describe("Site motion", () => {
 	test("collapses/expands with a height transition", async ({ page }) => {
 		await openArchive(page);
 
-		// 第二个年份默认折叠（0px），点击展开播放动画
+		// 第二个分组默认折叠（0px），点击展开播放动画
 		expect(await bodyHeight(page, 1)).toBe(0);
 		await page.click(
 			".m3-blog-archive__group:nth-child(2) .m3-blog-archive__header",
@@ -46,11 +78,7 @@ test.describe("Site motion", () => {
 		await page.waitForTimeout(300);
 		const expanded = await bodyHeight(page, 1);
 		expect(expanded).toBeGreaterThan(mid);
-		await expect(
-			page.locator(
-				".m3-blog-archive__group:nth-child(2) .m3-blog-archive__item",
-			),
-		).toHaveCount(3);
+		await assertGroupCount(page);
 	});
 
 	test("does not collapse animate on initial render or grouping changes", async ({
@@ -72,7 +100,7 @@ test.describe("Site motion", () => {
 			};
 		});
 
-		await openArchive(page);
+		await page.goto("/archive/", { waitUntil: "networkidle" });
 		expect(
 			await page.evaluate(
 				() =>
@@ -81,14 +109,7 @@ test.describe("Site motion", () => {
 			),
 		).toBe(0);
 
-		await page
-			.getByRole("group", { name: "Group archive by" })
-			.getByText("By Category", { exact: true })
-			.click();
-		await expect(page.locator(".m3-blog-archive__group-title")).toHaveText([
-			"Examples",
-			"Guides",
-		]);
+		await groupByCategory(page);
 		expect(
 			await page.evaluate(
 				() =>
@@ -144,6 +165,8 @@ test.describe("Site motion", () => {
 		).toBe(1);
 
 		await page.reload({ waitUntil: "networkidle" });
+		if ((await page.locator(".m3-blog-archive__group").count()) < 2)
+			await groupByCategory(page);
 		await expect(secondHeader).toHaveAttribute("aria-expanded", "true");
 		expect(await bodyHeight(page, 1)).toBeGreaterThan(0);
 		expect(
@@ -170,11 +193,7 @@ test.describe("Site motion", () => {
 		await page.waitForTimeout(30);
 		const height = await bodyHeight(page, 1);
 		expect(height).toBeGreaterThan(0);
-		await expect(
-			page.locator(
-				".m3-blog-archive__group:nth-child(2) .m3-blog-archive__item",
-			),
-		).toHaveCount(3);
+		await assertGroupCount(page);
 	});
 
 	test("toggles aria-expanded and hides content when collapsed", async ({
@@ -294,11 +313,9 @@ test.describe("sidebar pages filter (swup sync)", () => {
 	) {
 		return page.evaluate(() => {
 			const row = [...document.querySelectorAll(".m3-site-stats__row")].find(
-				(element) => element.textContent?.includes("Tags"),
+				(element) => /标签|Tags/.test(element.textContent ?? ""),
 			);
-			const icon = row?.querySelector(
-				'svg[data-icon="material-symbols:tag-rounded"]',
-			);
+			const icon = row?.querySelector(".m3-meta-icon svg");
 			return !!icon?.querySelector("path");
 		});
 	}
@@ -336,7 +353,7 @@ test.describe("sidebar pages filter (swup sync)", () => {
 	test("stats hides on post page and returns on home (animated path)", async ({
 		page,
 	}) => {
-		await page.goto("/", { waitUntil: "networkidle" });
+		await page.goto("/#blog", { waitUntil: "networkidle" });
 		expect(await statsWrapperHidden(page)).toBe(false);
 		for (const selector of ["#sidebar", "#sidebar-secondary"]) {
 			const sidebar = page.locator(selector);
@@ -379,7 +396,7 @@ test.describe("sidebar pages filter (swup sync)", () => {
 	test("rapid navigation keeps only the final page widgets visible", async ({
 		page,
 	}) => {
-		await page.goto("/", { waitUntil: "networkidle" });
+		await page.goto("/#blog", { waitUntil: "networkidle" });
 		expect(await statsWrapperHidden(page)).toBe(false);
 
 		await clickLink(page, '#swup-container a[href^="/posts/"]');
@@ -411,7 +428,7 @@ test.describe("sidebar pages filter (swup sync)", () => {
 
 	test("reduced motion lands instantly without fade", async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
-		await page.goto("/", { waitUntil: "networkidle" });
+		await page.goto("/#blog", { waitUntil: "networkidle" });
 
 		await clickLink(page, '#swup-container a[href^="/posts/"]');
 		await waitCurrentPage(page, "post");

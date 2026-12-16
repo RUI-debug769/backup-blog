@@ -8,6 +8,7 @@ import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import { replaceFilters } from "@utils/filter-url";
 import { onMount } from "svelte";
 import type { AlbumIndexItem } from "@/types/album";
 
@@ -22,7 +23,7 @@ let {
 } = $props();
 let query = $state("");
 let selectedTag = $state("");
-let initialized = false;
+let initialized = $state(false);
 type FilterPhase = "idle" | "loading" | "out";
 let phase = $state<FilterPhase>("idle");
 let phaseTimers: ReturnType<typeof setTimeout>[] = [];
@@ -56,17 +57,7 @@ function onTagChange() {
 
 $effect(() => {
 	if (!initialized) return;
-	const params = new URLSearchParams(window.location.search);
-	params.delete("q");
-	params.delete("albumTag");
-	if (query.trim()) params.set("q", query.trim());
-	if (selectedTag) params.set("albumTag", selectedTag);
-	const search = params.toString();
-	history.replaceState(
-		history.state,
-		"",
-		`${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`,
-	);
+	replaceFilters({ q: query.trim(), albumTag: selectedTag });
 });
 
 onMount(() => {

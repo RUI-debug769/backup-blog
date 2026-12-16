@@ -13,7 +13,10 @@ interface Sweep {
 	strength: number;
 }
 
-export function mountRoomWordmark(room: HTMLElement, signal: AbortSignal) {
+export function mountRoomWordmark(
+	room: HTMLElement,
+	signal: AbortSignal,
+): void {
 	const title = room.querySelector<HTMLElement>("[data-room-title]");
 	if (!title) return;
 

@@ -497,7 +497,7 @@ test.describe("Comment System - Configuration & Architecture", () => {
 			}
 		});
 
-		await page.goto("/");
+		await page.goto("/#blog");
 		await expect(page.locator("#comments")).toHaveCount(0);
 		await expect(page.locator(".shirone-twikoo-wrapper")).toHaveCount(0);
 		await expect(page.locator("#tcomment")).toHaveCount(0);
@@ -514,7 +514,7 @@ test.describe("Comment System - Configuration & Architecture", () => {
 			}
 		});
 
-		await page.goto("/");
+		await page.goto("/#blog");
 		await expect(page.locator("#comments")).toHaveCount(0);
 		await expect(page.locator(".shirone-giscus-wrapper")).toHaveCount(0);
 		expect(giscusRequests).toHaveLength(0);
@@ -1113,7 +1113,7 @@ test.describe("Comment System - Configuration & Architecture", () => {
 
 		// 站内 Swup 导航离开再返回：新 wrapper 应重新挂载（client.js 一次性 IIFE，
 		// 不能依赖 loadScriptOnce 的去重缓存）
-		await page.goto("/", { waitUntil: "networkidle" });
+		await page.goto("/#blog", { waitUntil: "networkidle" });
 		await page.goBack();
 		await page.locator("#comments").scrollIntoViewIfNeeded();
 		await expect(

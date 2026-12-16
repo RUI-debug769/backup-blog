@@ -619,11 +619,9 @@ export function mountRoomScene(
 	const scales = [1, 0.78, 0.56];
 	let lastPointer: { x: number; at: number } | undefined;
 
+	// Continuous rendering resumes after the comic has faded out.
 	function introCoversRoom() {
-		const { classList } = document.documentElement;
-		return (
-			classList.contains("intro-on") && !classList.contains("intro-releasing")
-		);
+		return document.documentElement.classList.contains("intro-on");
 	}
 
 	function projectRoomControls() {
@@ -1182,23 +1180,86 @@ export function mountRoomScene(
 		invalidate();
 	}
 	async function loadDetails() {
-		void loadCharacter(root.dataset.model, "ready").catch(() => {
-			if (signal.aborted || character) return;
-			root.dataset.character = "unavailable";
-			workflow.modelFailed();
-			invalidate();
-		});
+		const detailedCharacter = loadCharacter(root.dataset.model, "ready").catch(
+			() => {
+				if (signal.aborted || character) return;
+				root.dataset.character = "unavailable";
+				workflow.modelFailed();
+				invalidate();
+			},
+		);
 		const loaded = await Promise.all([loadPrimary(), loadPeripherals()]);
 		if (signal.aborted) return;
 		root.dataset.props = loaded.every(Boolean) ? "ready" : "fallback";
 		assessAfter = performance.now() + 600;
 		refreshDetails();
+
+		// Prepare the detailed materials while the comic is opaque. Otherwise the
+		// first visible frame has to compile every variant and upload every map.
+		await detailedCharacter;
+		if (signal.aborted || !contextReady || !introCoversRoom()) return;
+		await renderer.compileAsync(scene, camera).catch(() => {});
+		if (signal.aborted || !contextReady || !introCoversRoom()) return;
+		const maps = new Set<Texture>();
+		scene.traverseVisible((object) => {
+			if (!(object instanceof Mesh)) return;
+			const materials = Array.isArray(object.material)
+				? object.material
+				: [object.material];
+			for (const material of materials) {
+				for (const value of Object.values(material)) {
+					if (value instanceof Texture && !value.isRenderTargetTexture)
+						maps.add(value);
+				}
+			}
+		});
+		for (const map of maps) {
+			await new Promise<void>((resolve) =>
+				requestAnimationFrame(() => resolve()),
+			);
+			if (!active || !contextReady || signal.aborted || !introCoversRoom())
+				break;
+			try {
+				renderer.initTexture(map);
+			} catch {
+				// Optional warm-up. The normal draw path still owns texture upload.
+				break;
+			}
+		}
+		// A full first draw can still compile shadow variants. Use the start of
+		// the comic only if everything is ready. Never wait for it on release.
+		if (signal.aborted || !introCoversRoom()) return;
+		document.addEventListener(
+			"intro:manga",
+			() => {
+				peripheralFrame = requestAnimationFrame(() => {
+					peripheralFrame = 0;
+					if (
+						active &&
+						contextReady &&
+						onScreen &&
+						width &&
+						height &&
+						!document.hidden &&
+						introCoversRoom() &&
+						!document.documentElement.classList.contains("intro-releasing")
+					)
+						render();
+				});
+			},
+			{ once: true, signal },
+		);
 	}
-	// Let the GPU build the room materials while the first character is in flight.
-	// A failed preload or unsupported extension still uses the standard draw path.
+	// Compile alongside the preview download. Without parallel shaders, leave
+	// the first terminal beat (165 ms) free for an immediate tap on Start Reading.
+	function preparePreview() {
+		if (canWarmShaders) return renderer.compileAsync(scene, camera);
+		if (introCoversRoom())
+			return new Promise<void>((resolve) => setTimeout(resolve, 165));
+	}
 	void Promise.allSettled([
 		loadCharacter(root.dataset.startModel, "preview"),
-		canWarmShaders ? renderer.compileAsync(scene, camera) : undefined,
+		preparePreview(),
 	]).then(() => {
 		if (signal.aborted) return;
 		ready = true;

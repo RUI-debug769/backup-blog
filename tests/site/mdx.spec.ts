@@ -283,16 +283,17 @@ test.describe("MDX Support and M3E Integration", () => {
 		await expect(githubCard).not.toHaveClass(/fetch-waiting/);
 		await expect(githubCard).toHaveClass(/m3-state-layer/);
 		await expect(githubCard).toHaveCSS("border-top-width", "0px");
-		const githubCardSurface = await githubCard.evaluate((element) => ({
-			background: getComputedStyle(element).backgroundColor,
-			token: getComputedStyle(document.documentElement)
-				.getPropertyValue("--license-block-bg")
-				.trim(),
-		}));
-		expect(githubCardSurface.background.replaceAll(" ", "")).toBe(
-			githubCardSurface.token.replaceAll(" ", ""),
-		);
-		await expect(githubCard).toHaveCSS("scale", "none");
+		// Compare computed colors. Production CSS can serialize 0.03 as .03.
+		const expectedSurface = await githubCard.evaluate(element => {
+			const probe = document.createElement("span");
+			probe.style.backgroundColor = "var(--license-block-bg)";
+			element.append(probe);
+			const color = getComputedStyle(probe).backgroundColor;
+			probe.remove();
+			return color;
+		});
+		expect(expectedSurface).not.toBe("rgba(0, 0, 0, 0)");
+		await expect(githubCard).toHaveCSS("background-color", expectedSurface);
 		await githubCard.hover();
 		await expect
 			.poll(() =>

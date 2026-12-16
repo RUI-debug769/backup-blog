@@ -121,7 +121,7 @@ export function packMasonry(container: HTMLElement): void {
  * 挂接瀑布流生命周期：立即 pack + 容器宽度变化（换列数）时重排。
  * swup 内容替换后容器是新元素，需对新区块重新调用。
  */
-export function setupMasonry(container: HTMLElement): void {
+export function setupMasonry(container: HTMLElement): (() => void) | undefined {
 	packMasonry(container);
 	if (typeof ResizeObserver === "undefined") return;
 	let frameId: number | null = null;
@@ -133,4 +133,8 @@ export function setupMasonry(container: HTMLElement): void {
 		});
 	});
 	observer.observe(container);
+	return () => {
+		observer.disconnect();
+		if (frameId !== null) cancelAnimationFrame(frameId);
+	};
 }

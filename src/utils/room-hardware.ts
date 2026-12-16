@@ -8,7 +8,7 @@ import {
 	SphereGeometry,
 } from "three";
 
-export function fitServerCabinet(cabinet: Group) {
+export function fitServerCabinet(cabinet: Group): void {
 	const bounds = new Box3().setFromObject(cabinet);
 	const scale = 1.91;
 	cabinet.scale.setScalar(scale);
@@ -21,7 +21,7 @@ export function fitServerCabinet(cabinet: Group) {
 	});
 }
 
-export function fitCaseLight(tower: Group) {
+export function fitCaseLight(tower: Group): void {
 	const glass = new Mesh(
 		new SphereGeometry(0.011, 15, 9),
 		new MeshBasicMaterial({ color: 0x74d7ff, toneMapped: false }),

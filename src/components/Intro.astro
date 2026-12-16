@@ -4,13 +4,15 @@ import { i18n } from "@i18n/translation";
 import { url } from "@utils/url-utils";
 ---
 
-<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label={i18n(I18nKey.playIntro)} tabindex="-1">
+<div class="intro scene-term" id="intro" role="dialog" aria-modal="true" aria-label={i18n(I18nKey.playIntro)} tabindex="-1">
   <a class="intro-enter" href={`${url("/")}#blog`} data-no-swup>{i18n(I18nKey.startReading)}</a>
   <!-- 幕1 终端 -->
   <div class="sr-term" id="srTerm" aria-hidden="true">
     <div class="sr-term__win">
       <div class="sr-term__bar"><i></i><i></i><i></i><span>murdo@amayo — tty1</span></div>
-      <div class="sr-term__body" id="srTermBody"></div>
+      <div class="sr-term__body" id="srTermBody">
+        <div class="sr-ln"><span class="p">murdo@amayo:~$</span> <span class="c">cat quine.py</span></div>
+      </div>
     </div>
   </div>
 
@@ -79,7 +81,11 @@ import { url } from "@utils/url-utils";
     opacity: 0;
     transition: opacity var(--m3e-duration-long) var(--m3e-easing-standard);
   }
-  .intro.scene-term .sr-term { opacity: 1; }
+  .intro.scene-term .sr-term {
+    opacity: 1;
+    animation: sr-enter var(--m3e-duration-long) var(--m3e-easing-standard);
+  }
+  @keyframes sr-enter { from { opacity: 0; } }
   .sr-term__win {
     width: min(880px, 92vw);
     max-height: 82vh;
@@ -125,12 +131,12 @@ import { url } from "@utils/url-utils";
   }
   @keyframes sr-blink { 50% { opacity: 0; } }
 
-  .sr-ln { white-space: pre-wrap; word-break: break-all; }
-  .sr-ln .p { color: var(--sr-prompt); }
-  .sr-ln .c { color: var(--sr-cmd); }
-  .sr-ln .o { color: var(--sr-output); }
-  .sr-ln.prime { color: var(--sr-prime-text); text-shadow: 0 0 12px rgba(150,170,255,0.5); }
-  .sr-ln.prime .o { color: var(--sr-prime-output); }
+  .sr-term__body :global(.sr-ln) { white-space: pre-wrap; word-break: break-all; }
+  .sr-term__body :global(.sr-ln .p) { color: var(--sr-prompt); }
+  .sr-term__body :global(.sr-ln .c) { color: var(--sr-cmd); }
+  .sr-term__body :global(.sr-ln .o) { color: var(--sr-output); }
+  .sr-term__body :global(.sr-ln.prime) { color: var(--sr-prime-text); text-shadow: 0 0 12px rgba(150,170,255,0.5); }
+  .sr-term__body :global(.sr-ln.prime .o) { color: var(--sr-prime-output); }
 
   /* One composited terminal frame instead of redrawing the text in each slice. */
   .intro.scene-glitch .sr-term__win { animation: sr-signal-cut 380ms steps(1) both; }
@@ -173,13 +179,6 @@ import { url } from "@utils/url-utils";
   let runId = 0;
 
   /* ---------- 终端逐字渲染 ---------- */
-  function ln(html: string, prime = false) {
-    const d = document.createElement('div');
-    d.className = 'sr-ln' + (prime ? ' prime' : '');
-    d.innerHTML = html;
-    termBody.appendChild(d);
-    return d;
-  }
   function typeIn(el: HTMLElement, value: string, duration: number, token: number) {
     const started = performance.now();
     let length = -1;
@@ -202,51 +201,39 @@ import { url } from "@utils/url-utils";
   // 真实运行的内容（quine + pygodel 哥德尔数）
   const QUINE_SRC = "s = 's = %r\\nprint(s %% s)'";
   const QUINE_CALL = "print(s % s)";
-  const QUINE_OUT_A = "s = 's = %r\\nprint(s %% s)'";
-  const QUINE_OUT_B = "print(s % s)";
   const GODEL_SEQ = "∃ x ¬ ( x = 0 )";
   const GODEL_NUM = "4768482518156198743355301619904160977248815307515073921292435114564654908416000000000";
-  const PRIME_LINES = new Set([2, 3, 5, 7, 11, 13, 17]);
-  let lineNo = 0;
+  // The first command is in the HTML, so it can paint before the module downloads.
+  const lines = [
+    { delay: 165, output: QUINE_SRC, prime: true },
+    { delay: 145, output: QUINE_CALL, prime: true },
+    { delay: 185, command: "python3 quine.py" },
+    { delay: 165, output: QUINE_SRC, prime: true, duration: 450 },
+    { delay: 0, output: QUINE_CALL, duration: 310 },
+    { delay: 150, command: "python3 -c 'godel(∃x¬(x=0))'", prime: true },
+    { delay: 165, output: GODEL_SEQ },
+    { delay: 180, output: GODEL_NUM, duration: 750 },
+  ];
 
-  async function sceneQuine(token: number) {
-    // $ cat quine.py  （读源码）
-    lineNo++;
-    ln(`<span class="p">murdo@amayo:~$</span> <span class="c">cat quine.py</span>`, PRIME_LINES.has(lineNo));
-    await wait(165); if (token !== runId) return;
-    lineNo++;
-    ln(`<span class="o">${QUINE_SRC}</span>`, PRIME_LINES.has(lineNo));
-    await wait(145); if (token !== runId) return;
-    lineNo++;
-    ln(`<span class="o">${QUINE_CALL}</span>`, PRIME_LINES.has(lineNo));
-    await wait(185); if (token !== runId) return;
-
-    // $ python3 quine.py  （运行，输出逐字与源码重合）
-    lineNo++;
-    ln(`<span class="p">murdo@amayo:~$</span> <span class="c">python3 quine.py</span>`, PRIME_LINES.has(lineNo));
-    await wait(165); if (token !== runId) return;
-    lineNo++;
-    const o1 = ln(`<span class="o"></span>`, PRIME_LINES.has(lineNo));
-    await typeIn(o1.querySelector('.o') as HTMLElement, QUINE_OUT_A, 450, token);
-    if (token !== runId) return;
-    lineNo++;
-    const o2 = ln(`<span class="o"></span>`, PRIME_LINES.has(lineNo));
-    await typeIn(o2.querySelector('.o') as HTMLElement, QUINE_OUT_B, 310, token);
-    if (token !== runId) return;
-    await wait(150);
-  }
-
-  async function sceneFormal(token: number) {
-    lineNo++;
-    ln(`<span class="p">murdo@amayo:~$</span> <span class="c">python3 -c 'godel(∃x¬(x=0))'</span>`, PRIME_LINES.has(lineNo));
-    await wait(165); if (token !== runId) return;
-    lineNo++;
-    ln(`<span class="o">${GODEL_SEQ}</span>`, PRIME_LINES.has(lineNo));
-    await wait(180); if (token !== runId) return;
-    lineNo++;
-    const g = ln(`<span class="o"></span>`, PRIME_LINES.has(lineNo));
-    await typeIn(g.querySelector('.o') as HTMLElement, GODEL_NUM, 750, token);
-    if (token !== runId) return;
+  async function playTerminal(token: number) {
+    for (const line of lines) {
+      if (line.delay) await wait(line.delay);
+      if (token !== runId) return;
+      const row = document.createElement("div");
+      row.className = line.prime ? "sr-ln prime" : "sr-ln";
+      if (line.command) {
+        const prompt = document.createElement("span");
+        prompt.className = "p";
+        prompt.textContent = "murdo@amayo:~$";
+        row.append(prompt, " ");
+      }
+      const text = document.createElement("span");
+      text.className = line.command ? "c" : "o";
+      row.append(text);
+      termBody.append(row);
+      if (line.duration) await typeIn(text, line.output, line.duration, token);
+      else text.textContent = line.command ?? line.output;
+    }
     await wait(200);
   }
 
@@ -268,9 +255,7 @@ import { url } from "@utils/url-utils";
     if (room) room.inert = true;
     intro.focus({ preventScroll: true });
     const token = ++runId;
-    intro.classList.add("scene-term");
-    await sceneQuine(token); if (token !== runId) return;
-    await sceneFormal(token); if (token !== runId) return;
+    await playTerminal(token); if (token !== runId) return;
 
     const hasInk = await Promise.race([inkReady, wait(600).then(() => false)]);
     if (token !== runId) return;
@@ -279,6 +264,7 @@ import { url } from "@utils/url-utils";
       await wait(380); if (token !== runId) return;
       intro.classList.remove("scene-term", "scene-glitch");
       intro.classList.add("scene-manga");
+      document.dispatchEvent(new Event("intro:manga"));
       await wait(1550); if (token !== runId) return;
     }
 

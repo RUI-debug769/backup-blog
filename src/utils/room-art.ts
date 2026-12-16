@@ -13,9 +13,9 @@ import {
 	TorusGeometry,
 	Vector2,
 } from "three";
-import { box, palette, type Position } from "./room-geometry";
+import { box, type Position, palette } from "./room-geometry";
 
-export function deskMug(desk: Group) {
+export function deskMug(desk: Group): { applyArt(image: Texture): void } {
 	const mug = new Group();
 	mug.position.set(-2.11, 1.471, 0.55);
 	mug.rotation.y = 0.38;
@@ -118,7 +118,9 @@ export function deskMug(desk: Group) {
 	};
 }
 
-export function wallPosters(room: Group) {
+export function wallPosters(
+	room: Group,
+): { frame: Group; paper: MeshStandardMaterial }[] {
 	const placements: { at: Position; size: [number, number]; angle: number }[] =
 		[
 			{ at: [1.54, 3.07, -3.64], size: [1.5, 0.85], angle: 0.028 },
@@ -159,7 +161,7 @@ export async function loadRoomPrint(
 	url: string | undefined,
 	signal: AbortSignal,
 	apply: (image: Awaited<ReturnType<TextureLoader["loadAsync"]>>) => void,
-) {
+): Promise<boolean> {
 	if (!url) return false;
 	let objectUrl: string | undefined;
 	try {

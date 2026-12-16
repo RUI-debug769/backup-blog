@@ -122,7 +122,7 @@ function displaySupport(desk: Group, x: number, height: number) {
 export function workstationPanels(
 	desk: Group,
 	workflow: ReturnType<typeof roomWorkflow>,
-) {
+): { panel: Group; placeholder: ReturnType<typeof box>; scale: number }[] {
 	displaySupport(desk, -0.84, 1.6);
 	displaySupport(desk, 0.9, 1.52);
 	return displays.map((layout) => {
@@ -168,7 +168,7 @@ export function workstationPanels(
 export function finishWorkstationPanels(
 	source: Group,
 	panels: ReturnType<typeof workstationPanels>,
-) {
+): void {
 	// The original stands are replaced by the desk-mounted VESA supports.
 	for (const part of [...source.children]) {
 		if (/^MON_(?:DisplayGlass|Base|Foot|Neck|TiltHinge)/.test(part.name))

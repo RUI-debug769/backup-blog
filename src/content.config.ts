@@ -100,7 +100,19 @@ const momentsCollection = defineCollection({
 	}),
 });
 
-const thinkingCollection = defineCollection({
+// Keep the output shapes of the two additional collections nameable for declaration emit.
+type IndexedEntry = {
+	title: string;
+	published: Date;
+	description: string;
+	tags: string[];
+	lang: string;
+};
+type IndexedCollection<T> = ReturnType<
+	typeof defineCollection<z.ZodType<IndexedEntry & T>, ReturnType<typeof glob>>
+>;
+
+const thinkingCollection: IndexedCollection<{ school: string; voice: string; source: string }> = defineCollection({
 	loader: glob({ base: "./src/content/thinking", pattern: "**/*.md" }),
 	schema: z.object({
 		title: z.string(),
@@ -118,7 +130,7 @@ const thinkingCollection = defineCollection({
  * 前沿日报/周报专栏：内容由 scripts/sync-reports.mjs 从 frontier-report 项目同步，
  * 文件名 daily-YYYY-MM-DD.md / weekly-YYYY-MM-DD.md，category 区分「前沿日报 / 前沿周报」。
  */
-const reportsCollection = defineCollection({
+const reportsCollection: IndexedCollection<{ category: string; draft: boolean; image: string }> = defineCollection({
 	loader: glob({ base: localized("./src/content/reports"), pattern: "**/*.md" }),
 	schema: z.object({
 		title: z.string(),
@@ -137,6 +149,6 @@ export const collections = {
 	spec: specCollection,
 	series: seriesCollection,
 	moments: momentsCollection,
-	thinking: thinkingCollection,
-	reports: reportsCollection,
+	thinking: thinkingCollection as typeof thinkingCollection,
+	reports: reportsCollection as typeof reportsCollection,
 } as const;

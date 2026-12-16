@@ -4,6 +4,7 @@
  * 数据由页面层构建期渲染后以 props 传入（零运行时请求）；
  * 筛选状态同步 URL（?q= / ?tag=），与友链页同一交互语言。
  */
+
 import Button from "@components/atoms/action/Button.svelte";
 import Chips from "@components/atoms/action/Chips.svelte";
 import Card from "@components/atoms/display/Card.svelte";
@@ -18,6 +19,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import type { MomentItem } from "@utils/content-utils";
 import { initFancybox } from "@utils/fancybox-handler";
+import { replaceFilters } from "@utils/filter-url";
 import { onMount } from "svelte";
 
 let {
@@ -102,17 +104,7 @@ $effect(() => {
 	const q = query;
 	const t = selectedTag;
 	if (!initialized) return;
-	const params = new URLSearchParams(window.location.search);
-	params.delete("q");
-	params.delete("tag");
-	if (q) params.set("q", q);
-	if (t) params.set("tag", t);
-	const qs = params.toString();
-	history.replaceState(
-		history.state,
-		"",
-		qs ? `?${qs}` : window.location.pathname,
-	);
+	replaceFilters({ q, tag: t });
 });
 
 onMount(() => {

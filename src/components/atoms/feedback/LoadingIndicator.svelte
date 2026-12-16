@@ -17,7 +17,7 @@
  *      <LoadingIndicator contained />           ← 带容器
  */
 import { onMount } from "svelte";
-import { loadingShapes, type MorphData } from "./loadingShapes";
+import { loadingShapes, morphPath } from "./loadingShapes";
 
 let {
 	progress,
@@ -63,40 +63,6 @@ const ACTIVE = 38; // 官方 ActiveSize（38dp）
 // normalized 0..1 → viewBox px：官方 size×scaleFactor = 48×(scale×38/48) = 38×scale
 const unit = $derived(ACTIVE * shapeScale);
 
-/** 线性插值匹配好的 cubic 对 → SVG path d（官方 Morph.asCubics → toPath，startAngle=0） */
-function buildPath(morph: MorphData, t: number): string {
-	const u = unit;
-	const c = VIEW / 2;
-	let d = "";
-	for (let i = 0; i < morph.length; i++) {
-		const a = morph[i][0];
-		const b = morph[i][1];
-		const x0 = (a[0] + (b[0] - a[0]) * t - 0.5) * u + c;
-		const y0 = (a[1] + (b[1] - a[1]) * t - 0.5) * u + c;
-		const c0x = (a[2] + (b[2] - a[2]) * t - 0.5) * u + c;
-		const c0y = (a[3] + (b[3] - a[3]) * t - 0.5) * u + c;
-		const c1x = (a[4] + (b[4] - a[4]) * t - 0.5) * u + c;
-		const c1y = (a[5] + (b[5] - a[5]) * t - 0.5) * u + c;
-		const x1 = (a[6] + (b[6] - a[6]) * t - 0.5) * u + c;
-		const y1 = (a[7] + (b[7] - a[7]) * t - 0.5) * u + c;
-		d +=
-			(i === 0 ? "M" + x0.toFixed(2) + " " + y0.toFixed(2) : "") +
-			"C" +
-			c0x.toFixed(2) +
-			" " +
-			c0y.toFixed(2) +
-			" " +
-			c1x.toFixed(2) +
-			" " +
-			c1y.toFixed(2) +
-			" " +
-			x1.toFixed(2) +
-			" " +
-			y1.toFixed(2);
-	}
-	return d + "Z";
-}
-
 // ---- determinate：官方 activeMorphIndex/局部进度 + 逆时针旋转 -progress*180° ----
 const detProgress = $derived(Math.max(0, Math.min(1, progress ?? 0)));
 const detMorphIndex = $derived(
@@ -107,7 +73,9 @@ const detLocal = $derived(
 		? 1
 		: (detProgress * morphs.length) % 1,
 );
-const detPath = $derived(buildPath(morphs[detMorphIndex], detLocal));
+const detPath = $derived(
+	morphPath(morphs[detMorphIndex], detLocal, unit, VIEW / 2),
+);
 const detRotation = $derived(-detProgress * 180);
 
 // ---- indeterminate：spring + 650ms 间隔 + 累计 90°/段 + 4666ms 整体旋转 ----
@@ -157,7 +125,7 @@ onMount(() => {
 				springV = 0;
 			}
 			springX = Math.max(-0.05, Math.min(1.15, springX));
-			indetPath = buildPath(morphs[phase], springX);
+			indetPath = morphPath(morphs[phase], springX, unit, VIEW / 2);
 			const globalRot = (((now - globalStart) / GLOBAL_ROTATION_MS) % 1) * 360;
 			indetRotation = springX * 90 + targetAngle + globalRot;
 		}

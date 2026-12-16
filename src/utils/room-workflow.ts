@@ -2,6 +2,7 @@ import {
 	CanvasTexture,
 	type Group,
 	SRGBColorSpace,
+	type Texture,
 	type WebGLRenderer,
 } from "three";
 import { type CharacterView, roomCharacterPreview } from "./room-acg-model";
@@ -368,7 +369,18 @@ function renderQueue(ctx: CanvasRenderingContext2D, step: number) {
 	label(ctx, "Local queue   •   4 jobs", 18, 497, 18, "#b1c1d9");
 }
 
-export function roomWorkflow(renderer: WebGLRenderer) {
+export function roomWorkflow(renderer: WebGLRenderer): {
+	terminal: CanvasTexture<HTMLCanvasElement>;
+	editor: CanvasTexture<HTMLCanvasElement>;
+	telemetry: CanvasTexture<HTMLCanvasElement>;
+	jobs: CanvasTexture<HTMLCanvasElement>;
+	character: Texture;
+	setCharacter(model: Group): void;
+	modelFailed(): void;
+	render(clock: number, reduced: boolean, economical: boolean): void;
+	refresh(): void;
+	dispose(): void;
+} {
 	const left = screenCanvas();
 	const right = screenCanvas();
 	const charts = screenCanvas();

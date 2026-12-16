@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { profileConfig } from "../../src/config/profileConfig";
 
 /**
  * SSR 图标渲染防回归。
@@ -15,7 +16,7 @@ test.describe("SSR 图标渲染", () => {
 				requests.push(request.url());
 			}
 		});
-		await page.goto("/", { waitUntil: "networkidle" });
+		await page.goto("/#blog", { waitUntil: "networkidle" });
 		await page.locator("#display-settings-switch").click();
 		await expect(page.locator("#display-settings-switch svg")).toBeVisible();
 		expect(requests).toEqual([]);
@@ -24,7 +25,7 @@ test.describe("SSR 图标渲染", () => {
 	test("首页顶栏按钮图标可见（移动端汉堡 + 桌面端设置）", async ({ page }) => {
 		// 移动视口：汉堡按钮可见
 		await page.setViewportSize({ width: 375, height: 720 });
-		await page.goto("/");
+		await page.goto("/#blog");
 		await expect(page.locator("#nav-drawer-switch svg")).toBeVisible();
 		await expect(page.locator("#display-settings-switch svg")).toBeVisible();
 		// 桌面视口：汉堡隐藏（lg:!hidden）、设置按钮仍可见
@@ -33,21 +34,26 @@ test.describe("SSR 图标渲染", () => {
 		await expect(page.locator("#display-settings-switch svg")).toBeVisible();
 	});
 
-	test("侧栏个人资料社交链接图标可见（3 个）", async ({ page }) => {
-		await page.goto("/");
-		const links = page.locator("a[rel='me'] svg");
-		await expect(links).toHaveCount(3);
-		await expect(links.first()).toBeVisible();
+	test("每个已配置的社交链接都显示对应图标", async ({ page }) => {
+		await page.goto("/#blog");
+		const links = page.locator("a[rel='me']");
+		expect(profileConfig.links.length).toBeGreaterThan(0);
+		await expect(links).toHaveCount(profileConfig.links.length);
+		for (const [index, link] of profileConfig.links.entries()) {
+			await expect(links.nth(index)).toHaveAttribute("href", link.url);
+			await expect(links.nth(index).locator("svg")).toBeVisible();
+		}
 	});
 
 	test("文章页复制链接按钮图标可见", async ({ page }) => {
-		await page.goto("/posts/markdown/");
+		await page.goto("/#blog");
+		await page.locator('#featured-posts a[href^="/posts/"]').first().click();
 		await expect(page.locator("#copy-post-link svg")).toBeVisible();
 	});
 
 	test("BackToTop FAB 图标 SSR 渲染存在（初始隐藏态）", async ({ page }) => {
 		// BackToTop 初始带 .is-hidden（opacity 0 + 移出视口），只断言 svg 存在（SSR 直出）
-		await page.goto("/");
+		await page.goto("/#blog");
 		await expect(page.locator("#fab-top-btn svg")).toHaveCount(1);
 	});
 });

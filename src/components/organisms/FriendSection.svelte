@@ -1,13 +1,13 @@
 <script lang="ts">
 import Chips from "@components/atoms/action/Chips.svelte";
 import Card from "@components/atoms/display/Card.svelte";
-
 import TextField from "@components/atoms/input/TextField.svelte";
 import FriendCard from "@components/molecules/FriendCard.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import { replaceFilters } from "@utils/filter-url";
 import { onMount } from "svelte";
 import type { FriendItem } from "../../data/friends";
 
@@ -57,9 +57,12 @@ const filtered = $derived.by(() => {
 	});
 });
 
-const sections = $derived(groups.map(item => ({
-	...item, entries: filtered.filter(friend => (friend.group ?? "sites") === item.id),
-})));
+const sections = $derived(
+	groups.map((item) => ({
+		...item,
+		entries: filtered.filter((friend) => (friend.group ?? "sites") === item.id),
+	})),
+);
 
 function countLabel(count: number) {
 	return `${count} ${i18n(count === 1 ? I18nKey.friendsCount : I18nKey.friendsCounts)}`;
@@ -72,25 +75,15 @@ $effect(() => {
 	const t = selectedTag;
 	const g = group;
 	if (!initialized) return;
-	const params = new URLSearchParams(window.location.search);
-	params.delete("q");
-	params.delete("tag");
-	if (q) params.set("q", q);
-	if (g) params.set("group", g); else params.delete("group");
-	if (t) params.set("tag", t);
-	const qs = params.toString();
-	const path = location.pathname + (qs ? `?${qs}` : "") + location.hash;
-	if (path !== location.pathname + location.search + location.hash) {
-		const state = history.state;
-		history.replaceState(state?.source === "swup" ? { ...state, url: path } : state, "", path);
-	}
+	replaceFilters({ q, tag: t, group: g });
 });
 
 onMount(() => {
 	const params = new URLSearchParams(window.location.search);
 	query = params.get("q") || "";
-	selectedTag = tagItems.find(item => item.value === params.get("tag"))?.value ?? "";
-	group = groups.find(item => item.id === params.get("group"))?.id ?? "";
+	selectedTag =
+		tagItems.find((item) => item.value === params.get("tag"))?.value ?? "";
+	group = groups.find((item) => item.id === params.get("group"))?.id ?? "";
 	initialized = true;
 });
 </script>

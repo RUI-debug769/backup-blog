@@ -27,7 +27,7 @@ import {
 
 export const pendantPosition = [1.69, 3.78, -1.18] as const;
 
-export function roomLighting(room: Object3D) {
+export function roomLighting(room: Object3D): SpotLight {
 	const ceiling = new SpotLight(0xffdbb5, 74, 10, 0.75, 0.8);
 	ceiling.position.set(...pendantPosition);
 	ceiling.target.position.set(0.26, 1.05, -0.64);
@@ -63,7 +63,7 @@ export function roomSurfaces(
 	root: HTMLElement,
 	redraw: () => void,
 	signal: AbortSignal,
-) {
+): RoomSurfaces {
 	const plaster = new MeshStandardMaterial({
 		color: 0x535958,
 		roughness: 0.99,
@@ -147,12 +147,15 @@ export function roomSurfaces(
 	return { plaster, ceiling, planks, oak, walnut, ready };
 }
 
-export type RoomSurfaces = ReturnType<typeof roomSurfaces>;
+export type RoomSurfaces = Record<
+	"plaster" | "ceiling" | "planks" | "oak" | "walnut",
+	MeshStandardMaterial
+> & { ready: Promise<void> };
 
 export function roomSurvey(
 	room: Object3D,
 	scan: ReturnType<typeof roomWireScan>,
-) {
+): void {
 	const material = new ShaderMaterial({
 		uniforms: { viewport: scan.viewport, probe: scan.probe },
 		transparent: true,
@@ -206,7 +209,12 @@ export function roomSurvey(
 	room.add(rear, left, right, floor);
 }
 
-export function roomWireScan(room: Object3D) {
+export function roomWireScan(room: Object3D): {
+	viewport: { value: Vector2 };
+	probe: { value: Vector4 };
+	outline(model: Object3D): void;
+	updateVisibility(camera: PerspectiveCamera): void;
+} {
 	const viewport = { value: new Vector2(1, 1) };
 	const probe = { value: new Vector4(0.5, 0.5, 0, 150) };
 	const outlines: LineSegments[] = [];

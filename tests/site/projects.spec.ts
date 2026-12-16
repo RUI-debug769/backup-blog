@@ -247,7 +247,7 @@ test.describe("项目页 Swup 导航", () => {
 
 	registerPersistentShellSync("从持久顶栏进入后同步页面、导航与侧栏状态", {
 		key: "projects",
-		fromPath: "/skills/",
+		fromPath: "/wiki/",
 		toPath: /\/projects\/$/,
 		cardSelector: "project-card",
 		cardCount: PROJECT_COUNT,
