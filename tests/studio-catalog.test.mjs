@@ -18,6 +18,8 @@ test("registry covers declared config domains and remains reproducible", () => {
     new Set(catalog.modules.map((m) => m.id)).size,
   );
   assert.ok(catalog.markdown.length > 20);
+  assert.equal(Object.hasOwn(catalog, "dataSources"), false);
+  assert.equal(Object.hasOwn(catalog, "routes"), false);
 });
 test("workspace configuration accepts typed approved settings only", () => {
   validateOverrides(

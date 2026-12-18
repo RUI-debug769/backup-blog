@@ -92,26 +92,7 @@ export function createCatalog() {
       fields: value ? fields(value, schema, [], domain.key) : [],
     };
   });
-  function inventory(directory) {
-    return readdirSync(join(root, directory), {
-      recursive: true,
-      withFileTypes: true,
-    })
-      .filter((entry) => entry.isFile())
-      .map((entry) =>
-        join(entry.parentPath, entry.name)
-          .slice(root.length + 1)
-          .replaceAll("\\", "/"),
-      )
-      .sort();
-  }
   const registered = read("src/plugins/markdown/manifest.json");
-  const content = readdirSync(join(root, "src/content"), {
-    withFileTypes: true,
-  })
-    .filter((v) => v.isDirectory())
-    .map((v) => v.name)
-    .sort();
   const files = [
     ...readdirSync(join(root, "src/config"))
       .filter((name) => name.endsWith(".ts"))
@@ -143,9 +124,6 @@ export function createCatalog() {
       category: s.category,
       status: s.status,
     })),
-    content,
-    dataSources: inventory("src/data"),
-    routes: inventory("src/pages"),
     fingerprints,
     introspectionErrors: inspected.errors.map((e) => e.key),
   };
