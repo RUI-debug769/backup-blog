@@ -15,11 +15,13 @@
     border-radius: inherit;
     background: color-mix(in oklab, var(--m3e-state-color, var(--on-surface)) var(--m3e-state-hover-alpha, 8%), transparent);
     opacity: 0;
-    transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard);
+    transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard), background-color var(--m3e-duration-short) var(--m3e-easing-standard);
     pointer-events: none;
 }
-.m3-state-layer:hover::before {
-    opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+    .m3-state-layer:hover::before {
+        opacity: 1;
+    }
 }
 .m3-state-layer:focus-within::before,
 .m3-state-layer:focus-visible::before {
@@ -37,4 +39,38 @@
 .m3-state-layer[disabled] {
     pointer-events: none;
     opacity: 0.38;
+}
+
+/* Retain visible feedback without forcing a motion transition. */
+@media (prefers-reduced-motion: reduce) {
+    .m3-state-layer,
+    .m3-state-layer::before {
+        transition-duration: 0s;
+    }
+}
+
+/* Animate the glyph instead of the hit target, so touch/click geometry stays stable. */
+.m3-icon-button > .m3-icon-button__icon {
+    transition: scale var(--m3e-duration-short) var(--m3e-easing-standard);
+}
+.m3-icon-button:not([disabled]):not(.m3-icon-button--disabled):active > .m3-icon-button__icon {
+    scale: .93;
+}
+html.motion-reduced .m3-icon-button > .m3-icon-button__icon,
+html.motion-reduced .m3-state-layer,
+html.motion-reduced .m3-state-layer::before {
+    transition-duration: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+    .m3-icon-button > .m3-icon-button__icon {
+        transition-duration: 0s;
+    }
+}
+html.motion-reduced .m3-icon-button:active > .m3-icon-button__icon {
+    scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    .m3-icon-button:active > .m3-icon-button__icon {
+        scale: 1;
+    }
 }

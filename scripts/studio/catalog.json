@@ -1,0 +1,2988 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": "site",
+      "source": "src/config/siteConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "site"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "base"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "MUR DOS LOG"
+        },
+        {
+          "path": [
+            "subtitle"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "Murdo's blog"
+        },
+        {
+          "path": [
+            "topAppBar",
+            "contentAlign"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "桌面端标题与导航内容组的对齐方式。",
+          "default": "center",
+          "choices": [
+            "left",
+            "center"
+          ]
+        },
+        {
+          "path": [
+            "displaySettings",
+            "colorStyle"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "displaySettings",
+            "colorSpec"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "displaySettings",
+            "wallpaperMode"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "displaySettings",
+            "layoutMode"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "displaySettings",
+            "reduceMotion"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "displaySettings",
+            "texture"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "lang"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "zh_CN",
+          "choices": [
+            "en",
+            "zh_CN",
+            "zh_TW",
+            "ja",
+            "ko",
+            "es",
+            "th",
+            "vi",
+            "tr",
+            "id"
+          ]
+        },
+        {
+          "path": [
+            "timeZone"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "IANA time zone used to interpret precise content timestamps."
+        },
+        {
+          "path": [
+            "themeColor",
+            "hue"
+          ],
+          "type": "number",
+          "editable": true,
+          "default": 231,
+          "min": 0,
+          "max": 360,
+          "integer": false
+        },
+        {
+          "path": [
+            "themeColor",
+            "fixed"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "default": true
+        },
+        {
+          "path": [
+            "themeColor",
+            "style"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "themeColor",
+            "spec"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "wallpaperMode",
+            "defaultMode"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "banner",
+          "choices": [
+            "banner",
+            "none"
+          ]
+        },
+        {
+          "path": [
+            "texture",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "texture",
+            "defaultPreset"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "texture",
+            "defaultOpacity"
+          ],
+          "type": "number",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "texture",
+            "allowMotion"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "banner",
+            "src",
+            "desktop"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "banner",
+            "src",
+            "mobile"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "banner",
+            "position"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "center",
+          "choices": [
+            "center",
+            "top",
+            "bottom"
+          ]
+        },
+        {
+          "path": [
+            "banner",
+            "dim",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "default": true
+        },
+        {
+          "path": [
+            "banner",
+            "dim",
+            "opacity"
+          ],
+          "type": "number",
+          "editable": true,
+          "default": 0.24,
+          "integer": false
+        },
+        {
+          "path": [
+            "banner",
+            "homeText",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "default": true
+        },
+        {
+          "path": [
+            "banner",
+            "homeText",
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "MUR DOS LOG"
+        },
+        {
+          "path": [
+            "banner",
+            "homeText",
+            "subtitle"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "首页副标题文本，支持单条字符串或多条交替循环的字符串数组"
+        },
+        {
+          "path": [
+            "banner",
+            "homeText",
+            "typewriter",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "default": true
+        },
+        {
+          "path": [
+            "banner",
+            "homeText",
+            "typewriter",
+            "speed"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "打字速度（每个字符间隔，毫秒，默认 120）",
+          "default": 100,
+          "integer": false
+        },
+        {
+          "path": [
+            "banner",
+            "homeText",
+            "typewriter",
+            "deleteSpeed"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "回退反向删除速度（每个字符间隔，毫秒，默认 50）",
+          "default": 50,
+          "integer": false
+        },
+        {
+          "path": [
+            "banner",
+            "homeText",
+            "typewriter",
+            "pauseTime"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "打字完成后等待停顿时间（毫秒，默认 2000）",
+          "default": 2000,
+          "integer": false
+        },
+        {
+          "path": [
+            "banner",
+            "homeText",
+            "typewriter",
+            "loop"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "完成后是否循环播放（默认 true）",
+          "default": true
+        },
+        {
+          "path": [
+            "banner",
+            "carousel",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "default": true
+        },
+        {
+          "path": [
+            "banner",
+            "carousel",
+            "interval"
+          ],
+          "type": "number",
+          "editable": true,
+          "default": 6000,
+          "integer": false
+        },
+        {
+          "path": [
+            "banner",
+            "carousel",
+            "fadeDuration"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "交叉淡入淡出过渡时长（毫秒，默认 1200）",
+          "default": 1200,
+          "integer": false
+        },
+        {
+          "path": [
+            "banner",
+            "carousel",
+            "animation"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "运镜呼吸动画模式：\"ken-burns\"（默认，序列运镜）| \"zoom-in\" | \"zoom-out\" | \"pan-left\" | \"pan-right\" | \"none\"",
+          "default": "ken-burns",
+          "choices": [
+            "none",
+            "ken-burns",
+            "zoom-in",
+            "zoom-out",
+            "pan-left",
+            "pan-right"
+          ]
+        },
+        {
+          "path": [
+            "banner",
+            "waves",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "default": true
+        },
+        {
+          "path": [
+            "imageOptimization",
+            "noReferrerDomains"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "toc",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "default": true
+        },
+        {
+          "path": [
+            "toc",
+            "depth"
+          ],
+          "type": "number",
+          "editable": true,
+          "default": 2,
+          "choices": [
+            1,
+            2,
+            3
+          ],
+          "integer": false
+        },
+        {
+          "path": [
+            "progressIndicator",
+            "style"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "dual 双向扫描（官方默认双线）/ single 单向扫描（单线）",
+          "default": "dual",
+          "choices": [
+            "dual",
+            "single"
+          ]
+        },
+        {
+          "path": [
+            "favicon"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter"
+        }
+      ]
+    },
+    {
+      "id": "permalink",
+      "source": "src/config/permalinkConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "restricted",
+          "description": "是否启用全局文章固定链接功能，关闭时使用默认的文件名作为链接 (/posts/<slug>/)"
+        },
+        {
+          "path": [
+            "format"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "固定链接格式模板\n支持的占位符：\n- %year% : 4 位年份 (如 2024)\n- %monthnum% : 2 位月份 (01-12)\n- %day% : 2 位日期 (01-31)\n- %hour% : 2 位小时 (00-23)\n- %minute% : 2 位分钟 (00-59)\n- %second% : 2 位秒数 (00-59)\n- %post_id% : 文章序号（按发布时间升序排列，最早的文章为 1）\n- %postname% : 文章文件名（slug，通常为全小写）\n- %raw_postname% : 文章原始文件名（保留大小写）\n- %category% : 分类名（无分类时为 \"uncategorized\"）\n\n示例：\n- \"%year%-%monthnum%-%postname%\" => \"/2024-12-my-post/\"\n- \"%post_id%-%postname%\" => \"/42-my-post/\"\n- \"%category%-%postname%\" => \"/tech-my-post/\"\n- \"%year%/%monthnum%/%day%/%postname%\" => \"/2024/12/01/my-post/\"\n\n注意：支持使用斜杠 \"/\" 构建嵌套路径。"
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "source": "src/config/profileConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "avatar"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "name"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "Murdo Klein"
+        },
+        {
+          "path": [
+            "bio"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "to Murdo's blog"
+        },
+        {
+          "path": [
+            "links"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter"
+        }
+      ]
+    },
+    {
+      "id": "license",
+      "source": "src/config/licenseConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "default": true
+        },
+        {
+          "path": [
+            "name"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "CC BY-NC-SA 4.0"
+        },
+        {
+          "path": [
+            "url"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted"
+        }
+      ]
+    },
+    {
+      "id": "expressiveCode",
+      "source": "src/config/expressiveCodeConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "theme"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "lightTheme"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "darkTheme"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        }
+      ]
+    },
+    {
+      "id": "announcement",
+      "source": "src/config/announcementConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "公告栏标题，留空则自动使用 i18n Key.announcement (\"公告\")",
+          "default": ""
+        },
+        {
+          "path": [
+            "content"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "公告正文内容"
+        },
+        {
+          "path": [
+            "closable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否允许用户关闭公告",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
+        },
+        {
+          "path": [
+            "link",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "link",
+            "text"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "link",
+            "url"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "link",
+            "external"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        }
+      ]
+    },
+    {
+      "id": "postList",
+      "source": "src/config/postListConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "pageSize"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "首页每页文章数",
+          "default": 8,
+          "integer": false
+        },
+        {
+          "path": [
+            "layout",
+            "mode"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "list",
+          "choices": [
+            "list",
+            "grid"
+          ]
+        },
+        {
+          "path": [
+            "layout",
+            "cover"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "right",
+          "choices": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "path": [
+            "layout",
+            "cardWidth"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "regular",
+          "choices": [
+            "compact",
+            "regular",
+            "relaxed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article",
+      "source": "src/config/articleConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "lastUpdated",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否显示文章最后更新提示。",
+          "default": true
+        },
+        {
+          "path": [
+            "lastUpdated",
+            "minimumAgeDays"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "距最后更新达到该日历天数时显示；0 表示立即显示。",
+          "default": 90,
+          "integer": false
+        },
+        {
+          "path": [
+            "discovery",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否启用文章尾部的延伸阅读区域。",
+          "default": true
+        },
+        {
+          "path": [
+            "discovery",
+            "related",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "default": true
+        },
+        {
+          "path": [
+            "discovery",
+            "related",
+            "count"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "最多显示的相关文章数量。",
+          "default": 3,
+          "integer": false
+        },
+        {
+          "path": [
+            "discovery",
+            "random",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "default": true
+        },
+        {
+          "path": [
+            "discovery",
+            "random",
+            "count"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "最多显示的随机文章数量。",
+          "default": 2,
+          "integer": false
+        },
+        {
+          "path": [
+            "share",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否启用文章分享与海报生成。",
+          "default": true
+        },
+        {
+          "path": [
+            "share",
+            "includeCover"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "分享海报是否默认包含文章封面（封面不可用时自动降级为无封面排版）。",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "source": "src/config/commentConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否全局启用评论功能",
+          "default": true
+        },
+        {
+          "path": [
+            "provider"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "选用的评论提供商"
+        },
+        {
+          "path": [
+            "lazy"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否开启视口懒加载（进入视口前不加载外部脚本）",
+          "default": true
+        },
+        {
+          "path": [
+            "twikoo",
+            "envId"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "Twikoo 环境 ID 或后端服务地址 URL"
+        },
+        {
+          "path": [
+            "twikoo",
+            "scriptUrl"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "Twikoo 客户端 JS 脚本 CDN 地址"
+        },
+        {
+          "path": [
+            "twikoo",
+            "lang"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "评论语言，\"auto\" 自动跟随站点语言，也可指定如 \"zh-CN\", \"en\" 等"
+        },
+        {
+          "path": [
+            "twikoo",
+            "placeholder"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "评论输入框的灰色说明文字；留空时不显示",
+          "default": "Share your thoughts..."
+        },
+        {
+          "path": [
+            "giscus",
+            "repo"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "公开 GitHub 仓库，格式 \"owner/repo\"（必填，giscus 会在该仓库的 Discussions 中存储评论）"
+        },
+        {
+          "path": [
+            "giscus",
+            "repoId"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "仓库 ID，从 giscus.app 配置生成器获取（必填）"
+        },
+        {
+          "path": [
+            "giscus",
+            "category"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "Discussion 分类名，如 \"Announcements\"（推荐使用 Announcements 类，仅维护者可开新讨论）；留空表示不限制分类"
+        },
+        {
+          "path": [
+            "giscus",
+            "categoryId"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "Discussion 分类 ID，从 giscus.app 配置生成器获取（必填）"
+        },
+        {
+          "path": [
+            "giscus",
+            "mapping"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面 ↔ Discussion 映射方式，默认 \"pathname\"",
+          "default": "pathname",
+          "choices": [
+            "number",
+            "pathname",
+            "url",
+            "title",
+            "og:title",
+            "specific"
+          ]
+        },
+        {
+          "path": [
+            "giscus",
+            "strict"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否开启严格标题匹配（SHA-1 哈希校验，避免模糊搜索误配），默认 false",
+          "default": false
+        },
+        {
+          "path": [
+            "giscus",
+            "reactionsEnabled"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否显示主贴表情反应，默认 true",
+          "default": true
+        },
+        {
+          "path": [
+            "giscus",
+            "emitMetadata"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否向父页面周期性发送 Discussion 元数据，默认 false",
+          "default": false
+        },
+        {
+          "path": [
+            "giscus",
+            "inputPosition"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "评论输入框位置，默认 \"bottom\"",
+          "default": "bottom",
+          "choices": [
+            "top",
+            "bottom"
+          ]
+        },
+        {
+          "path": [
+            "giscus",
+            "theme",
+            "light"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "giscus",
+            "theme",
+            "dark"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "giscus",
+            "lang"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "评论语言：\"auto\"（跟随站点语言）或 giscus 语言码（如 \"zh-CN\"、\"en\"），默认 \"auto\""
+        },
+        {
+          "path": [
+            "giscus",
+            "scriptUrl"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "giscus client.js 地址；使用自托管 giscus 时替换为自有地址"
+        },
+        {
+          "path": [
+            "waline",
+            "serverURL"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "waline",
+            "scriptUrl"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "waline",
+            "styleUrl"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "waline",
+            "lang"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "locale",
+            "placeholder"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "emoji"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "commentSorting"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "meta"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "requiredMeta"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "login"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "wordLimit"
+          ],
+          "type": "number",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "pageSize"
+          ],
+          "type": "number",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "imageUploader"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "highlighter"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "texRenderer"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "noCopyright"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "noRss"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "recaptchaV3Key"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "turnstileKey"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "waline",
+            "reaction"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "requires-adapter"
+        }
+      ]
+    },
+    {
+      "id": "contextMenu",
+      "source": "src/config/contextMenuConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "Master switch. False means zero DOM and zero client runtime.",
+          "default": true
+        },
+        {
+          "path": [
+            "actions"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "Menu actions in display order."
+        }
+      ]
+    },
+    {
+      "id": "fab",
+      "source": "src/config/fabConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "全局主开关。为 false 时零 DOM、零 JS 脚本输出",
+          "default": true
+        },
+        {
+          "path": [
+            "align"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "停靠位置（默认右下角 end）",
+          "default": "end",
+          "choices": [
+            "end",
+            "start"
+          ]
+        },
+        {
+          "path": [
+            "size"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "FAB 按钮尺寸规格：small (40px) / regular (56px)，默认 regular",
+          "default": "regular",
+          "choices": [
+            "regular",
+            "small"
+          ]
+        },
+        {
+          "path": [
+            "offset",
+            "bottom"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "offset",
+            "right"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "items"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "悬浮按钮组列表（按自下而上顺序堆叠）"
+        }
+      ]
+    },
+    {
+      "id": "sidebar",
+      "source": "src/config/sidebarConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "default": true
+        },
+        {
+          "path": [
+            "arrangement"
+          ],
+          "type": "string",
+          "editable": true,
+          "default": "dual",
+          "choices": [
+            "dual",
+            "single"
+          ]
+        },
+        {
+          "path": [
+            "side"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "主栏物理侧，默认 left",
+          "default": "left",
+          "choices": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "path": [
+            "components"
+          ],
+          "type": "widgets",
+          "editable": true,
+          "default": [
+            {
+              "type": "profile",
+              "enable": true,
+              "slot": "top"
+            },
+            {
+              "type": "music",
+              "enable": true,
+              "slot": "top"
+            },
+            {
+              "type": "announcement",
+              "enable": true,
+              "slot": "top",
+              "pages": [
+                "home"
+              ]
+            },
+            {
+              "type": "categories",
+              "enable": true,
+              "slot": "sticky",
+              "collapseAfter": 5,
+              "pages": [
+                "home",
+                "archive",
+                "friends",
+                "moments",
+                "anime",
+                "compass",
+                "skills",
+                "projects",
+                "devices",
+                "games",
+                "timeline",
+                "albums",
+                "about",
+                "post"
+              ]
+            },
+            {
+              "type": "series",
+              "enable": true,
+              "slot": "sticky",
+              "collapseAfter": 5,
+              "pages": [
+                "home",
+                "archive",
+                "friends",
+                "moments",
+                "anime",
+                "compass",
+                "skills",
+                "projects",
+                "devices",
+                "games",
+                "timeline",
+                "albums",
+                "about",
+                "post"
+              ]
+            },
+            {
+              "type": "tags",
+              "enable": true,
+              "slot": "sticky",
+              "collapseAfter": 6,
+              "pages": [
+                "home",
+                "archive",
+                "friends",
+                "moments",
+                "anime",
+                "compass",
+                "skills",
+                "projects",
+                "devices",
+                "games",
+                "timeline",
+                "albums",
+                "about",
+                "post"
+              ]
+            },
+            {
+              "type": "stats",
+              "enable": true,
+              "slot": "top",
+              "column": "secondary",
+              "pages": [
+                "home",
+                "archive",
+                "categories",
+                "tags"
+              ]
+            },
+            {
+              "type": "calendar",
+              "enable": true,
+              "slot": "top",
+              "column": "secondary"
+            },
+            {
+              "type": "toc",
+              "enable": true,
+              "slot": "sticky",
+              "column": "secondary",
+              "pages": [
+                "post"
+              ]
+            }
+          ],
+          "description": "侧栏组件启停、顺序、区域与列位置"
+        }
+      ]
+    },
+    {
+      "id": "footer",
+      "source": "src/config/footerConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否启用自定义页脚 HTML 注入。\n开启后将读取 src/config/FooterConfig.html 中的内容注入到页脚；\n关闭时（false）满足零额外负担，不进行文件读取与额外 DOM 渲染。",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "imageBloom",
+      "source": "src/config/imageBloomConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否开启 Tonal Bloom 占位（设为 false 时零额外 DOM、零额外网络请求）",
+          "default": true
+        },
+        {
+          "path": [
+            "blurRadius"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "辉光模糊半径（单位 px，默认 20）",
+          "default": 20,
+          "integer": false
+        },
+        {
+          "path": [
+            "opacity"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "辉光图层不透明度（默认 0.7）",
+          "default": 0.7,
+          "integer": false
+        },
+        {
+          "path": [
+            "transitionDuration"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "图片就绪后的淡入淡出过渡时长（单位 ms，默认 300）",
+          "default": 300,
+          "integer": false
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "source": "src/config/skillsConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "页面总开关；关闭后隐藏导航入口并将 /skills/ 重定向到 404。",
+          "default": false
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面标题：字面量（个人化、语言无关），或 \"$t:<i18nKey>\"（本地化；默认即当前词条）",
+          "default": "$t:skills"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "页面副标题：同上"
+        },
+        {
+          "path": [
+            "categories"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "分类列表（决定 Chips 显示顺序）。"
+        }
+      ]
+    },
+    {
+      "id": "projects",
+      "source": "src/config/projectsConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "页面总开关；关闭后隐藏导航入口并将 /projects/ 重定向到 404。",
+          "default": true
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面标题：字面量（个人化、语言无关），或 \"$t:<i18nKey>\"（本地化；默认即当前词条）",
+          "default": "$t:projects"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "页面副标题：同上"
+        },
+        {
+          "path": [
+            "categories"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "分类列表（决定 Chips 显示顺序）。"
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "source": "src/config/timelineConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "页面总开关；关闭后隐藏导航入口并将 /timeline/ 重定向到 404。",
+          "default": false
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面标题：字面量（个人化、语言无关），或 \"$t:<i18nKey>\"（本地化；默认即当前词条）",
+          "default": "$t:timeline"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "页面副标题：同上"
+        },
+        {
+          "path": [
+            "categories"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "筛选分类清单（决定 Chips 顺序）。"
+        },
+        {
+          "path": [
+            "order"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "排序方向：默认按时间倒序 \"desc\"；可选 \"asc\"。",
+          "default": "desc",
+          "choices": [
+            "desc",
+            "asc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "source": "src/config/devicesConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "页面总开关；关闭后隐藏导航入口并将 /devices/ 重定向到 404。",
+          "default": false
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面标题：字面量（个人化、语言无关），或 \"$t:<i18nKey>\"（本地化；默认即当前词条）",
+          "default": "$t:devices"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "页面副标题：同上"
+        },
+        {
+          "path": [
+            "categories"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "场景分类列表（决定 Chips 渲染顺序）。"
+        }
+      ]
+    },
+    {
+      "id": "games",
+      "source": "src/config/gamesConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "页面总开关；关闭后隐藏导航入口并将 /games/ 重定向到 404。",
+          "default": false
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面标题：字面量（个人化、语言无关），或 \"$t:<i18nKey>\"（本地化；默认即当前词条）",
+          "default": "$t:games"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "页面副标题：同上"
+        },
+        {
+          "path": [
+            "categories"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "游戏分类列表（决定 Chips 渲染顺序）。"
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "source": "src/config/musicConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否全局启用音乐功能",
+          "default": true
+        },
+        {
+          "path": [
+            "provider"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "音频数据源模式：local（本地曲目） | meting（Meting 远端歌单） | custom（显式传入 tracks） | mixed（本地与远端歌单合并）"
+        },
+        {
+          "path": [
+            "meting",
+            "server"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "meting",
+            "type"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "meting",
+            "id"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "meting",
+            "preload"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter"
+        },
+        {
+          "path": [
+            "defaultVolume"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "初始音量，范围 0–1",
+          "default": 0.7,
+          "integer": false
+        },
+        {
+          "path": [
+            "defaultMode"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "初始播放模式",
+          "default": "sequence",
+          "choices": [
+            "sequence",
+            "repeat-one",
+            "shuffle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anime",
+      "source": "src/config/animeConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否启用番剧页面。关闭后隐藏导航入口并将 /anime/ 重定向到 404。",
+          "default": true
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面标题：字面量（个人化、语言无关），或 \"$t:<i18nKey>\"（本地化；默认即当前词条）",
+          "default": "$t:anime"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "页面副标题：同上"
+        },
+        {
+          "path": [
+            "source",
+            "kind"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "数据源类别",
+          "default": "snapshot",
+          "choices": [
+            "local",
+            "snapshot"
+          ]
+        },
+        {
+          "path": [
+            "source",
+            "provider"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "指定 provider（当 kind 为 \"snapshot\" 时建议指定）"
+        },
+        {
+          "path": [
+            "source",
+            "file"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "指定快照文件名（必须限定在快照目录内，仅允许安全文件名字符）。\n- 省略或使用 `<provider>.json`：文件由 `anime:sync` 生成与覆盖（基线 / last-known-good）；\n- 自定义文件名（如 \"manual.json\"）：使用者的纯静态 JSON 输入，`anime:sync` 永不写入；\n  不填 provider 仅填 file 即为纯静态数据源，不发起任何外部请求。"
+        },
+        {
+          "path": [
+            "fallback",
+            "kind"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "降级策略",
+          "default": "local",
+          "choices": [
+            "local",
+            "empty"
+          ]
+        },
+        {
+          "path": [
+            "providers",
+            "bangumi",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "restricted",
+          "description": "是否启用 Bangumi 同步能力"
+        },
+        {
+          "path": [
+            "providers",
+            "bangumi",
+            "userId"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "Bangumi 用户 ID 或公开个性域名（必填，未填时自动禁用）"
+        },
+        {
+          "path": [
+            "providers",
+            "bangumi",
+            "request",
+            "pageSize"
+          ],
+          "type": "number",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "providers",
+            "bangumi",
+            "request",
+            "maxItems"
+          ],
+          "type": "number",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "providers",
+            "bangumi",
+            "request",
+            "minDelayMs"
+          ],
+          "type": "number",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "providers",
+            "bilibili",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "restricted",
+          "description": "是否启用 Bilibili 同步能力"
+        },
+        {
+          "path": [
+            "providers",
+            "bilibili",
+            "vmid"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "Bilibili 用户 UID / vmid（必填，未填时自动禁用）"
+        },
+        {
+          "path": [
+            "providers",
+            "bilibili",
+            "sessdataEnv"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "保存 SESSDATA 的环境变量名称（默认为 \"BILI_SESSDATA\"）。\n注意：此处仅配置环境变量键名，私密 Token 严禁硬编码进本文件或 Git。"
+        },
+        {
+          "path": [
+            "providers",
+            "bilibili",
+            "cover",
+            "mode"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "providers",
+            "bilibili",
+            "cover",
+            "useWebp"
+          ],
+          "type": "boolean",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "providers",
+            "bilibili",
+            "request",
+            "pageSize"
+          ],
+          "type": "number",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "providers",
+            "bilibili",
+            "request",
+            "maxItems"
+          ],
+          "type": "number",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "providers",
+            "bilibili",
+            "request",
+            "minDelayMs"
+          ],
+          "type": "number",
+          "editable": false,
+          "reason": "restricted"
+        },
+        {
+          "path": [
+            "snapshot",
+            "directory"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "快照保存目录（相对于项目根目录，默认 \"src/data/anime-snapshots\"）"
+        },
+        {
+          "path": [
+            "snapshot",
+            "staleAfterDays"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "快照过期告警天数（仅构建日志提示，不触发运行期自动请求，默认 30 天）",
+          "default": 30,
+          "integer": false
+        },
+        {
+          "path": [
+            "snapshot",
+            "keepLastValid"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "当外部同步失败或返回空列表时，是否保留上一次成功的有效快照（默认 true）。\n开启时 `anime:sync` 跳过覆盖、打印警告并以退出码 0 结束；设为 false 则空结果照常落盘。",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "font",
+      "source": "src/config/fontConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "mode"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "构建模式：\"system\"（纯系统字体）或 \"custom\"（自定义字体）",
+          "default": "custom",
+          "choices": [
+            "custom",
+            "system"
+          ]
+        },
+        {
+          "path": [
+            "fontFamilies"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "字体族清单列表"
+        },
+        {
+          "path": [
+            "subsetting",
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否开启构建期字符子集裁剪",
+          "default": true
+        },
+        {
+          "path": [
+            "subsetting",
+            "includeContent"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否扫描文章 Markdown/MDX 内容以提取字形",
+          "default": true
+        },
+        {
+          "path": [
+            "subsetting",
+            "includeI18n"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否包含 i18n 语言词典字符",
+          "default": true
+        },
+        {
+          "path": [
+            "subsetting",
+            "includeConfig"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否包含站点配置文字字符",
+          "default": true
+        },
+        {
+          "path": [
+            "subsetting",
+            "includeCommon"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否包含通用标点与基础字符",
+          "default": true
+        },
+        {
+          "path": [
+            "subsetting",
+            "allowRemoteText"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否允许拉取远端文本进行分析。\n安全限制：在远端数据契约确立前必须保持为 false，禁止构建访问外部网络。",
+          "default": true
+        },
+        {
+          "path": [
+            "budget",
+            "maxTotalBytes"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "全站字体产物总大小上限（单位：字节，默认 4MB = 4 * 1024 * 1024）",
+          "default": 6291456,
+          "integer": false
+        },
+        {
+          "path": [
+            "budget",
+            "maxFamilyBytes"
+          ],
+          "type": "number",
+          "editable": true,
+          "description": "单个字体族产物大小上限（单位：字节，默认 2MB = 2 * 1024 * 1024）",
+          "default": 4194304,
+          "integer": false
+        }
+      ]
+    },
+    {
+      "id": "llms",
+      "source": "src/config/llmsConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否启用 /llms.txt 与 /llms-full.txt 静态端点生成。\n- true: 构建期生成静态文件；\n- false: 彻底禁用，访问返回 404，满足零额外负担。",
+          "default": true
+        },
+        {
+          "path": [
+            "generateFull"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "是否同时生成包含全量纯净正文的 /llms-full.txt。\n开启后将聚合全站公开文章供 LLM 全量上下文载入。",
+          "default": true
+        },
+        {
+          "path": [
+            "siteSummary"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "站点在大模型眼中的自我介绍短语。\n省略或留空时自动回退为 siteConfig.subtitle 或 profileConfig.bio。"
+        },
+        {
+          "path": [
+            "descriptionMaxLength"
+          ],
+          "type": "number",
+          "editable": false,
+          "reason": "restricted",
+          "description": "单篇文章摘要的最大字符截断长度（默认 200 字）。"
+        },
+        {
+          "path": [
+            "excludeTags"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "敏感/私有标签黑名单（命中该标签的文章不暴露给大模型）。"
+        },
+        {
+          "path": [
+            "excludeCategories"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "敏感分类黑名单（命中该分类的文章不暴露给大模型）。"
+        },
+        {
+          "path": [
+            "corePages"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "自定义前置核心页面清单（如 Home, About, Archive 等）。\n省略或为空数组时，系统将使用默认的核心导航页面。"
+        },
+        {
+          "path": [
+            "customSections"
+          ],
+          "type": "array",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "自定义扩展章节列表（用于推荐外部项目或文档库，可选）。"
+        }
+      ]
+    },
+    {
+      "id": "umami",
+      "source": "src/config/umamiConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "全局 Umami 统计总开关：false 时完全不加载 oddmisc 运行时脚本与 DOM",
+          "default": false
+        },
+        {
+          "path": [
+            "shareUrl"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "Umami 分享链接（必填）"
+        },
+        {
+          "path": [
+            "websiteId"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "requires-adapter",
+          "description": "Umami Website ID；与 scriptUrl 同时配置时启用访问采集。"
+        },
+        {
+          "path": [
+            "scriptUrl"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "Umami 采集脚本 URL；与 websiteId 同时配置时启用访问采集。"
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "source": "src/config/aboutConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "页面总开关；false 时导航隐藏、访问重定向 404（与现有四个页面的语义一致）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面标题：字面量（个人化、语言无关），或 \"$t:<i18nKey>\"（本地化；默认即当前词条）",
+          "default": "$t:about"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "页面副标题：同上"
+        }
+      ]
+    },
+    {
+      "id": "friends",
+      "source": "src/config/friendsConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "页面总开关；false 时导航隐藏、访问重定向 404（与现有四个页面的语义一致）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面标题：字面量（个人化、语言无关），或 \"$t:<i18nKey>\"（本地化；默认即当前词条）",
+          "default": "$t:friends"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "页面副标题：同上"
+        }
+      ]
+    },
+    {
+      "id": "moments",
+      "source": "src/config/momentsConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "页面总开关；false 时导航隐藏、访问重定向 404（与现有四个页面的语义一致）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面标题：字面量（个人化、语言无关），或 \"$t:<i18nKey>\"（本地化；默认即当前词条）",
+          "default": "$t:moments"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "页面副标题：同上"
+        }
+      ]
+    },
+    {
+      "id": "albums",
+      "source": "src/config/albumsConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "页面总开关；false 时导航隐藏、访问重定向 404（与现有四个页面的语义一致）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面标题：字面量（个人化、语言无关），或 \"$t:<i18nKey>\"（本地化；默认即当前词条）",
+          "default": "$t:albums"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "页面副标题：同上"
+        }
+      ]
+    },
+    {
+      "id": "compass",
+      "source": "src/config/compassConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "页面总开关；false 时导航隐藏、访问重定向 404（与现有四个页面的语义一致）",
+          "default": false,
+          "choices": [
+            false,
+            true
+          ]
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "页面标题：字面量（个人化、语言无关），或 \"$t:<i18nKey>\"（本地化；默认即当前词条）",
+          "default": "$t:compass"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "页面副标题：同上"
+        }
+      ]
+    },
+    {
+      "id": "i18n",
+      "source": "src/config/i18nConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": []
+    },
+    {
+      "id": "series",
+      "source": "src/config/seriesConfig.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "enable"
+          ],
+          "type": "boolean",
+          "editable": true,
+          "description": "关闭后系列页 404、导航/侧栏入口隐藏、文章内系列卡不渲染（零额外负担）",
+          "default": true
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "系列索引页标题：$t: 前缀取 i18n 词条，普通字符串为字面量覆盖",
+          "default": "$t:series"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "type": "string",
+          "editable": false,
+          "reason": "restricted",
+          "description": "系列索引页描述（SEO meta）：$t: 前缀取 i18n 词条，普通字符串为字面量覆盖；\n空字符串 = 使用动态汇总（「x 个系列 · y 篇文章」）。"
+        },
+        {
+          "path": [
+            "cardPosition"
+          ],
+          "type": "string",
+          "editable": true,
+          "description": "文章内系列块位置：top = 头部元信息区下方（正文之前）；\nbottom = 正文之后、版权/分享/延伸阅读之前。",
+          "default": "bottom",
+          "choices": [
+            "top",
+            "bottom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "navBar",
+      "source": "src/config/navBarConfig.ts",
+      "lifecycle": "build",
+      "status": "requires-adapter",
+      "fields": []
+    }
+  ],
+  "markdown": [
+    {
+      "id": "abbreviation",
+      "name": "Abbreviation",
+      "category": "inline-extension",
+      "status": "stable"
+    },
+    {
+      "id": "acfun",
+      "name": "AcFun Video",
+      "category": "leaf-directive",
+      "status": "stable"
+    },
+    {
+      "id": "admonition",
+      "name": "Admonition",
+      "category": "container",
+      "status": "stable"
+    },
+    {
+      "id": "artplayer",
+      "name": "ArtPlayer Video",
+      "category": "leaf-directive",
+      "status": "stable"
+    },
+    {
+      "id": "audio-reader",
+      "name": "Audio Reader",
+      "category": "inline-extension",
+      "status": "stable"
+    },
+    {
+      "id": "bilibili",
+      "name": "Bilibili Video",
+      "category": "leaf-directive",
+      "status": "stable"
+    },
+    {
+      "id": "code-tree",
+      "name": "Code Tree",
+      "category": "container",
+      "status": "stable"
+    },
+    {
+      "id": "collapse-panels",
+      "name": "Collapse Panels",
+      "category": "container",
+      "status": "stable"
+    },
+    {
+      "id": "content-annotation",
+      "name": "Content Annotation",
+      "category": "inline-extension",
+      "status": "stable"
+    },
+    {
+      "id": "expressive-code",
+      "name": "Expressive Code fence metadata",
+      "category": "fence-meta",
+      "status": "stable"
+    },
+    {
+      "id": "fields",
+      "name": "Field Cards",
+      "category": "container",
+      "status": "stable"
+    },
+    {
+      "id": "file-tree",
+      "name": "File Tree",
+      "category": "container",
+      "status": "stable"
+    },
+    {
+      "id": "github-card",
+      "name": "GitHub Repository Card",
+      "category": "leaf-directive",
+      "status": "stable"
+    },
+    {
+      "id": "image-grid",
+      "name": "Image Grid",
+      "category": "container",
+      "status": "stable"
+    },
+    {
+      "id": "image-presentation",
+      "name": "Image Width and Caption",
+      "category": "inline-extension",
+      "status": "stable"
+    },
+    {
+      "id": "include",
+      "name": "File Include",
+      "category": "inline-extension",
+      "status": "stable"
+    },
+    {
+      "id": "marker",
+      "name": "Marker Highlight",
+      "category": "inline-extension",
+      "status": "stable"
+    },
+    {
+      "id": "math",
+      "name": "Math and KaTeX",
+      "category": "inline-extension",
+      "status": "stable"
+    },
+    {
+      "id": "mermaid",
+      "name": "Mermaid Diagram",
+      "category": "fence",
+      "status": "stable"
+    },
+    {
+      "id": "option-groups",
+      "name": "Option Groups",
+      "category": "container",
+      "status": "stable"
+    },
+    {
+      "id": "spoiler",
+      "name": "Inline Spoiler",
+      "category": "text-directive",
+      "status": "stable"
+    },
+    {
+      "id": "steps",
+      "name": "Steps",
+      "category": "container",
+      "status": "stable"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube Video",
+      "category": "leaf-directive",
+      "status": "stable"
+    }
+  ],
+  "content": [
+    "moments",
+    "moments-en",
+    "posts",
+    "posts-en",
+    "reports",
+    "reports-en",
+    "series",
+    "series-en",
+    "snippets",
+    "snippets-en",
+    "spec",
+    "spec-en",
+    "thinking"
+  ],
+  "dataSources": [
+    "src/data/anime-snapshots/.gitkeep",
+    "src/data/anime-snapshots/kazumi.json",
+    "src/data/anime.ts",
+    "src/data/books.fanqie.json",
+    "src/data/books.ts",
+    "src/data/compass.ts",
+    "src/data/devices.ts",
+    "src/data/friends.ts",
+    "src/data/games.ts",
+    "src/data/music.ts",
+    "src/data/post-covers.ts",
+    "src/data/projects.ts",
+    "src/data/reports/daily-2026-10-29.html",
+    "src/data/reports/daily-2026-10-30.html",
+    "src/data/reports/daily-2026-10-31.html",
+    "src/data/reports/daily-2026-11-01.html",
+    "src/data/reports/daily-2026-11-02.html",
+    "src/data/reports/daily-2026-11-03.html",
+    "src/data/reports/daily-2026-11-04.html",
+    "src/data/reports/daily-2026-11-05.html",
+    "src/data/reports/daily-2026-11-06.html",
+    "src/data/reports/daily-2026-11-07.html",
+    "src/data/reports/daily-2026-11-08.html",
+    "src/data/reports/daily-2026-11-09.html",
+    "src/data/reports/daily-2026-11-10.html",
+    "src/data/reports/daily-2026-11-11.html",
+    "src/data/reports/daily-2026-11-12.html",
+    "src/data/reports/daily-2026-11-13.html",
+    "src/data/reports/daily-2026-11-14.html",
+    "src/data/reports/daily-2026-11-15.html",
+    "src/data/reports/daily-2026-11-16.html",
+    "src/data/reports/daily-2026-11-17.html",
+    "src/data/reports/daily-2026-11-18.html",
+    "src/data/reports/daily-2026-11-19.html",
+    "src/data/reports/daily-2026-11-20.html",
+    "src/data/reports/daily-2026-11-21.html",
+    "src/data/reports/daily-2026-11-22.html",
+    "src/data/reports/daily-2026-11-23.html",
+    "src/data/reports/daily-2026-11-24.html",
+    "src/data/reports/daily-2026-11-25.html",
+    "src/data/reports/daily-2026-11-26.html",
+    "src/data/reports/daily-2026-11-27.html",
+    "src/data/reports/daily-2026-11-28.html",
+    "src/data/reports/daily-2026-11-29.html",
+    "src/data/reports/daily-2026-11-30.html",
+    "src/data/reports/daily-2026-12-01.html",
+    "src/data/reports/daily-2026-12-03.html",
+    "src/data/reports/daily-2026-12-04.html",
+    "src/data/reports/daily-2026-12-05.html",
+    "src/data/reports/daily-2026-12-06.html",
+    "src/data/reports/daily-2026-12-07.html",
+    "src/data/reports/daily-2026-12-08.html",
+    "src/data/reports/daily-2026-12-09.html",
+    "src/data/reports/daily-2026-12-10.html",
+    "src/data/reports/daily-2026-12-11.html",
+    "src/data/reports/daily-2026-12-12.html",
+    "src/data/reports/daily-2026-12-13.html",
+    "src/data/reports/daily-2026-12-14.html",
+    "src/data/reports/daily-2026-12-16.html",
+    "src/data/reports/daily-2026-12-17.html",
+    "src/data/reports/weekly-2026-10-29.html",
+    "src/data/reports/weekly-2026-10-31.html",
+    "src/data/reports/weekly-2026-11-07.html",
+    "src/data/reports/weekly-2026-11-14.html",
+    "src/data/reports/weekly-2026-11-21.html",
+    "src/data/reports/weekly-2026-11-28.html",
+    "src/data/reports/weekly-2026-12-05.html",
+    "src/data/reports/weekly-2026-12-12.html",
+    "src/data/skills.ts",
+    "src/data/timeline.ts"
+  ],
+  "routes": [
+    "src/pages/404.astro",
+    "src/pages/[...page].astro",
+    "src/pages/[...permalink].astro",
+    "src/pages/_AGENTS.md",
+    "src/pages/about.astro",
+    "src/pages/albums.astro",
+    "src/pages/albums/[id]/index.astro",
+    "src/pages/anime.astro",
+    "src/pages/archive.astro",
+    "src/pages/atom.astro",
+    "src/pages/atom.xml.ts",
+    "src/pages/books.astro",
+    "src/pages/categories.astro",
+    "src/pages/compass.astro",
+    "src/pages/devices.astro",
+    "src/pages/friends.astro",
+    "src/pages/games.astro",
+    "src/pages/graph.astro",
+    "src/pages/llms-full.txt.ts",
+    "src/pages/llms.txt.ts",
+    "src/pages/moments.astro",
+    "src/pages/posts/[...slug].astro",
+    "src/pages/projects.astro",
+    "src/pages/reports/[...slug].astro",
+    "src/pages/reports/index.astro",
+    "src/pages/robots.txt.ts",
+    "src/pages/room.astro",
+    "src/pages/rss.astro",
+    "src/pages/rss.xml.ts",
+    "src/pages/series.astro",
+    "src/pages/series/[slug]/index.astro",
+    "src/pages/skills.astro",
+    "src/pages/tags.astro",
+    "src/pages/thinking/[...slug].astro",
+    "src/pages/thinking/index.astro",
+    "src/pages/timeline.astro",
+    "src/pages/wiki.astro"
+  ],
+  "fingerprints": {
+    ".vscode/schemas/about.schema.json": "840902063f4da9877362aa5d6f6d79ba6a2b0ca1",
+    ".vscode/schemas/albums.schema.json": "b4263de7b4ad1d25eeb2db07ac40af8f99000615",
+    ".vscode/schemas/anime.schema.json": "ad5de7606e2901851b84359b81b04b0112e37329",
+    ".vscode/schemas/announcement.schema.json": "c71369c207b725bc809813b2aab0958119eabb5b",
+    ".vscode/schemas/article.schema.json": "1526597c6c0d47a597dce39bc63e8a78f35fa509",
+    ".vscode/schemas/comment.schema.json": "d3f0d5cc6d9189143c9806ab819118126b13b736",
+    ".vscode/schemas/compass.schema.json": "d2b35eefe12f8f22a06061f4fa8531e56d43008d",
+    ".vscode/schemas/context-menu.schema.json": "4fcae0c11c0a60429979580d8f0f3c693b867476",
+    ".vscode/schemas/devices.schema.json": "d20e44828850060ea691899da533133d4b6165fb",
+    ".vscode/schemas/expressive-code.schema.json": "ac65b1e055af29d0446d7ee5abaaa063921711c8",
+    ".vscode/schemas/fab.schema.json": "5c80f814dfca26d7c39f200ff3769b99c1204ecd",
+    ".vscode/schemas/font.schema.json": "c737f17b0a1c93438931408261f2cb1c09b8c0d1",
+    ".vscode/schemas/footer.schema.json": "73baf49f3ae0476a393bd47096ae1859d4438117",
+    ".vscode/schemas/friends.schema.json": "b80321786d8a4b36bb939b933dc72bdaf517750d",
+    ".vscode/schemas/games.schema.json": "a94cc0a414f2e716581c5d5f6e7708ae67b55203",
+    ".vscode/schemas/i18n.schema.json": "cf74c27d0b814285fffcda3c097d4963a0b749a0",
+    ".vscode/schemas/image-bloom.schema.json": "f2941d9c49cfd2c3947ce4f13776f88c14f5600b",
+    ".vscode/schemas/license.schema.json": "a9daa7f09bff0a251e9bf3141e9241d20c6d15ac",
+    ".vscode/schemas/llms.schema.json": "22343612e42982fd67644d1e14d27926769dca4c",
+    ".vscode/schemas/moments.schema.json": "bd189915811865a05e6558c2cb93325d5070bfc6",
+    ".vscode/schemas/music.schema.json": "81a6c5c18df1db4c762a8ebb4fbc66254fd49fa7",
+    ".vscode/schemas/nav-bar.schema.json": "db8c130806ca81a7e43e70e946ba4d8e598d566e",
+    ".vscode/schemas/permalink.schema.json": "abb51035e12ff637a02d145af47b421779a9b0af",
+    ".vscode/schemas/post-list.schema.json": "e91136f1f9dae185d05c23eb4cc1861029c0afad",
+    ".vscode/schemas/profile.schema.json": "eccc4ce50a610d78c644b343667cd1dce070959f",
+    ".vscode/schemas/projects.schema.json": "b8fc94550fcfc9fd06b9887f8cdb7cd4b0942a3b",
+    ".vscode/schemas/series.schema.json": "fe5a972e681018ce0ca24caf8f16101da58c7418",
+    ".vscode/schemas/sidebar.schema.json": "06e99c97bdb3cddf8df1dcca24e15ab34165af9d",
+    ".vscode/schemas/site.schema.json": "3c03eafea10a41869ebb86d2ffb65cb73f580a72",
+    ".vscode/schemas/skills.schema.json": "e022d7c74d877ed2180d427a3039391d80a2f2b0",
+    ".vscode/schemas/timeline.schema.json": "b828bbe52dbbfa8646933e014e1607775226e85e",
+    ".vscode/schemas/umami.schema.json": "4c574fec2c9b10e810f801a29362dd2296ca47d7",
+    "scripts/content/config-domains.mjs": "03bc6b244441da6dad7e9bb1712a29f0558abd35",
+    "src/config/aboutConfig.ts": "a28ed8161b8329d7e695a56d136b86872b6d04b1",
+    "src/config/albumsConfig.ts": "ec1992ee5891a03258f13fe57f277c2f44376c96",
+    "src/config/animeConfig.ts": "d9a04cc50d1b23a1e89e7c3a00584c3aafabd48d",
+    "src/config/announcementConfig.ts": "b01a8619cc4b92d6b56dfb3463c3d483f15bfd13",
+    "src/config/articleConfig.ts": "d6339275298c4f75f6856c902c6dca321135346f",
+    "src/config/commentConfig.ts": "ee87d7525acf81b2f2ad20bca405bcbd25aed8d1",
+    "src/config/compassConfig.ts": "9ed65fc27bdfe08d26f0dfcbd78485ca8d56eafb",
+    "src/config/contextMenuConfig.ts": "cb78015ea009ae42edf9038b270f25fc908b7d1b",
+    "src/config/devicesConfig.ts": "43e54f4336e64871451f94ab6ebb719cbaf0b02b",
+    "src/config/expressiveCodeConfig.ts": "6230a8dbf27e0ce1b4bab670595468586bccab3e",
+    "src/config/fabConfig.ts": "05d90469ea0caeccf4c1cfd123d686ea0ae320c4",
+    "src/config/fontConfig.ts": "12a66f4ab88bcca3ddccfe0caf920fd7a569a216",
+    "src/config/footerConfig.ts": "2ff2a25e3255f82f7e6c1d9fbeaa7ce9bdfc9635",
+    "src/config/friendsConfig.ts": "e4896361a384cb3600e2dcaafbe35ef13c21a7b9",
+    "src/config/gamesConfig.ts": "9a6ddc19aa0f07eb75ec9d9f6466810f47dbd05c",
+    "src/config/i18nConfig.ts": "ee01c5247f385f4e5d658694707b00851ccfa19b",
+    "src/config/imageBloomConfig.ts": "896ae6047c00fcf257a3e601056e917aae51ae6c",
+    "src/config/index.ts": "f2f650555fdc25330f83be897b18414d6f763d7e",
+    "src/config/integrationsConfig.ts": "44c3e42ffd18a4d28f01a4d276d4a116f7f1f05d",
+    "src/config/licenseConfig.ts": "9b5292ae5e2d98ee0d82fcf448b0c7b0e9356605",
+    "src/config/llmsConfig.ts": "6bbf5c267a3d53edef013c2beea7e025653ecdcd",
+    "src/config/momentsConfig.ts": "bfcf4fc9ddf0326709d6c9e95847368a97f26971",
+    "src/config/musicConfig.ts": "3851e634895ba28c5b20e342a2b5f11d766d7036",
+    "src/config/navBarConfig.ts": "763e3119effdc803c99ea7825cb431e70cf8c00b",
+    "src/config/permalinkConfig.ts": "d00b555c78b4e80cfe147c1913b8f49ab5cfcef4",
+    "src/config/postListConfig.ts": "4fc3223a148920d647c6af351669ac6d97e4b04e",
+    "src/config/profileConfig.ts": "95a7f7375c98d9c591b1369132debd06ed0fae2c",
+    "src/config/projectsConfig.ts": "e3f6701c5eb3cb10e6ffa137ea8890edd4b11b9a",
+    "src/config/seriesConfig.ts": "dcab022399be4f0193e1d083dfe1972c191bce2c",
+    "src/config/sidebarConfig.ts": "c0ca2f928fe6fce7cfe222ba38c0415c366a76e8",
+    "src/config/siteConfig.ts": "7a8ae6ffdcaef9fdabe4bc130016499a04265a37",
+    "src/config/sitemapFilter.ts": "0b59654bf23a6cf0b5d5b308fd5245a452305219",
+    "src/config/skillsConfig.ts": "79c9d0e362ad36a33b90b75f49b5358b2c3e99ff",
+    "src/config/timelineConfig.ts": "a4284d85f02faa12d6585134b0223965ebaafe6e",
+    "src/config/umamiConfig.ts": "519726de1739d6cb09e901b3a8a9763ea9919034",
+    "src/plugins/markdown/manifest.json": "8e92e4a595980cf5fd6b145ea00a4369dc505f29"
+  },
+  "introspectionErrors": []
+}

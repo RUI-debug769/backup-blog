@@ -10,6 +10,7 @@
 
 /** @type {string} 目标模块的 file:// URL，已小写化以适配 Windows 的大小写不敏感路径。 */
 let target = "";
+let studioTarget = "";
 
 /** 与 `config-overlay.mjs` 的 `EMPTY_MODULE` 语义等价的最小实现（此处不需要注释与类型标注）。 */
 const EMPTY_SOURCE = [
@@ -20,10 +21,12 @@ const EMPTY_SOURCE = [
 
 export async function initialize(data) {
 	target = String(data?.target ?? "").toLowerCase();
+    studioTarget = String(data?.studioTarget ?? "").toLowerCase();
 }
 
 export async function load(url, context, nextLoad) {
-	if (target && url.toLowerCase() === target) {
+	if (studioTarget && url.toLowerCase() === studioTarget) return {format:"json",shortCircuit:true,source:"{}"};
+    if (target && url.toLowerCase() === target) {
 		return { format: "module", shortCircuit: true, source: EMPTY_SOURCE };
 	}
 	return nextLoad(url, context);
