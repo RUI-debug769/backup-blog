@@ -42,6 +42,50 @@ function allowedValues(schema) {
 		? defined.flatMap((v) => v.enum)
 		: null;
 }
+const publicPaths = new Set([
+	"comment.twikoo.envId",
+	"comment.twikoo.lang",
+	"comment.giscus.repo",
+	"comment.giscus.repoId",
+	"comment.giscus.category",
+	"comment.giscus.categoryId",
+	"comment.giscus.theme.light",
+	"comment.giscus.theme.dark",
+	"comment.giscus.lang",
+	"comment.waline.lang",
+	"music.meting.id",
+	"umami.websiteId",
+	"anime.providers.bangumi.userId",
+	"anime.providers.bilibili.vmid",
+]);
+const publicPatterns = {
+	"profile.avatar": "^(?:https://[^\\s]+|/?assets/[^\\s]+)$",
+	"announcement.link.url": "^(?:https://[^\\s]+|/[^\\s]*)$",
+	"license.url": "^https://[^\\s]+$",
+	"comment.waline.serverURL": "^https://[^\\s]+$",
+	"umami.shareUrl": "^https://[^\\s]+$",
+	"fab.offset.bottom":
+		"^(?:var\\(--m3e-space-[0-9]+\\)|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$",
+	"fab.offset.right":
+		"^(?:var\\(--m3e-space-[0-9]+\\)|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$",
+	"anime.source.file": "^[a-zA-Z0-9_-]+\\.json$",
+};
+const codeThemes = [
+	"github-dark",
+	"github-light",
+	"one-dark-pro",
+	"vitesse-dark",
+	"vitesse-light",
+	"catppuccin-mocha",
+	"catppuccin-latte",
+	"nord",
+];
+const recordSettings = {
+	"site.favicon": ["src"],
+	"font.fontFamilies": ["id", "family", "role", "source", "variants"],
+	"llms.corePages": ["title", "url"],
+	"llms.customSections": ["title", "items"],
+};
 function fields(value, schema, path = [], domain = "") {
 	if (value && typeof value === "object" && !Array.isArray(value)) {
 		return Object.entries(value).flatMap(([key, child]) =>
@@ -89,6 +133,20 @@ function fields(value, schema, path = [], domain = "") {
 				description: "快捷按钮启用状态",
 			},
 		];
+	if (Object.hasOwn(recordSettings, fullPath) && Array.isArray(value)) {
+		const shape = schemaBranch(schema, "array")?.items;
+		if (shape?.properties)
+			return [
+				{
+					path,
+					type: "records",
+					editable: true,
+					default: value,
+					recordSchema: { ...shape, required: recordSettings[fullPath] },
+					description: schema.description,
+				},
+			];
+	}
 	const choices =
 		{
 			"site.themeColor.style": [
@@ -103,6 +161,10 @@ function fields(value, schema, path = [], domain = "") {
 				"fidelity",
 			],
 			"site.themeColor.spec": ["2021", "2025"],
+			"expressiveCode.theme": codeThemes,
+			"expressiveCode.lightTheme": codeThemes,
+			"expressiveCode.darkTheme": codeThemes,
+			"anime.source.provider": ["kazumi", "bangumi", "bilibili"],
 			"site.texture.defaultPreset": [
 				"none",
 				"starlight",
@@ -112,11 +174,18 @@ function fields(value, schema, path = [], domain = "") {
 				"sakura",
 			],
 		}[fullPath] ?? allowedValues(schema);
+	const explicitlyPublic =
+		publicPaths.has(fullPath) || Object.hasOwn(publicPatterns, fullPath);
+	const animePublic =
+		domain === "anime" &&
+		path[0] === "providers" &&
+		!sensitiveName.test(path.at(-1));
 	const sensitive =
-		domain === "permalink" ||
-		(domain === "site" && ["site", "base", "lang"].includes(path[0])) ||
-		path.some((part) => sensitiveName.test(part) || /url$/i.test(part)) ||
-		(domain === "anime" && path[0] === "providers");
+		!explicitlyPublic &&
+		(domain === "permalink" ||
+			(domain === "site" && ["site", "base", "lang"].includes(path[0])) ||
+			path.some((part) => sensitiveName.test(part) || /url$/i.test(part)) ||
+			(domain === "anime" && path[0] === "providers" && !animePublic));
 	const itemSchema = schemaBranch(schema, "array")?.items;
 	const itemChoices = allowedValues(itemSchema);
 	const stringList =
@@ -132,7 +201,9 @@ function fields(value, schema, path = [], domain = "") {
 			type === "boolean" ||
 			(type === "number" && Number.isFinite(value)) ||
 			(type === "string" &&
-				(choices?.includes(value) || publicText.test(path.at(-1)))));
+				(choices?.includes(value) ||
+					publicText.test(path.at(-1)) ||
+					explicitlyPublic)));
 	const field = {
 		path,
 		type: stringList ? "string-list" : type,
@@ -147,6 +218,7 @@ function fields(value, schema, path = [], domain = "") {
 	if (editable) {
 		field.default = value;
 		if (choices?.length) field.choices = choices;
+		if (publicPatterns[fullPath]) field.pattern = publicPatterns[fullPath];
 		if (stringList && itemChoices?.length) field.itemChoices = itemChoices;
 		if (type === "number") {
 			field.min =
@@ -163,7 +235,17 @@ function fields(value, schema, path = [], domain = "") {
 					: fullPath === "site.texture.defaultOpacity"
 						? 0.25
 						: undefined);
-			field.integer = schema.type === "integer";
+			if (animePublic && path.includes("request")) {
+				field.min = path.at(-1) === "minDelayMs" ? 100 : 1;
+				field.max =
+					path.at(-1) === "minDelayMs"
+						? 10000
+						: path.at(-1) === "pageSize"
+							? 100
+							: 2000;
+			}
+			field.integer =
+				schema.type === "integer" || (animePublic && path.includes("request"));
 		}
 	}
 	return [field];
@@ -407,7 +489,9 @@ export function validateOverrides(overrides, catalog) {
 						(field.min !== undefined && value < field.min) ||
 						(field.max !== undefined && value > field.max) ||
 						(field.integer && !Number.isInteger(value)))) ||
-				(field.type === "string" && value.length > 500)
+				(field.type === "string" &&
+					(value.length > 500 ||
+						(field.pattern && !new RegExp(field.pattern).test(value))))
 			)
 				throw Error("invalid value: " + key);
 			return;

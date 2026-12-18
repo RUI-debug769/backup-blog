@@ -589,9 +589,50 @@
           "path": [
             "favicon"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter"
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "src": "/logo/icon.webp"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "src": {
+                "type": "string"
+              },
+              "theme": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string",
+                    "enum": [
+                      "light"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "dark"
+                    ]
+                  }
+                ]
+              },
+              "sizes": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "src"
+            ]
+          }
         }
       ]
     },
@@ -632,8 +673,9 @@
             "avatar"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "/assets/chars/murdo.webp",
+          "pattern": "^(?:https://[^\\s]+|/?assets/[^\\s]+)$"
         },
         {
           "path": [
@@ -710,8 +752,9 @@
             "url"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "default": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+          "pattern": "^https://[^\\s]+$"
         }
       ]
     },
@@ -726,24 +769,54 @@
             "theme"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "github-dark",
+          "choices": [
+            "github-dark",
+            "github-light",
+            "one-dark-pro",
+            "vitesse-dark",
+            "vitesse-light",
+            "catppuccin-mocha",
+            "catppuccin-latte",
+            "nord"
+          ]
         },
         {
           "path": [
             "lightTheme"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "github-light",
+          "choices": [
+            "github-dark",
+            "github-light",
+            "one-dark-pro",
+            "vitesse-dark",
+            "vitesse-light",
+            "catppuccin-mocha",
+            "catppuccin-latte",
+            "nord"
+          ]
         },
         {
           "path": [
             "darkTheme"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "github-dark",
+          "choices": [
+            "github-dark",
+            "github-light",
+            "one-dark-pro",
+            "vitesse-dark",
+            "vitesse-light",
+            "catppuccin-mocha",
+            "catppuccin-latte",
+            "nord"
+          ]
         }
       ]
     },
@@ -810,9 +883,10 @@
             "url"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "链接 URL"
+          "editable": true,
+          "description": "链接 URL",
+          "default": "https://github.com",
+          "pattern": "^(?:https://[^\\s]+|/[^\\s]*)$"
         },
         {
           "path": [
@@ -1036,9 +1110,9 @@
             "envId"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "Twikoo 环境 ID 或后端服务地址 URL"
+          "editable": true,
+          "description": "Twikoo 环境 ID 或后端服务地址 URL",
+          "default": ""
         },
         {
           "path": [
@@ -1056,9 +1130,9 @@
             "lang"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "评论语言，\"auto\" 自动跟随站点语言，也可指定如 \"zh-CN\", \"en\" 等"
+          "editable": true,
+          "description": "评论语言，\"auto\" 自动跟随站点语言，也可指定如 \"zh-CN\", \"en\" 等",
+          "default": "auto"
         },
         {
           "path": [
@@ -1076,9 +1150,9 @@
             "repo"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "公开 GitHub 仓库，格式 \"owner/repo\"（必填，giscus 会在该仓库的 Discussions 中存储评论）"
+          "editable": true,
+          "description": "公开 GitHub 仓库，格式 \"owner/repo\"（必填，giscus 会在该仓库的 Discussions 中存储评论）",
+          "default": "RUI-debug769/blog-comments"
         },
         {
           "path": [
@@ -1086,9 +1160,9 @@
             "repoId"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "仓库 ID，从 giscus.app 配置生成器获取（必填）"
+          "editable": true,
+          "description": "仓库 ID，从 giscus.app 配置生成器获取（必填）",
+          "default": "R_kgDOVbLIcA"
         },
         {
           "path": [
@@ -1096,9 +1170,9 @@
             "category"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "Discussion 分类名，如 \"Announcements\"（推荐使用 Announcements 类，仅维护者可开新讨论）；留空表示不限制分类"
+          "editable": true,
+          "description": "Discussion 分类名，如 \"Announcements\"（推荐使用 Announcements 类，仅维护者可开新讨论）；留空表示不限制分类",
+          "default": "Announcements"
         },
         {
           "path": [
@@ -1106,9 +1180,9 @@
             "categoryId"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "Discussion 分类 ID，从 giscus.app 配置生成器获取（必填）"
+          "editable": true,
+          "description": "Discussion 分类 ID，从 giscus.app 配置生成器获取（必填）",
+          "default": "DIC_kwDOVbLIcM4DJ3yN"
         },
         {
           "path": [
@@ -1179,8 +1253,8 @@
             "light"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "https://cdn.jsdelivr.net/gh/RUI-debug769/backup-blog@main/public/giscus-theme-light.css"
         },
         {
           "path": [
@@ -1189,8 +1263,8 @@
             "dark"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "https://cdn.jsdelivr.net/gh/RUI-debug769/backup-blog@main/public/giscus-theme-dark.css"
         },
         {
           "path": [
@@ -1198,9 +1272,9 @@
             "lang"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "评论语言：\"auto\"（跟随站点语言）或 giscus 语言码（如 \"zh-CN\"、\"en\"），默认 \"auto\""
+          "editable": true,
+          "description": "评论语言：\"auto\"（跟随站点语言）或 giscus 语言码（如 \"zh-CN\"、\"en\"），默认 \"auto\"",
+          "default": "auto"
         },
         {
           "path": [
@@ -1218,9 +1292,10 @@
             "serverURL"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "Waline 服务端 HTTP(S) 地址（必填），如 https://comments.example.com"
+          "editable": true,
+          "description": "Waline 服务端 HTTP(S) 地址（必填），如 https://comments.example.com",
+          "default": "",
+          "pattern": "^https://[^\\s]+$"
         },
         {
           "path": [
@@ -1248,9 +1323,9 @@
             "lang"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "auto 跟随文章/站点语言；不支持的站点语言回退 en"
+          "editable": true,
+          "description": "auto 跟随文章/站点语言；不支持的站点语言回退 en",
+          "default": "auto"
         },
         {
           "path": [
@@ -1543,8 +1618,9 @@
             "bottom"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "var(--m3e-space-8)",
+          "pattern": "^(?:var\\(--m3e-space-[0-9]+\\)|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
         },
         {
           "path": [
@@ -1552,8 +1628,9 @@
             "right"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "var(--m3e-space-6)",
+          "pattern": "^(?:var\\(--m3e-space-[0-9]+\\)|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
         },
         {
           "path": [
@@ -3782,9 +3859,9 @@
             "id"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "歌单 / 单曲 / 专辑 ID"
+          "editable": true,
+          "description": "歌单 / 单曲 / 专辑 ID",
+          "default": "18533949398"
         },
         {
           "path": [
@@ -4095,9 +4172,14 @@
             "provider"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "指定 provider（当 kind 为 \"snapshot\" 时建议指定）"
+          "editable": true,
+          "description": "指定 provider（当 kind 为 \"snapshot\" 时建议指定）",
+          "default": "kazumi",
+          "choices": [
+            "kazumi",
+            "bangumi",
+            "bilibili"
+          ]
         },
         {
           "path": [
@@ -4105,9 +4187,10 @@
             "file"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "指定快照文件名（必须限定在快照目录内，仅允许安全文件名字符）。\n- 省略或使用 `<provider>.json`：文件由 `anime:sync` 生成与覆盖（基线 / last-known-good）；\n- 自定义文件名（如 \"manual.json\"）：使用者的纯静态 JSON 输入，`anime:sync` 永不写入；\n  不填 provider 仅填 file 即为纯静态数据源，不发起任何外部请求。"
+          "editable": true,
+          "description": "指定快照文件名（必须限定在快照目录内，仅允许安全文件名字符）。\n- 省略或使用 `<provider>.json`：文件由 `anime:sync` 生成与覆盖（基线 / last-known-good）；\n- 自定义文件名（如 \"manual.json\"）：使用者的纯静态 JSON 输入，`anime:sync` 永不写入；\n  不填 provider 仅填 file 即为纯静态数据源，不发起任何外部请求。",
+          "default": "kazumi.json",
+          "pattern": "^[a-zA-Z0-9_-]+\\.json$"
         },
         {
           "path": [
@@ -4130,9 +4213,9 @@
             "enable"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "restricted",
-          "description": "是否启用 Bangumi 同步能力"
+          "editable": true,
+          "description": "是否启用 Bangumi 同步能力",
+          "default": false
         },
         {
           "path": [
@@ -4141,9 +4224,9 @@
             "userId"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "Bangumi 用户 ID 或公开个性域名（必填，未填时自动禁用）"
+          "editable": true,
+          "description": "Bangumi 用户 ID 或公开个性域名（必填，未填时自动禁用）",
+          "default": ""
         },
         {
           "path": [
@@ -4153,9 +4236,12 @@
             "pageSize"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted",
-          "description": "单页拉取大小（默认由各 provider 适配器安全上限约束）"
+          "editable": true,
+          "description": "单页拉取大小（默认由各 provider 适配器安全上限约束）",
+          "default": 50,
+          "min": 1,
+          "max": 100,
+          "integer": true
         },
         {
           "path": [
@@ -4165,9 +4251,12 @@
             "maxItems"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted",
-          "description": "最大拉取条目数上限（防止过度抓取，默认 300）"
+          "editable": true,
+          "description": "最大拉取条目数上限（防止过度抓取，默认 300）",
+          "default": 300,
+          "min": 1,
+          "max": 2000,
+          "integer": true
         },
         {
           "path": [
@@ -4177,9 +4266,12 @@
             "minDelayMs"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted",
-          "description": "请求节流延迟毫秒数（防止触发 API 限流，默认 300ms）"
+          "editable": true,
+          "description": "请求节流延迟毫秒数（防止触发 API 限流，默认 300ms）",
+          "default": 200,
+          "min": 100,
+          "max": 10000,
+          "integer": true
         },
         {
           "path": [
@@ -4188,9 +4280,9 @@
             "enable"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "restricted",
-          "description": "是否启用 Bilibili 同步能力"
+          "editable": true,
+          "description": "是否启用 Bilibili 同步能力",
+          "default": false
         },
         {
           "path": [
@@ -4199,9 +4291,9 @@
             "vmid"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "Bilibili 用户 UID / vmid（必填，未填时自动禁用）"
+          "editable": true,
+          "description": "Bilibili 用户 UID / vmid（必填，未填时自动禁用）",
+          "default": ""
         },
         {
           "path": [
@@ -4222,8 +4314,13 @@
             "mode"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "default": "local",
+          "choices": [
+            "none",
+            "local",
+            "remote"
+          ]
         },
         {
           "path": [
@@ -4233,9 +4330,13 @@
             "useWebp"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "restricted",
-          "description": "是否使用 WebP 图片优化参数（默认 true）"
+          "editable": true,
+          "description": "是否使用 WebP 图片优化参数（默认 true）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -4245,9 +4346,12 @@
             "pageSize"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted",
-          "description": "单页拉取大小（默认由各 provider 适配器安全上限约束）"
+          "editable": true,
+          "description": "单页拉取大小（默认由各 provider 适配器安全上限约束）",
+          "default": 30,
+          "min": 1,
+          "max": 100,
+          "integer": true
         },
         {
           "path": [
@@ -4257,9 +4361,12 @@
             "maxItems"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted",
-          "description": "最大拉取条目数上限（防止过度抓取，默认 300）"
+          "editable": true,
+          "description": "最大拉取条目数上限（防止过度抓取，默认 300）",
+          "default": 300,
+          "min": 1,
+          "max": 2000,
+          "integer": true
         },
         {
           "path": [
@@ -4269,9 +4376,12 @@
             "minDelayMs"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted",
-          "description": "请求节流延迟毫秒数（防止触发 API 限流，默认 300ms）"
+          "editable": true,
+          "description": "请求节流延迟毫秒数（防止触发 API 限流，默认 300ms）",
+          "default": 300,
+          "min": 100,
+          "max": 10000,
+          "integer": true
         },
         {
           "path": [
@@ -4329,9 +4439,257 @@
           "path": [
             "fontFamilies"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "id": "outfit-body",
+              "family": "Outfit",
+              "role": "body",
+              "source": "fontsource",
+              "variants": [
+                {
+                  "file": "@fontsource/outfit/400.css",
+                  "weight": 400,
+                  "style": "normal"
+                },
+                {
+                  "file": "@fontsource/outfit/500.css",
+                  "weight": 500,
+                  "style": "normal"
+                },
+                {
+                  "file": "@fontsource/outfit/700.css",
+                  "weight": 700,
+                  "style": "normal"
+                }
+              ],
+              "fallback": [
+                "ui-sans-serif",
+                "system-ui",
+                "sans-serif"
+              ],
+              "display": "swap",
+              "preload": false
+            },
+            {
+              "id": "yozai-cjk",
+              "family": "Yozai Medium",
+              "role": "cjk",
+              "source": "local",
+              "variants": [
+                {
+                  "file": "src/assets/fonts/Yozai-Medium.ttf",
+                  "weight": 500,
+                  "style": "normal"
+                }
+              ],
+              "fallback": [
+                "system-ui",
+                "sans-serif"
+              ],
+              "display": "swap",
+              "preload": false
+            },
+            {
+              "id": "jetbrains-mono",
+              "family": "JetBrains Mono",
+              "role": "mono",
+              "source": "fontsource",
+              "variants": [
+                {
+                  "file": "@fontsource-variable/jetbrains-mono/index.css",
+                  "weight": "100 800",
+                  "style": "normal"
+                },
+                {
+                  "file": "@fontsource-variable/jetbrains-mono/wght-italic.css",
+                  "weight": "100 800",
+                  "style": "italic"
+                }
+              ],
+              "fallback": [
+                "ui-monospace",
+                "SFMono-Regular",
+                "Menlo",
+                "Monaco",
+                "Consolas",
+                "monospace"
+              ],
+              "display": "swap",
+              "preload": false
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "配置唯一标识符（使用小写字母与连字符，如 \"roboto-body\"、\"zen-maru-cjk\"），非 CSS family 名称。"
+              },
+              "family": {
+                "type": "string",
+                "description": "真实的 CSS `font-family` 名称（如 \"Roboto\"、\"Zen Maru Gothic\"、\"JetBrains Mono Variable\"）。"
+              },
+              "role": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "body"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "cjk"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "mono"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "mono-cjk"
+                    ]
+                  }
+                ],
+                "description": "绑定的角色：\"body\" | \"cjk\" | \"mono\" | \"mono-cjk\"，每个角色最多定义一个字体族"
+              },
+              "source": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "local"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "fontsource"
+                    ]
+                  }
+                ],
+                "description": "字体来源：\"local\"（本地 .woff2）或 \"fontsource\"（npm 包）"
+              },
+              "variants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "description": "字体文件路径或导入标识：\n- 若 source 为 \"local\"：填写以 \"src/assets/fonts/\" 开头的 .woff2 路径，例如 \"src/assets/fonts/ZenMaruGothic-Medium.woff2\"。\n- 若 source 为 \"fontsource\"：填写已安装的 npm 包 css 路径，例如 \"@fontsource/roboto/400.css\"。"
+                    },
+                    "weight": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "字体字重（数字或可变字体区间）"
+                    },
+                    "style": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "normal"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "italic"
+                          ]
+                        }
+                      ],
+                      "description": "字体字形风格"
+                    },
+                    "subset": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "稳定子集名称（如 \"latin\", \"chinese-simplified\" 等，供构建与清单检查使用，可选）"
+                    },
+                    "unicodeRange": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "明确的 Unicode 字符范围（如 \"U+0000-00FF, U+0131\"，可选）"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "description": "包含的字体变体列表（至少提供一个变体）"
+              },
+              "fallback": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "回退字体列表（必须以通用系统字体结尾），例如：\n- 正文/CJK：`[\"ui-sans-serif\", \"system-ui\", \"sans-serif\"]`\n- 代码等宽：`[\"ui-monospace\", \"SFMono-Regular\", \"Menlo\", \"Monaco\", \"Consolas\", \"monospace\"]`"
+              },
+              "display": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "swap"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "optional"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "block"
+                    ]
+                  }
+                ],
+                "description": "字体加载 display 策略，默认推荐 \"swap\""
+              },
+              "preload": {
+                "type": "boolean",
+                "description": "是否在 HTML `<head>` 中生成 `<link rel=\"preload\">` 进行关键资源预加载"
+              },
+              "licenseFile": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "本地自托管字体的开源许可证说明文件路径（可选，推荐随字体一同存放，如 \"src/assets/fonts/LICENSE.txt\"）"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "family",
+              "role",
+              "source",
+              "variants"
+            ]
+          },
           "description": "字体族清单列表"
         },
         {
@@ -4486,18 +4844,111 @@
           "path": [
             "corePages"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "title": "Home",
+              "url": "/",
+              "description": "Main blog entrance and latest post stream."
+            },
+            {
+              "title": "About",
+              "url": "/about/",
+              "description": "Author profile, technical stack, and background."
+            },
+            {
+              "title": "Archive",
+              "url": "/archive/",
+              "description": "Chronological index of all published writings."
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "页面或资源标题（展示在 Markdown 链接文本中）"
+              },
+              "url": {
+                "type": "string",
+                "description": "相对站内路径（如 \"/about/\"）或以 http(s) 开头的完整外链"
+              },
+              "description": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "简短说明或摘要（展示在链接冒号之后，帮助大模型理解该页面用途）"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "url"
+            ]
+          },
           "description": "自定义前置核心页面清单（如 Home, About, Archive 等）。\n省略或为空数组时，系统将使用默认的核心导航页面。"
         },
         {
           "path": [
             "customSections"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
+          "type": "records",
+          "editable": true,
+          "default": [],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "章节标题（如 \"Documentation\", \"Open Source Projects\"）"
+              },
+              "description": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "章节总体说明文本（可选，展示在章节标题下方）"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "description": "页面或资源标题（展示在 Markdown 链接文本中）"
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "相对站内路径（如 \"/about/\"）或以 http(s) 开头的完整外链"
+                    },
+                    "description": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "简短说明或摘要（展示在链接冒号之后，帮助大模型理解该页面用途）"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "description": "本章节包含的链接与条目清单"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "items"
+            ]
+          },
           "description": "自定义扩展章节列表（用于推荐外部项目或文档库，可选）。"
         }
       ]
@@ -4522,18 +4973,19 @@
             "shareUrl"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "Umami 分享链接（必填）"
+          "editable": true,
+          "description": "Umami 分享链接（必填）",
+          "default": "",
+          "pattern": "^https://[^\\s]+$"
         },
         {
           "path": [
             "websiteId"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "Umami Website ID；与 scriptUrl 同时配置时启用访问采集。"
+          "editable": true,
+          "description": "Umami Website ID；与 scriptUrl 同时配置时启用访问采集。",
+          "default": ""
         },
         {
           "path": [

@@ -221,7 +221,7 @@ export function validateRecord(value, schema, key = "") {
 			return (
 				typeof value === "string" &&
 				value.length <= 3000 &&
-				(!/(url|href|link|source|cover|image|website|repository|avatar)$/i.test(
+				(!/(url|href|link|source|src|cover|image|website|repository|avatar|file)$/i.test(
 					key,
 				) ||
 					!/^\s*(javascript|data|file|vbscript):/i.test(value))

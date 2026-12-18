@@ -18,11 +18,11 @@ export function parseReaderSettings(value: unknown): ReaderSettings | null {
 		!Number.isSafeInteger(version) ||
 		version < 0 ||
 		!Array.isArray(disabled) ||
-		disabled.some((id) => typeof id !== "string" || !known.has(id)) ||
+		disabled.some((id) => typeof id !== "string" || id.length > 100) ||
 		new Set(disabled).size !== disabled.length
 	)
 		return null;
-	return { version, disabled };
+	return { version, disabled: disabled.filter((id) => known.has(id)) };
 }
 
 export function readerModuleEnabled(id: string): boolean {
@@ -46,6 +46,7 @@ function setVisible(element: HTMLElement, visible: boolean) {
 }
 
 function applyVisibility() {
+	document.documentElement.dataset.readerDisabled = [...disabled].join(" ");
 	for (const link of document.querySelectorAll<HTMLElement>(
 		"[data-nav-key], [data-drawer-key]",
 	)) {
@@ -81,7 +82,6 @@ export function applyReaderSettings(settings: ReaderSettings): void {
 		settings.disabled.length !== disabled.size ||
 		settings.disabled.some((id) => !disabled.has(id));
 	disabled = new Set(settings.disabled);
-	document.documentElement.dataset.readerDisabled = settings.disabled.join(" ");
 	applyVisibility();
 	if (changed) document.dispatchEvent(new Event("reader-modules:change"));
 }

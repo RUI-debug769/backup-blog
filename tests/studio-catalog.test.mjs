@@ -101,4 +101,24 @@ test("visual navigation and content adapters preserve types and stable identitie
 	assert.equal(new Set(runtimeIds).size, runtimeIds.length);
 	assert.ok(runtimeIds.includes("widget.music"));
 	assert.ok(runtimeIds.includes("markdown.github-card"));
+	validateOverrides(
+		{
+			profile: { avatar: "/assets/chars/murdo.webp" },
+			announcement: { link: { url: "https://example.org/" } },
+			anime: { source: { provider: "kazumi", file: "kazumi.json" } },
+		},
+		catalog,
+	);
+	assert.throws(() =>
+		validateOverrides(
+			{ announcement: { link: { url: "javascript:alert(1)" } } },
+			catalog,
+		),
+	);
+	assert.throws(() =>
+		validateOverrides(
+			{ anime: { source: { file: "../../private.json" } } },
+			catalog,
+		),
+	);
 });
