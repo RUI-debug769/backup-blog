@@ -55,6 +55,7 @@ export const BOOK_STATUS_META: Record<
 	onHold: { label: "On Hold", labelZh: "搁置" },
 };
 
+import { getStudioConfig } from "../utils/config-overlay.ts";
 import fanqieBooks from "./books.fanqie.json";
 
 export const booksData: BookItem[] = [
@@ -107,6 +108,10 @@ export const booksData: BookItem[] = [
 
 // 番茄小说书架（scripts/fanqie-sync.mjs 自动生成）；手写条目同名时以手写为准
 {
+	const manual = (
+		getStudioConfig("books") as { items?: BookItem[] } | undefined
+	)?.items;
+	if (manual) booksData.splice(0, booksData.length, ...manual);
 	const have = new Set(booksData.map((b) => b.title));
 	for (const b of fanqieBooks as BookItem[]) {
 		if (!have.has(b.title)) booksData.push(b);

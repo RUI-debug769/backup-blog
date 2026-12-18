@@ -34,12 +34,30 @@ jobs:
       - name: Fetch covers from Open Library
         run: node scripts/books-sync.mjs
 
+      - name: Check manual book data changes
+        id: inventory
+        run: |
+          if git diff --quiet -- src/data/books.ts; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: pnpm/action-setup@v4
+        if: steps.inventory.outputs.changed == 'true'
+
+      - name: Refresh the Studio catalog
+        if: steps.inventory.outputs.changed == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm studio:catalog
+
       - name: Commit and push if changed
         id: commit
         run: |
           git config user.name "murdo-books-bot"
           git config user.email "2640403264@qq.com"
-          git add public/assets/books src/data/books.ts
+          git add public/assets/books src/data/books.ts scripts/studio/catalog.json
           if git diff --cached --quiet; then
             echo "pushed=false" >> "$GITHUB_OUTPUT"
             echo "no cover changes"

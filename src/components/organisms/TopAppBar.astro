@@ -371,9 +371,9 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 		box-shadow: var(--m3e-elevation-3);
 		opacity: 0;
 		visibility: hidden;
-		transform: translate(-50%, -0.25rem) scale(0.97);
+		transform: translateX(-50%);
 		transform-origin: top center;
-		transition: opacity var(--m3e-duration-short), transform var(--m3e-duration-short), visibility var(--m3e-duration-short);
+		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard), visibility var(--m3e-duration-short);
 	}
 
 	/* 透明悬停桥，避免鼠标从触发按钮滑入子菜单时菜单收起 */
@@ -389,7 +389,7 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 	.top-app-bar__nav-group--open > .top-app-bar__submenu {
 		opacity: 1;
 		visibility: visible;
-		transform: translate(-50%, 0) scale(1);
+		transform: translateX(-50%);
 	}
 
 	.top-app-bar__submenu-item {
@@ -409,8 +409,15 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 	.top-app-bar__submenu-item:hover,
 	.top-app-bar__submenu-item:focus-visible {
 		background: color-mix(in oklab, var(--on-surface) 8%, transparent);
-		outline: none;
 	}
+	.top-app-bar__submenu-item:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: -2px;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.top-app-bar__submenu { transition: none; }
+	}
+	:global(html.motion-reduced) .top-app-bar__submenu { transition: none; }
 
 	.top-app-bar__submenu-item.top-app-bar__nav-link--active {
 		background: var(--secondary-container);

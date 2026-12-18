@@ -1,3 +1,5 @@
+import { readerModuleEnabled } from "./studio-runtime";
+
 type GithubRepository = {
 	description: string | null;
 	forks_count: number;
@@ -106,6 +108,20 @@ function hideDynamicDetails(card: HTMLElement): void {
 function bindRequestCleanup(): void {
 	if (cleanupBound) return;
 	cleanupBound = true;
+	document.addEventListener("reader-modules:change", () => {
+		if (readerModuleEnabled("markdown.github-card")) return;
+		for (const controller of activeRequests.values()) controller.abort();
+		activeRequests.clear();
+		document
+			.querySelectorAll<HTMLElement>("[data-github-card]")
+			.forEach((card) => {
+				hideDynamicDetails(card);
+				card.querySelector("[data-github-avatar]")?.removeAttribute("src");
+				card.classList.remove("fetch-waiting", "fetch-error");
+				delete card.dataset.githubState;
+				card.setAttribute("aria-busy", "false");
+			});
+	});
 	document.addEventListener("swup:content:replace", () => {
 		for (const controller of activeRequests.values()) controller.abort();
 		activeRequests.clear();
@@ -131,7 +147,12 @@ async function fetchRepository(
 }
 
 async function hydrateCard(card: HTMLElement): Promise<void> {
-	if (card.dataset.githubState === "loading") return;
+	if (
+		!readerModuleEnabled("markdown.github-card") ||
+		card.dataset.githubState === "loading" ||
+		card.dataset.githubState === "ready"
+	)
+		return;
 	const repo = card.dataset.githubRepo;
 	if (!repo) return;
 
@@ -167,8 +188,10 @@ async function hydrateCard(card: HTMLElement): Promise<void> {
 		}
 	} finally {
 		window.clearTimeout(timeout);
-		activeRequests.delete(card);
-		if (card.isConnected) card.setAttribute("aria-busy", "false");
+		if (activeRequests.get(card) === controller) {
+			activeRequests.delete(card);
+			if (card.isConnected) card.setAttribute("aria-busy", "false");
+		}
 	}
 }
 

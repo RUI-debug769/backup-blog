@@ -1,0 +1,48 @@
+[
+	{ "preset": "Home", "label": "首页", "group": "main", "enable": true },
+	{ "preset": "Archive", "label": "归档", "group": "main", "enable": true },
+	{
+		"preset": "Reports",
+		"label": "报告",
+		"group": "knowledge",
+		"enable": true
+	},
+	{
+		"preset": "Thinking",
+		"label": "思考",
+		"group": "knowledge",
+		"enable": true
+	},
+	{ "preset": "Wiki", "label": "知识库", "group": "knowledge", "enable": true },
+	{ "preset": "Moments", "label": "动态", "group": "life", "enable": true },
+	{ "preset": "Books", "label": "书单", "group": "life", "enable": true },
+	{ "preset": "Anime", "label": "番剧", "group": "life", "enable": true },
+	{ "preset": "Albums", "label": "相册", "group": "life", "enable": true },
+	{ "preset": "Projects", "label": "项目", "group": "main", "enable": true },
+	{ "preset": "Friends", "label": "友链", "group": "main", "enable": true },
+	{ "preset": "About", "label": "关于", "group": "main", "enable": true },
+	{
+		"preset": "Compass",
+		"label": "探索",
+		"group": "knowledge",
+		"enable": false
+	},
+	{ "preset": "Skills", "label": "技能", "group": "main", "enable": false },
+	{ "preset": "Devices", "label": "设备", "group": "life", "enable": false },
+	{ "preset": "Games", "label": "游戏", "group": "life", "enable": false },
+	{ "preset": "Timeline", "label": "时间线", "group": "life", "enable": false },
+	{
+		"preset": "Categories",
+		"label": "分类",
+		"group": "knowledge",
+		"enable": false
+	},
+	{ "preset": "Tags", "label": "标签", "group": "knowledge", "enable": false },
+	{
+		"preset": "Series",
+		"label": "系列文章",
+		"group": "knowledge",
+		"enable": false
+	},
+	{ "preset": "GitHub", "label": "GitHub", "group": "main", "enable": false }
+]

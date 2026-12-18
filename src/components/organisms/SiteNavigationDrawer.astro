@@ -154,6 +154,7 @@ function linkProps(item: ResolvedNavBarLink) {
 
 	&[open] &__panel
 		transform: translateX(0)
+		animation: drawer-open var(--m3e-duration-long) var(--m3e-easing-emphasized-decelerate)
 
 	&__brand
 		padding: var(--m3e-space-5) var(--shape-corner-xl) var(--m3e-space-3)
@@ -285,5 +286,26 @@ function linkProps(item: ResolvedNavBarLink) {
 		display: none
 
 	&__group-body
-		padding: 4px 0 8px
+		padding: var(--m3e-space-1) 0 var(--m3e-space-2)
+		animation: drawer-links-in var(--m3e-duration-medium) var(--m3e-easing-standard)
+
+@keyframes drawer-open
+	from
+		transform: translateX(-100%)
+	to
+		transform: translateX(0)
+
+@keyframes drawer-links-in
+	from
+		opacity: 0
+	to
+		opacity: 1
+
+@media (prefers-reduced-motion: reduce)
+	.site-drawer__panel, .site-drawer__group-body
+		animation: none
+		transition: none
+:global(html.motion-reduced) .site-drawer__panel, :global(html.motion-reduced) .site-drawer__group-body
+	animation: none
+	transition: none
 </style>

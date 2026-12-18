@@ -5,6 +5,8 @@
  * 添加友链：在 friendsData 中追加一项即可，页面 / 筛选标签自动生成。
  * tags 会聚合为页面顶部的筛选 chip（OR 命中：选中多个标签时命中任一即显示）。
  */
+import { getStudioConfig } from "../utils/config-overlay.ts";
+
 export interface FriendItem {
 	id: number;
 	title: string;
@@ -63,12 +65,15 @@ export const friendsData: FriendItem[] = [
 
 // 获取所有友情链接数据（稳定顺序，测试可复现）
 export function getFriendsList(): FriendItem[] {
+	const source =
+		(getStudioConfig("friends") as { items?: FriendItem[] } | undefined)
+			?.items ?? friendsData;
 	return process.env.SITE_LANG === "en"
-		? friendsData.map(({ translations, ...friend }) => ({
+		? source.map(({ translations, ...friend }) => ({
 				...friend,
 				...translations,
 			}))
-		: friendsData;
+		: source;
 }
 
 // 获取随机排序的友情链接数据（避免固定排序，按需使用）

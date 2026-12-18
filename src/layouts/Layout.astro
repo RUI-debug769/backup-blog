@@ -180,7 +180,13 @@ const isHome = pathsEqual(Astro.url.pathname, homeUrl);
 			<script is:inline define:vars={{ roomUrl, autoPlay: import.meta.env.PROD }}>
 				(() => {
 					if (location.hash === "#blog") {
-						history.replaceState(history.state, "", location.pathname + location.search);
+						const clean = () => {
+							if (location.hash === "#blog" && location.pathname === homePath)
+								history.replaceState(history.state, "", location.pathname + location.search);
+						};
+						const homePath = location.pathname;
+						if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", clean, { once: true });
+						else clean();
 						return;
 					}
 					const explicit = location.hash === "#intro";

@@ -18,7 +18,8 @@ import type {
 	NavBarLink,
 	NavBarLinkOverride,
 } from "@/types/navBarConfig";
-import { getUserConfig } from "../utils/config-overlay.ts";
+import studioNavigation from "../user/studio-navigation.json";
+import { getStudioConfig, getUserConfig } from "../utils/config-overlay.ts";
 import { pruneUnavailableNavLinks } from "../utils/nav-utils.ts";
 
 /**
@@ -162,31 +163,41 @@ export const LinkPresets: Record<string, NavBarLink> = {
 	},
 };
 
+type StudioNavigationItem = (typeof studioNavigation)[number];
+function studioLinks(items: StudioNavigationItem[]): NavBarLink[] {
+	const result: NavBarLink[] = [];
+	const groups = new Map<string, NavBarLink>();
+	for (const item of items) {
+		if (!item.enable) continue;
+		const link = LinkPresets[item.preset];
+		if (!link) continue;
+		if (item.group === "main") {
+			result.push(link);
+			continue;
+		}
+		let group = groups.get(item.group);
+		if (!group) {
+			group =
+				item.group === "knowledge"
+					? {
+							name: NAV_ZH ? "知识" : "Notes",
+							icon: "material-symbols:auto-stories-outline-rounded",
+							children: [],
+						}
+					: {
+							name: NAV_ZH ? "生活" : "Life",
+							icon: "material-symbols:interests-outline-rounded",
+							children: [],
+						};
+			groups.set(item.group, group);
+			result.push(group);
+		}
+		group.children?.push(link);
+	}
+	return result;
+}
 const defaultNavBarConfig: NavBarConfig = {
-	// MUR DOS LOG：顶栏收拢为 7 个一级入口（12 个页面全部保留，相近入口归入下拉子菜单），
-	// 兼顾桌面端单行留白与移动端抽屉分层；指向未启用页面的入口由 pruneUnavailableNavLinks 自动裁剪。
-	links: [
-		LinkPresets.Home,
-		LinkPresets.Archive,
-		{
-			name: NAV_ZH ? "知识" : "Notes",
-			icon: "material-symbols:auto-stories-outline-rounded",
-			children: [LinkPresets.Reports, LinkPresets.Thinking, LinkPresets.Wiki],
-		},
-		{
-			name: NAV_ZH ? "生活" : "Life",
-			icon: "material-symbols:interests-outline-rounded",
-			children: [
-				LinkPresets.Moments,
-				LinkPresets.Books,
-				LinkPresets.Anime,
-				LinkPresets.Albums,
-			],
-		},
-		LinkPresets.Projects,
-		LinkPresets.Friends,
-		LinkPresets.About,
-	],
+	links: studioLinks(studioNavigation),
 };
 
 import { resolveI18nText } from "../utils/i18n-utils.ts";
@@ -263,6 +274,9 @@ export function resolveNavBarLinks(
 }
 
 const userNavBar = getUserConfig("navBar") as NavBarConfigOverride | undefined;
+const studioNavBar = getStudioConfig("navBar") as
+	| { layout?: StudioNavigationItem[] }
+	| undefined;
 
 /**
  * 导航栏最终结构。
@@ -274,7 +288,11 @@ const userNavBar = getUserConfig("navBar") as NavBarConfigOverride | undefined;
 export const navBarConfig: NavBarConfig = {
 	links: pruneUnavailableNavLinks(
 		resolveNavBarLinks(
-			userNavBar ? userNavBar.links : defaultNavBarConfig.links,
+			studioNavBar?.layout
+				? studioLinks(studioNavBar.layout)
+				: userNavBar
+					? userNavBar.links
+					: defaultNavBarConfig.links,
 		),
 		unavailableFeatureRoutes,
 	),

@@ -217,11 +217,16 @@ const optimized = "/assets/room/optimized";
 		connectedCallback() {
 			const canvas = this.querySelector("canvas");
 			const quality = this.querySelector<HTMLButtonElement>("[data-room-quality]");
-			if (!canvas || !quality) return;
+			if (!canvas || !quality || document.documentElement.dataset.roomLeaving) return;
 			if (location.hash === "#reveal")
 				history.replaceState(history.state, "", location.pathname + location.search);
 			const lifetime = new AbortController();
 			this.lifetime = lifetime;
+			document.addEventListener("room:leave", () => {
+				lifetime.abort();
+				this.scene?.dispose();
+				this.scene = undefined;
+			}, {signal:lifetime.signal, once:true});
 			mountRoomWordmark(this, lifetime.signal);
 			const exit = this.querySelector<HTMLAnchorElement>("[data-room-exit]");
 			window.addEventListener("keydown", (event) => {

@@ -1,3 +1,5 @@
+import { readerModuleEnabled } from "./studio-runtime";
+
 type VideoFacade = HTMLElement & { dataset: DOMStringMap };
 
 export function bindVideoFacadePreload(
@@ -5,6 +7,7 @@ export function bindVideoFacadePreload(
 	selector: string,
 	activate: (facade: VideoFacade) => void,
 ): void {
+	if (!readerModuleEnabled("markdown.video-preload")) return;
 	const facades = [
 		...(root instanceof HTMLElement && root.matches(selector) ? [root] : []),
 		...root.querySelectorAll<HTMLElement>(selector),
@@ -15,7 +18,16 @@ export function bindVideoFacadePreload(
 		if (facade.dataset.videoPreloadBound === "true") continue;
 		facade.dataset.videoPreloadBound = "true";
 
-		const prepare = () => activate(facade);
+		const prepare = () => {
+			if (
+				!facade.isConnected ||
+				!readerModuleEnabled("markdown.video-preload")
+			) {
+				delete facade.dataset.videoPreloadBound;
+				return;
+			}
+			activate(facade);
+		};
 		if ("IntersectionObserver" in window) {
 			const observer = new IntersectionObserver(
 				(entries) => {

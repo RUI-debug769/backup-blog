@@ -59,8 +59,11 @@
 }
 
 @layer components {
-    h1, h2, h3, h4, h5, h6, p, a, span, li, ul, ol, blockquote, code, pre, table, th, td, strong {
-        @apply transition;
+    /* Reading text stays in place while shared controls own their own feedback. */
+    a {
+        transition-property: color, background-color;
+        transition-duration: var(--m3e-duration-short);
+        transition-timing-function: var(--m3e-easing-standard);
     }
     .link {
         @apply relative before:ease-out before:transition active:bg-none hover:before:bg-[var(--btn-plain-bg-hover)] active:before:bg-[var(--btn-plain-bg-active)] z-0
@@ -148,4 +151,11 @@ html.motion-reduced *::after {
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+}
+
+/* Reader visibility follows the document state even when a Svelte island hydrates or Swup replaces its container. */
+html[data-reader-disabled~="reader.share"] [data-reader-module="reader.share"],
+html[data-reader-disabled~="reader.discovery"] [data-reader-module="reader.discovery"],
+html[data-reader-disabled~="reader.categoryBar"] [data-reader-module="reader.categoryBar"] {
+    display: none;
 }

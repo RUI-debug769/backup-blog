@@ -5,6 +5,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { copyPageLink } from "@utils/copy-page-link";
 import { prefersReducedMotion } from "@utils/motion";
+import { readerModuleEnabled } from "@utils/studio-runtime";
 import { tick } from "svelte";
 import type { ContextMenuAction } from "@/types/contextMenuConfig";
 import type { SidebarPage } from "@/types/sidebarConfig";
@@ -180,10 +181,20 @@ function onMenuKeydown(event: KeyboardEvent) {
 }
 
 $effect(() => {
-	document.addEventListener("contextmenu", show);
+	const sync = () => {
+		if (readerModuleEnabled("reader.contextMenu"))
+			document.addEventListener("contextmenu", show);
+		else {
+			document.removeEventListener("contextmenu", show);
+			close();
+		}
+	};
+	sync();
+	document.addEventListener("reader-modules:change", sync);
 	document.addEventListener("swup:visit:start", close);
 	document.addEventListener("swup:content:replace", close);
 	return () => {
+		document.removeEventListener("reader-modules:change", sync);
 		document.removeEventListener("contextmenu", show);
 		document.removeEventListener("swup:visit:start", close);
 		document.removeEventListener("swup:content:replace", close);
