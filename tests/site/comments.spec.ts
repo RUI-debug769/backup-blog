@@ -928,6 +928,8 @@ test.describe("Comment System - Configuration & Architecture", () => {
 		const scrollBeforeClose = await page.evaluate(() => window.scrollY);
 		const close = await page.locator(".tk-admin-close").boundingBox();
 		expect(close).not.toBeNull();
+		const closeHit = await page.evaluate(({x,y}) => Boolean(document.elementFromPoint(x,y)?.closest(".tk-admin-close")), {x:(close?.x??0)+(close?.width??0)/2,y:(close?.y??0)+(close?.height??0)/2});
+		expect(closeHit).toBe(true);
 		await page.mouse.click(
 			(close?.x ?? 0) + (close?.width ?? 0) / 2,
 			(close?.y ?? 0) + (close?.height ?? 0) / 2,

@@ -478,7 +478,11 @@ const twikooStylus = `/* =======================================================
 
 	.tk-admin-panel
 		position: relative
-		z-index: 100`;
+		z-index: 100
+
+	/* The fixed admin overlay belongs above the persistent navigation shell. */
+	#main-layout:has(.shirone-twikoo-wrapper .tk-admin.__show)
+		z-index: 60`;
 
 const twikooStyles = await new Promise<string>((resolve, reject) => {
 	stylus.render(twikooStylus, (error, css) => {
