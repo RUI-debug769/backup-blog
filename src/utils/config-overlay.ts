@@ -16,6 +16,9 @@
  */
 
 import { userConfigOverrides } from "../user/user-config.ts";
+import studioConfig from "../user/studio-config.json" with { type: "json" };
+
+const studioOverrides: Readonly<Record<string, unknown>> = studioConfig;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -39,8 +42,9 @@ function deepMerge(base: unknown, override: unknown): unknown {
  */
 export function withUserConfig<T>(domain: string, defaults: T): T {
 	const override = userConfigOverrides[domain];
-	if (override === undefined) return defaults;
-	return deepMerge(defaults, override) as T;
+	const base = override === undefined ? defaults : deepMerge(defaults, override);
+	const studio = studioOverrides[domain];
+	return (studio === undefined ? base : deepMerge(base, studio)) as T;
 }
 
 /**

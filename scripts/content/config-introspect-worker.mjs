@@ -38,6 +38,7 @@ if (mode === "defaults") {
 		{
 			data: {
 				target: pathToFileURL(resolve(root, GENERATED_CONFIG_FILE)).href,
+                studioTarget: pathToFileURL(resolve(root, "src/user/studio-config.json")).href,
 			},
 		},
 	);

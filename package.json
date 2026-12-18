@@ -37,6 +37,8 @@
 		"content:export": "node scripts/content/export.mjs",
 		"design:lint": "node scripts/check-design.mjs",
 		"check:manifest": "node scripts/check-manifest.mjs && node scripts/check-markdown-manifest.mjs && node scripts/check-skills.mjs && node scripts/check-font-schema.mjs",
+		"studio:catalog": "node scripts/studio/catalog.mjs",
+		"studio:check": "node scripts/studio/catalog.mjs --check",
 		"check:package-manifest": "node scripts/check-package-manifest.mjs",
 		"check:font-schema": "node scripts/check-font-schema.mjs",
 		"skills:package": "node scripts/package-skills.mjs",

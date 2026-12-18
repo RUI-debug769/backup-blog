@@ -223,7 +223,7 @@ function downloadPoster() {
 				<h2 id="article-share-title" class="font-bold text-[var(--on-surface)] text-base m-0 leading-snug truncate">
 					{i18n(I18nKey.shareArticle)}
 				</h2>
-				<p class="text-[var(--on-surface-variant)] text-sm m-0 mt-0.5 leading-snug line-clamp-2">
+				<p class="article-share__description text-[var(--on-surface-variant)] text-sm m-0 mt-0.5 leading-snug line-clamp-2">
 					{i18n(I18nKey.shareArticleDescription)}
 				</p>
 			</div>
@@ -248,6 +248,7 @@ function downloadPoster() {
 	{#if shareDialogOpen}
 		<Dialog bind:open={shareDialogOpen} title={i18n(I18nKey.shareArticle)} class="article-share-dialog">
 			<div class="share-dialog-content">
+				<p class="text-[var(--on-surface-variant)] text-sm text-center sm:hidden">{i18n(I18nKey.shareArticleDescription)}</p>
 				{#if posterState === "generating"}
 					<div class="share-poster-status share-poster-status--loading">
 						<ProgressIndicator variant="circular" label={i18n(I18nKey.generatingSharePoster)} />
@@ -312,6 +313,10 @@ function downloadPoster() {
 @import "../../styles/breakpoints.styl"
 
 .article-share
+	@media (max-width: 639px)
+		&__description, &__watermark
+			display: none
+
 	&__watermark
 		position: absolute
 		right: 1.5rem
