@@ -51,3 +51,17 @@ test("committed workspace config is valid", () => {
     catalog,
   );
 });
+test("sidebar controls support reordering and enable/disable while preserving widget data", () => {
+  const field = catalog.modules
+    .find((m) => m.id === "sidebar")
+    .fields.find((f) => f.type === "widgets");
+  const widgets = structuredClone(field.default);
+  widgets[0].enable = false;
+  widgets[0].column = "secondary";
+  widgets.reverse();
+  validateOverrides({ sidebar: { components: widgets } }, catalog);
+  widgets[0].pages = ["unknown"];
+  assert.throws(() =>
+    validateOverrides({ sidebar: { components: widgets } }, catalog),
+  );
+});

@@ -32,6 +32,21 @@ function fields(value, schema, path = [], domain = "") {
     : value === null
       ? "null"
       : typeof value;
+  if (
+    domain === "sidebar" &&
+    path.join(".") === "components" &&
+    Array.isArray(value)
+  ) {
+    return [
+      {
+        path,
+        type: "widgets",
+        editable: true,
+        default: value,
+        description: "侧栏组件启停、顺序、区域与列位置",
+      },
+    ];
+  }
   const choices = allowedValues(schema);
   const sensitive = forbidden.test([domain, ...path].join("."));
   // Arrays, integration credentials, route changes, and undeclared fields have dedicated future adapters.
@@ -77,6 +92,19 @@ export function createCatalog() {
       fields: value ? fields(value, schema, [], domain.key) : [],
     };
   });
+  function inventory(directory) {
+    return readdirSync(join(root, directory), {
+      recursive: true,
+      withFileTypes: true,
+    })
+      .filter((entry) => entry.isFile())
+      .map((entry) =>
+        join(entry.parentPath, entry.name)
+          .slice(root.length + 1)
+          .replaceAll("\\", "/"),
+      )
+      .sort();
+  }
   const registered = read("src/plugins/markdown/manifest.json");
   const content = readdirSync(join(root, "src/content"), {
     withFileTypes: true,
@@ -116,9 +144,41 @@ export function createCatalog() {
       status: s.status,
     })),
     content,
+    dataSources: inventory("src/data"),
+    routes: inventory("src/pages"),
     fingerprints,
     introspectionErrors: inspected.errors.map((e) => e.key),
   };
+}
+function validateWidgets(value, defaults) {
+  if (!Array.isArray(value) || value.length !== defaults.length)
+    throw Error("invalid sidebar widgets");
+  const byType = new Map(defaults.map((v) => [v.type, v]));
+  for (const widget of value) {
+    if (
+      !widget ||
+      typeof widget !== "object" ||
+      Array.isArray(widget) ||
+      !byType.has(widget.type) ||
+      typeof widget.enable !== "boolean" ||
+      !["top", "sticky"].includes(widget.slot) ||
+      !(
+        widget.column === undefined ||
+        ["primary", "secondary"].includes(widget.column)
+      )
+    )
+      throw Error("invalid sidebar widget");
+    const base = byType.get(widget.type);
+    byType.delete(widget.type);
+    const extras = (obj) =>
+      Object.fromEntries(
+        Object.entries(obj)
+          .filter(([key]) => !["enable", "slot", "column"].includes(key))
+          .sort(([a], [b]) => a.localeCompare(b)),
+      );
+    if (JSON.stringify(extras(widget)) !== JSON.stringify(extras(base)))
+      throw Error("unsupported sidebar widget option");
+  }
 }
 export function validateOverrides(overrides, catalog) {
   if (!overrides || typeof overrides !== "object" || Array.isArray(overrides))
@@ -134,6 +194,10 @@ export function validateOverrides(overrides, catalog) {
     const key = path.join(".");
     const field = registry.get(key);
     if (field) {
+      if (field.type === "widgets") {
+        validateWidgets(value, field.default);
+        return;
+      }
       if (
         typeof value !== field.type ||
         (field.choices && !field.choices.includes(value)) ||
