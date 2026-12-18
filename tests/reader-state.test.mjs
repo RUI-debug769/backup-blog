@@ -45,6 +45,7 @@ test("entry model: both editions, every playback gate, no redirect loop, query a
 								const state = { index: 7 };
 								let next;
 								let cleaned;
+								let onParsed;
 								const env = {
 									autoPlay,
 									roomUrl,
@@ -75,6 +76,7 @@ test("entry model: both editions, every playback gate, no redirect loop, query a
 									document: {
 										referrer,
 										readyState: "loading",
+										addEventListener(type, callback) { if (type === "DOMContentLoaded") onParsed = callback; },
 										documentElement: {
 											classList: {
 												toggle() {},
@@ -99,6 +101,15 @@ test("entry model: both editions, every playback gate, no redirect loop, query a
 									[undefined, "navigate"].includes(type);
 								const play = hash === "#intro" || (hash === "" && direct);
 								home.runInNewContext(env);
+								assert.equal(cleaned, undefined, "parser must complete before fragment cleanup");
+								onParsed?.();
+								if (hash === "#blog") {
+									const previous = cleaned;
+									env.location.pathname = base + "wiki/";
+									onParsed?.();
+									assert.equal(cleaned, previous);
+									env.location.pathname = base;
+								}
 								assert.equal(
 									next,
 									play ? roomUrl + query + "#intro" : undefined,

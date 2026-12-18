@@ -10,6 +10,7 @@
  */
 
 import type { AnimeIdentity } from "../types/animeConfig.ts";
+import { getStudioConfig } from "../utils/config-overlay.ts";
 
 /** 收藏状态（Bangumi 领域通行五态） */
 export type AnimeStatus =
@@ -119,3 +120,8 @@ export const animeData: AnimeItem[] = [
 		genres: ["Music", "Slice of Life"],
 	},
 ];
+
+const manualAnime = (
+	getStudioConfig("anime") as { items?: AnimeItem[] } | undefined
+)?.items;
+if (manualAnime) animeData.splice(0, animeData.length, ...manualAnime);

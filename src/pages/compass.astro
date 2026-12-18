@@ -6,10 +6,15 @@
 import CompassSection from "@components/organisms/CompassSection.svelte";
 import I18nKey from "@i18n/i18nKey";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getStudioConfig } from "@utils/config-overlay";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { url } from "@utils/url-utils";
 import { compassConfig } from "@/config/compassConfig";
-import { compassData } from "../data/compass";
+import { type CompassShelf, compassData } from "../data/compass";
+
+const shelves =
+	(getStudioConfig("compass") as { items?: CompassShelf[] } | undefined)
+		?.items ?? compassData;
 
 if (!compassConfig.enable) {
 	return Astro.redirect(url("/wiki/"));
@@ -23,5 +28,5 @@ const pageDescription = resolveI18nText(
 ---
 
 <MainGridLayout title={pageTitle} description={pageDescription} page="compass">
-    <CompassSection shelves={compassData} title={pageTitle} subtitle={pageDescription} client:visible></CompassSection>
+    <CompassSection shelves={shelves} title={pageTitle} subtitle={pageDescription} client:visible></CompassSection>
 </MainGridLayout>

@@ -337,6 +337,20 @@ test("enters the blog directly from the active intro", async ({page}) => {
 	await expect(page).toHaveURL(/\/(#blog)?$/);
 });
 
+test("desktop opening shortcut reaches the actual article list in both editions", async ({page}) => {
+	await page.setViewportSize({width:1440,height:920});
+	await page.emulateMedia({reducedMotion:"no-preference"});
+	for (const prefix of ["", "/en"]) {
+		await page.goto(`${prefix}/room/#intro`, {waitUntil:"domcontentloaded"});
+		await page.locator(".intro-enter").click();
+		await expect(page.locator("#post-list")).toBeVisible();
+		const article = page.locator("#post-list .m3-blog-postcard__title").first();
+		const href=await article.getAttribute("href");
+		await article.click();
+		await expect(page).toHaveURL(new RegExp(`${href}$`));
+	}
+});
+
 test("both editions share one readable bilingual epigraph", async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 812 });
 	let first: string[] | undefined;

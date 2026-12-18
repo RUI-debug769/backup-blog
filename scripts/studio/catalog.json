@@ -59,8 +59,13 @@
             "colorStyle"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否在显示设置面板展示配色风格（9 宫格）选择器（默认 true）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -68,8 +73,13 @@
             "colorSpec"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否在显示设置面板展示 Color Spec（调色规范 2021 / 2025）切换器（默认 true）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -77,8 +87,13 @@
             "wallpaperMode"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否在显示设置面板展示 Page background（页面背景 纯色 / 横幅）切换器（默认 true）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -86,8 +101,13 @@
             "layoutMode"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否在显示设置面板展示 Layout（文章列表布局 列表 / 网格）切换器（默认 true）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -95,8 +115,13 @@
             "reduceMotion"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否在显示设置面板展示 Reduce motion（减少动效）切换器（默认 true）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -104,37 +129,30 @@
             "texture"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否在显示设置面板展示背景纹理选择器（默认 true，且受 texture.enable 控制）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
             "lang"
           ],
           "type": "string",
-          "editable": true,
-          "default": "zh_CN",
-          "choices": [
-            "en",
-            "zh_CN",
-            "zh_TW",
-            "ja",
-            "ko",
-            "es",
-            "th",
-            "vi",
-            "tr",
-            "id"
-          ]
+          "editable": false,
+          "reason": "restricted"
         },
         {
           "path": [
             "timeZone"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "IANA time zone used to interpret precise content timestamps."
+          "editable": true,
+          "description": "IANA time zone used to interpret precise content timestamps.",
+          "default": "Asia/Shanghai"
         },
         {
           "path": [
@@ -163,8 +181,19 @@
             "style"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "tonalSpot",
+          "choices": [
+            "tonalSpot",
+            "vibrant",
+            "content",
+            "expressive",
+            "rainbow",
+            "fruitSalad",
+            "monochrome",
+            "neutral",
+            "fidelity"
+          ]
         },
         {
           "path": [
@@ -172,8 +201,12 @@
             "spec"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "2025",
+          "choices": [
+            "2021",
+            "2025"
+          ]
         },
         {
           "path": [
@@ -194,8 +227,13 @@
             "enable"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否启用纹理系统",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -203,8 +241,17 @@
             "defaultPreset"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "默认生效的纹理预设",
+          "default": "starlight",
+          "choices": [
+            "none",
+            "starlight",
+            "cyber-dots",
+            "topography",
+            "geometric",
+            "sakura"
+          ]
         },
         {
           "path": [
@@ -212,8 +259,12 @@
             "defaultOpacity"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "默认纹理不透明度 (0.05 ~ 0.25, 默认 0.12)",
+          "default": 0.12,
+          "min": 0.05,
+          "max": 0.25,
+          "integer": false
         },
         {
           "path": [
@@ -221,8 +272,13 @@
             "allowMotion"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否允许背景微动效 (在开启 reduced-motion 时强制静止)",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -230,9 +286,26 @@
             "src",
             "desktop"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter"
+          "type": "string-list",
+          "editable": true,
+          "default": [
+            "assets/images/banner/desktop/1.webp",
+            "assets/images/banner/desktop/2.webp",
+            "assets/images/banner/desktop/3.webp",
+            "assets/images/banner/desktop/4.webp",
+            "assets/images/banner/desktop/5.webp",
+            "assets/images/banner/desktop/6.webp",
+            "assets/images/banner/desktop/7.webp",
+            "assets/images/banner/desktop/8.webp",
+            "assets/images/banner/desktop/9.webp",
+            "assets/images/banner/desktop/10.webp",
+            "assets/images/banner/desktop/11.webp",
+            "assets/images/banner/desktop/12.webp",
+            "assets/images/banner/desktop/13.webp",
+            "assets/images/banner/desktop/14.webp",
+            "assets/images/banner/desktop/15.webp",
+            "assets/images/banner/desktop/16.webp"
+          ]
         },
         {
           "path": [
@@ -240,9 +313,26 @@
             "src",
             "mobile"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter"
+          "type": "string-list",
+          "editable": true,
+          "default": [
+            "assets/images/banner/mobile/1.webp",
+            "assets/images/banner/mobile/2.webp",
+            "assets/images/banner/mobile/3.webp",
+            "assets/images/banner/mobile/4.webp",
+            "assets/images/banner/mobile/5.webp",
+            "assets/images/banner/mobile/6.webp",
+            "assets/images/banner/mobile/7.webp",
+            "assets/images/banner/mobile/8.webp",
+            "assets/images/banner/mobile/9.webp",
+            "assets/images/banner/mobile/10.webp",
+            "assets/images/banner/mobile/11.webp",
+            "assets/images/banner/mobile/12.webp",
+            "assets/images/banner/mobile/13.webp",
+            "assets/images/banner/mobile/14.webp",
+            "assets/images/banner/mobile/15.webp",
+            "assets/images/banner/mobile/16.webp"
+          ]
         },
         {
           "path": [
@@ -305,10 +395,21 @@
             "homeText",
             "subtitle"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "首页副标题文本，支持单条字符串或多条交替循环的字符串数组"
+          "type": "string-list",
+          "editable": true,
+          "description": "首页副标题文本，支持单条字符串或多条交替循环的字符串数组",
+          "default": [
+            "Intellectual growth should commence at birth and cease only at death.",
+            "只有角度，没有真理。",
+            "I am a strange loop.",
+            "We don't need other worlds. We need mirrors.",
+            "Either mathematics is too big for the human mind, or the human mind is more than a machine.",
+            "道可道，非常道。",
+            "不识庐山真面目，只缘身在此山中。",
+            "不知周之梦为胡蝶与，胡蝶之梦为周与？",
+            "至人之用心若镜，不将不迎，应而不藏。",
+            "你未看此花时，此花与汝心同归于寂；你来看此花时，则此花颜色一时明白起来。"
+          ]
         },
         {
           "path": [
@@ -439,9 +540,12 @@
             "imageOptimization",
             "noReferrerDomains"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter"
+          "type": "string-list",
+          "editable": true,
+          "description": "添加 `referrerpolicy=\"no-referrer\"` 的远程图片域名，支持 `*.example.com` 通配符。",
+          "default": [
+            "*.hdslb.com"
+          ]
         },
         {
           "path": [
@@ -485,9 +589,50 @@
           "path": [
             "favicon"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter"
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "src": "/logo/icon.webp"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "src": {
+                "type": "string"
+              },
+              "theme": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string",
+                    "enum": [
+                      "light"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "dark"
+                    ]
+                  }
+                ]
+              },
+              "sizes": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "src"
+            ]
+          }
         }
       ]
     },
@@ -528,8 +673,9 @@
             "avatar"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "/assets/chars/murdo.webp",
+          "pattern": "^(?:https://[^\\s]+|/?assets/[^\\s]+)$"
         },
         {
           "path": [
@@ -551,9 +697,31 @@
           "path": [
             "links"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter"
+          "type": "links",
+          "editable": true,
+          "default": [
+            {
+              "name": "GitHub",
+              "icon": "fa7-brands:github",
+              "url": "https://github.com/RUI-debug769"
+            },
+            {
+              "name": "Bilibili",
+              "icon": "simple-icons:bilibili",
+              "url": "https://space.bilibili.com/1963054557?spm_id_from=333.1007.0.0"
+            },
+            {
+              "name": "NetEase Cloud Music",
+              "icon": "simple-icons:neteasecloudmusic",
+              "url": "https://music.163.com/#/user/home?id=7956953488"
+            },
+            {
+              "name": "X",
+              "icon": "fa7-brands:x-twitter",
+              "url": "https://x.com/Murdo_KX"
+            }
+          ],
+          "description": "社交主页链接"
         }
       ]
     },
@@ -584,8 +752,9 @@
             "url"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "default": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+          "pattern": "^https://[^\\s]+$"
         }
       ]
     },
@@ -600,24 +769,54 @@
             "theme"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "github-dark",
+          "choices": [
+            "github-dark",
+            "github-light",
+            "one-dark-pro",
+            "vitesse-dark",
+            "vitesse-light",
+            "catppuccin-mocha",
+            "catppuccin-latte",
+            "nord"
+          ]
         },
         {
           "path": [
             "lightTheme"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "github-light",
+          "choices": [
+            "github-dark",
+            "github-light",
+            "one-dark-pro",
+            "vitesse-dark",
+            "vitesse-light",
+            "catppuccin-mocha",
+            "catppuccin-latte",
+            "nord"
+          ]
         },
         {
           "path": [
             "darkTheme"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "github-dark",
+          "choices": [
+            "github-dark",
+            "github-light",
+            "one-dark-pro",
+            "vitesse-dark",
+            "vitesse-light",
+            "catppuccin-mocha",
+            "catppuccin-latte",
+            "nord"
+          ]
         }
       ]
     },
@@ -641,9 +840,9 @@
             "content"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "公告正文内容"
+          "editable": true,
+          "description": "公告正文内容",
+          "default": "The only way to do great work is to love what you do"
         },
         {
           "path": [
@@ -664,8 +863,9 @@
             "enable"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否启用链接",
+          "default": true
         },
         {
           "path": [
@@ -673,8 +873,9 @@
             "text"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "链接文本",
+          "default": "GitHub"
         },
         {
           "path": [
@@ -682,8 +883,10 @@
             "url"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "description": "链接 URL",
+          "default": "https://github.com",
+          "pattern": "^(?:https://[^\\s]+|/[^\\s]*)$"
         },
         {
           "path": [
@@ -691,8 +894,13 @@
             "external"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否外部链接（新窗口打开）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         }
       ]
     },
@@ -877,9 +1085,15 @@
             "provider"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "选用的评论提供商"
+          "editable": true,
+          "description": "选用的评论提供商",
+          "default": "giscus",
+          "choices": [
+            "none",
+            "twikoo",
+            "giscus",
+            "waline"
+          ]
         },
         {
           "path": [
@@ -896,9 +1110,9 @@
             "envId"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "Twikoo 环境 ID 或后端服务地址 URL"
+          "editable": true,
+          "description": "Twikoo 环境 ID 或后端服务地址 URL",
+          "default": ""
         },
         {
           "path": [
@@ -916,9 +1130,9 @@
             "lang"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "评论语言，\"auto\" 自动跟随站点语言，也可指定如 \"zh-CN\", \"en\" 等"
+          "editable": true,
+          "description": "评论语言，\"auto\" 自动跟随站点语言，也可指定如 \"zh-CN\", \"en\" 等",
+          "default": "auto"
         },
         {
           "path": [
@@ -936,9 +1150,9 @@
             "repo"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "公开 GitHub 仓库，格式 \"owner/repo\"（必填，giscus 会在该仓库的 Discussions 中存储评论）"
+          "editable": true,
+          "description": "公开 GitHub 仓库，格式 \"owner/repo\"（必填，giscus 会在该仓库的 Discussions 中存储评论）",
+          "default": "RUI-debug769/blog-comments"
         },
         {
           "path": [
@@ -946,9 +1160,9 @@
             "repoId"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "仓库 ID，从 giscus.app 配置生成器获取（必填）"
+          "editable": true,
+          "description": "仓库 ID，从 giscus.app 配置生成器获取（必填）",
+          "default": "R_kgDOVbLIcA"
         },
         {
           "path": [
@@ -956,9 +1170,9 @@
             "category"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "Discussion 分类名，如 \"Announcements\"（推荐使用 Announcements 类，仅维护者可开新讨论）；留空表示不限制分类"
+          "editable": true,
+          "description": "Discussion 分类名，如 \"Announcements\"（推荐使用 Announcements 类，仅维护者可开新讨论）；留空表示不限制分类",
+          "default": "Announcements"
         },
         {
           "path": [
@@ -966,9 +1180,9 @@
             "categoryId"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "Discussion 分类 ID，从 giscus.app 配置生成器获取（必填）"
+          "editable": true,
+          "description": "Discussion 分类 ID，从 giscus.app 配置生成器获取（必填）",
+          "default": "DIC_kwDOVbLIcM4DJ3yN"
         },
         {
           "path": [
@@ -1039,8 +1253,8 @@
             "light"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "https://cdn.jsdelivr.net/gh/RUI-debug769/backup-blog@main/public/giscus-theme-light.css"
         },
         {
           "path": [
@@ -1049,8 +1263,8 @@
             "dark"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "https://cdn.jsdelivr.net/gh/RUI-debug769/backup-blog@main/public/giscus-theme-dark.css"
         },
         {
           "path": [
@@ -1058,9 +1272,9 @@
             "lang"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "评论语言：\"auto\"（跟随站点语言）或 giscus 语言码（如 \"zh-CN\"、\"en\"），默认 \"auto\""
+          "editable": true,
+          "description": "评论语言：\"auto\"（跟随站点语言）或 giscus 语言码（如 \"zh-CN\"、\"en\"），默认 \"auto\"",
+          "default": "auto"
         },
         {
           "path": [
@@ -1078,8 +1292,10 @@
             "serverURL"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "description": "Waline 服务端 HTTP(S) 地址（必填），如 https://comments.example.com",
+          "default": "",
+          "pattern": "^https://[^\\s]+$"
         },
         {
           "path": [
@@ -1088,7 +1304,8 @@
           ],
           "type": "string",
           "editable": false,
-          "reason": "restricted"
+          "reason": "restricted",
+          "description": "包含依赖的 UMD 客户端地址"
         },
         {
           "path": [
@@ -1097,7 +1314,8 @@
           ],
           "type": "string",
           "editable": false,
-          "reason": "restricted"
+          "reason": "restricted",
+          "description": "Waline CSS 地址，随评论区进入视口加载；须与 scriptUrl 使用相同版本"
         },
         {
           "path": [
@@ -1105,8 +1323,9 @@
             "lang"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "auto 跟随文章/站点语言；不支持的站点语言回退 en",
+          "default": "auto"
         },
         {
           "path": [
@@ -1115,8 +1334,9 @@
             "placeholder"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "评论输入框提示；空字符串不显示提示",
+          "default": "Share your thoughts..."
         },
         {
           "path": [
@@ -1124,8 +1344,9 @@
             "emoji"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "表情预设地址与自定义配置的混合数组；false 关闭，true 使用 Waline 默认表情包",
+          "default": true
         },
         {
           "path": [
@@ -1133,26 +1354,48 @@
             "commentSorting"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "评论排序，默认 latest",
+          "default": "latest",
+          "choices": [
+            "latest",
+            "oldest",
+            "hottest"
+          ]
         },
         {
           "path": [
             "waline",
             "meta"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter"
+          "type": "string-list",
+          "editable": true,
+          "description": "评论者信息字段，默认 nick、mail、link",
+          "default": [
+            "nick",
+            "mail",
+            "link"
+          ],
+          "itemChoices": [
+            "nick",
+            "mail",
+            "link"
+          ]
         },
         {
           "path": [
             "waline",
             "requiredMeta"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter"
+          "type": "string-list",
+          "editable": true,
+          "description": "必填信息字段，默认空数组（允许匿名）",
+          "default": [],
+          "itemChoices": [
+            "nick",
+            "mail",
+            "link"
+          ]
         },
         {
           "path": [
@@ -1160,8 +1403,14 @@
             "login"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "登录模式：enable（默认）/ disable / force",
+          "default": "enable",
+          "choices": [
+            "enable",
+            "disable",
+            "force"
+          ]
         },
         {
           "path": [
@@ -1169,8 +1418,10 @@
             "wordLimit"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "评论字数限制，设置为 0 时无限制",
+          "default": 0,
+          "integer": false
         },
         {
           "path": [
@@ -1178,8 +1429,10 @@
             "pageSize"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "每页评论条数，默认 10",
+          "default": 10,
+          "integer": false
         },
         {
           "path": [
@@ -1187,8 +1440,13 @@
             "imageUploader"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "图片上传：true（默认）由 Waline 将图片编码为 Base64，false 关闭；选项以 JSON 写入页面，无法携带函数，因此不支持自定义上传函数",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -1196,8 +1454,13 @@
             "highlighter"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "代码高亮：true（默认）使用 Waline 内置的 <1kB 高亮器，false 关闭；同样不支持自定义函数",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -1205,8 +1468,13 @@
             "texRenderer"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "TeX：true 在预览中提示不支持 TeX，false 不解析 TeX；同样不支持自定义渲染函数",
+          "default": false,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -1214,8 +1482,13 @@
             "noCopyright"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否隐藏页脚版权信息",
+          "default": false,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -1223,8 +1496,13 @@
             "noRss"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否隐藏 RSS 订阅链接",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -1233,7 +1511,8 @@
           ],
           "type": "string",
           "editable": false,
-          "reason": "requires-adapter"
+          "reason": "restricted",
+          "description": "reCAPTCHA v3 密钥"
         },
         {
           "path": [
@@ -1242,7 +1521,8 @@
           ],
           "type": "string",
           "editable": false,
-          "reason": "requires-adapter"
+          "reason": "restricted",
+          "description": "Cloudflare Turnstile 密钥"
         },
         {
           "path": [
@@ -1250,8 +1530,9 @@
             "reaction"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "文章表情反应；默认 false，也可提供表情图片 URL 数组",
+          "default": true
         }
       ]
     },
@@ -1274,10 +1555,19 @@
           "path": [
             "actions"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "Menu actions in display order."
+          "type": "string-list",
+          "editable": true,
+          "description": "Menu actions in display order.",
+          "default": [
+            "copySelection",
+            "backToTop",
+            "sharePageLink"
+          ],
+          "itemChoices": [
+            "copySelection",
+            "backToTop",
+            "sharePageLink"
+          ]
         }
       ]
     },
@@ -1328,8 +1618,9 @@
             "bottom"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "var(--m3e-space-8)",
+          "pattern": "^(?:var\\(--m3e-space-[0-9]+\\)|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
         },
         {
           "path": [
@@ -1337,17 +1628,73 @@
             "right"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "default": "var(--m3e-space-6)",
+          "pattern": "^(?:var\\(--m3e-space-[0-9]+\\)|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
         },
         {
           "path": [
             "items"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "悬浮按钮组列表（按自下而上顺序堆叠）"
+          "type": "feature-items",
+          "editable": true,
+          "default": [
+            {
+              "type": "top",
+              "enable": true,
+              "devices": [
+                "mobile",
+                "tablet",
+                "desktop"
+              ]
+            },
+            {
+              "type": "toc",
+              "enable": true,
+              "devices": [
+                "mobile",
+                "tablet"
+              ],
+              "pages": [
+                "post"
+              ],
+              "depth": 3,
+              "closeOnSelect": true
+            },
+            {
+              "type": "comment",
+              "enable": true,
+              "devices": [
+                "mobile",
+                "tablet"
+              ],
+              "pages": [
+                "post"
+              ]
+            },
+            {
+              "type": "home",
+              "enable": true,
+              "devices": [
+                "mobile",
+                "tablet"
+              ],
+              "onlySubPages": true
+            },
+            {
+              "type": "replay",
+              "enable": true,
+              "devices": [
+                "mobile",
+                "tablet",
+                "desktop"
+              ],
+              "pages": [
+                "home"
+              ]
+            }
+          ],
+          "description": "快捷按钮启用状态"
         }
       ]
     },
@@ -1585,6 +1932,242 @@
       "fields": [
         {
           "path": [
+            "items"
+          ],
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "name": "JavaScript",
+              "description": "ES2020+ syntax, async plumbing, and event-driven browser code.",
+              "icon": "simple-icons:javascript",
+              "category": "frontend",
+              "level": "advanced"
+            },
+            {
+              "name": "TypeScript",
+              "description": "Typed application code and maintainable contracts.",
+              "icon": "simple-icons:typescript",
+              "category": "frontend",
+              "level": "expert"
+            },
+            {
+              "name": "Astro",
+              "description": "Content-focused sites with fast server-rendered output.",
+              "icon": "simple-icons:astro",
+              "category": "frontend",
+              "level": "advanced"
+            },
+            {
+              "name": "Svelte",
+              "description": "Focused interactive islands and component systems.",
+              "icon": "simple-icons:svelte",
+              "category": "frontend",
+              "level": "advanced"
+            },
+            {
+              "name": "React",
+              "description": "Composable component trees with hooks and client state.",
+              "icon": "simple-icons:react",
+              "category": "frontend",
+              "level": "intermediate"
+            },
+            {
+              "name": "Vue",
+              "description": "Progressive component authoring for rapid single-page apps.",
+              "icon": "simple-icons:vuedotjs",
+              "category": "frontend",
+              "level": "intermediate"
+            },
+            {
+              "name": "Tailwind CSS",
+              "description": "Utility-first styling for rapidly composed interfaces.",
+              "icon": "simple-icons:tailwindcss",
+              "category": "frontend",
+              "level": "advanced"
+            },
+            {
+              "name": "Sass",
+              "description": "Nesting, variables, and mixins for maintainable stylesheets.",
+              "icon": "simple-icons:sass",
+              "category": "frontend",
+              "level": "intermediate"
+            },
+            {
+              "name": "Node.js",
+              "description": "Build tooling, services, and content pipelines.",
+              "icon": "simple-icons:nodedotjs",
+              "category": "backend",
+              "level": "advanced"
+            },
+            {
+              "name": "Python",
+              "description": "Scripting, data wrangling, and service automation.",
+              "icon": "simple-icons:python",
+              "category": "backend",
+              "level": "intermediate"
+            },
+            {
+              "name": "Java",
+              "description": "Typed OO code for larger service and tooling layers.",
+              "icon": "simple-icons:openjdk",
+              "category": "backend",
+              "level": "intermediate"
+            },
+            {
+              "name": "Go",
+              "description": "Concurrent services and small high-performance tools.",
+              "icon": "simple-icons:go",
+              "category": "backend",
+              "level": "beginner"
+            },
+            {
+              "name": "Rust",
+              "description": "Memory-safe systems code and performance-critical paths.",
+              "icon": "simple-icons:rust",
+              "category": "backend",
+              "level": "beginner"
+            },
+            {
+              "name": "C++",
+              "description": "Native modules and performance-sensitive components.",
+              "icon": "simple-icons:cplusplus",
+              "category": "backend",
+              "level": "beginner"
+            },
+            {
+              "name": "C",
+              "description": "Low-level systems work close to the runtime.",
+              "icon": "simple-icons:c",
+              "category": "backend",
+              "level": "beginner"
+            },
+            {
+              "name": "Kotlin",
+              "description": "Concise JVM/Android code with modern null safety.",
+              "icon": "simple-icons:kotlin",
+              "category": "backend",
+              "level": "beginner"
+            },
+            {
+              "name": "Swift",
+              "description": "Native Apple-platform code and small CLIs.",
+              "icon": "simple-icons:swift",
+              "category": "backend",
+              "level": "beginner"
+            },
+            {
+              "name": "Ruby",
+              "description": "Readable scripting and quick automation.",
+              "icon": "simple-icons:ruby",
+              "category": "backend",
+              "level": "beginner"
+            },
+            {
+              "name": "PHP",
+              "description": "Server-rendered web code and content platforms.",
+              "icon": "simple-icons:php",
+              "category": "backend",
+              "level": "beginner"
+            },
+            {
+              "name": "PostgreSQL",
+              "description": "Relational data modeling and application queries.",
+              "icon": "simple-icons:postgresql",
+              "category": "backend",
+              "level": "intermediate"
+            },
+            {
+              "name": "Playwright",
+              "description": "User-facing regression and accessibility testing.",
+              "icon": "simple-icons:playwright",
+              "category": "tooling",
+              "level": "advanced"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "enable": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                ],
+                "description": "可选独立开关；关闭后不参与渲染与计数（优先使用 config.disabledNames）。"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "icon": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "category": {
+                "type": "string"
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "beginner"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "intermediate"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "advanced"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "expert"
+                    ]
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "category",
+              "level"
+            ]
+          },
+          "description": "内容条目"
+        },
+        {
+          "path": [
             "enable"
           ],
           "type": "boolean",
@@ -1606,18 +2189,61 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "页面副标题：同上"
+          "editable": true,
+          "description": "页面副标题：同上",
+          "default": "$t:skillsBanner"
         },
         {
           "path": [
             "categories"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "分类列表（决定 Chips 显示顺序）。"
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "key": "frontend",
+              "label": "Frontend",
+              "icon": "material-symbols:web-rounded"
+            },
+            {
+              "key": "backend",
+              "label": "Backend",
+              "icon": "material-symbols:dns-rounded"
+            },
+            {
+              "key": "tooling",
+              "label": "Tooling",
+              "icon": "material-symbols:construction-rounded"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "稳定标识，供技能引用与筛选。"
+              },
+              "label": {
+                "type": "string",
+                "description": "用户可编辑的分类名称。"
+              },
+              "icon": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Iconify 图标名。"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label"
+            ]
+          },
+          "description": "分类列表"
         }
       ]
     },
@@ -1627,6 +2253,237 @@
       "lifecycle": "build",
       "status": "configurable",
       "fields": [
+        {
+          "path": [
+            "items"
+          ],
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "key": "frontier-report",
+              "title": "frontier-report",
+              "summary": "AI 前沿日报/周报自动生成与投递：headless Claude 深研 → 严格 JSON 契约 → 暖陶暗色 HTML → SMTP 邮件。纯标准库，零依赖。",
+              "category": "lab",
+              "phase": "shipped",
+              "technologies": [
+                "Python"
+              ],
+              "icon": "material-symbols:mail-outline-rounded",
+              "repository": "https://github.com/RUI-debug769/frontier-report",
+              "year": "2026"
+            },
+            {
+              "key": "cria-research-lab",
+              "title": "cria-research-lab",
+              "summary": "CRIA — Claude Research Intelligence Architecture：AI 增强的科研工作流实验室，科研论五步法的工程化落地。",
+              "category": "lab",
+              "phase": "building",
+              "technologies": [
+                "PowerShell"
+              ],
+              "icon": "material-symbols:science-outline-rounded",
+              "repository": "https://github.com/RUI-debug769/cria-research-lab",
+              "year": "2026"
+            },
+            {
+              "key": "dsh-dotclaude",
+              "title": "dsh-dotclaude",
+              "summary": "在 DeepSeek Harness 里运行 Claude Code 项目的 .claude 资产：项目级斜杠命令（含参数展开）与 permissions.deny 权限执行。",
+              "category": "lab",
+              "phase": "shipped",
+              "technologies": [
+                "TypeScript"
+              ],
+              "icon": "material-symbols:terminal-rounded",
+              "repository": "https://github.com/RUI-debug769/dsh-dotclaude",
+              "year": "2026"
+            },
+            {
+              "key": "careeratlas-app",
+              "title": "careeratlas-app",
+              "summary": "CareerAtlas Web 应用：结构化自我测评 + 职业规划向导，79 题溯源校验题库驱动的 Next.js 测评流程。",
+              "category": "lab",
+              "phase": "building",
+              "technologies": [
+                "TypeScript"
+              ],
+              "icon": "material-symbols:explore-outline-rounded",
+              "repository": "https://github.com/RUI-debug769/careeratlas-app",
+              "year": "2026"
+            },
+            {
+              "key": "Zotero-MCP-Neo",
+              "title": "Zotero-MCP-Neo",
+              "summary": "Zotero 插件：在 Zotero 内嵌入 MCP 服务器，让 AI 助手通过 6 个统一工具完整读写你的文献库。",
+              "category": "lab",
+              "phase": "shipped",
+              "technologies": [
+                "TypeScript"
+              ],
+              "icon": "material-symbols:school-outline-rounded",
+              "repository": "https://github.com/RUI-debug769/Zotero-MCP-Neo",
+              "year": "2026"
+            },
+            {
+              "key": "backup-ai-brain-tools-v2",
+              "title": "backup-ai-brain-tools-v2",
+              "summary": "AI × 脑科学 × 数学：五个学术研究工具——文献周报 Agent、知识挖掘 Pipeline、蛋白设计、动力学识别、模拟加速基准。",
+              "category": "lab",
+              "phase": "shipped",
+              "technologies": [
+                "Python"
+              ],
+              "icon": "material-symbols:psychology-outline-rounded",
+              "repository": "https://github.com/RUI-debug769/backup-ai-brain-tools-v2",
+              "year": "2026"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "enable": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                ],
+                "description": "可选独立开关；关闭后不参与渲染与计数（优先使用 config.disabledKeys）。"
+              },
+              "key": {
+                "type": "string",
+                "description": "稳定标识，用作列表 key 与测试选择器。"
+              },
+              "title": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "phase": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "shipped"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "building"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "exploring"
+                    ]
+                  }
+                ]
+              },
+              "technologies": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "icon": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "无封面时使用的 Iconify 图标。"
+              },
+              "cover": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "可选项目封面，建议使用本地 WebP/AVIF。"
+              },
+              "coverAlt": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "封面承载额外信息时提供；纯装饰封面留空。"
+              },
+              "featured": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                ],
+                "description": "代表项目标记，供页面做重点项目识别。"
+              },
+              "website": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "repository": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "year": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "自由格式的年份或时间范围，如 2024–2026。"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "title",
+              "summary",
+              "category",
+              "phase",
+              "technologies"
+            ]
+          },
+          "description": "内容条目"
+        },
         {
           "path": [
             "enable"
@@ -1650,18 +2507,51 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "页面副标题：同上"
+          "editable": true,
+          "description": "页面副标题：同上",
+          "default": "$t:projectsBanner"
         },
         {
           "path": [
             "categories"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "分类列表（决定 Chips 显示顺序）。"
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "key": "lab",
+              "label": "Lab",
+              "icon": "material-symbols:science-outline-rounded"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "稳定标识，供项目引用与筛选。"
+              },
+              "label": {
+                "type": "string",
+                "description": "用户可编辑的分类名称。"
+              },
+              "icon": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Iconify 图标名。"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label"
+            ]
+          },
+          "description": "分类列表"
         }
       ]
     },
@@ -1671,6 +2561,267 @@
       "lifecycle": "build",
       "status": "configurable",
       "fields": [
+        {
+          "path": [
+            "items"
+          ],
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "title": "Shirone Theme M3E Major Architecture Upgrade",
+              "date": "2026.08",
+              "category": "milestone",
+              "subtitle": "Open Source Project",
+              "description": "Refactored the entire blog theme into a Material 3 Expressive atomic component system with token-driven styling, complete keyboard navigation, and full accessibility compliance.",
+              "highlights": [
+                "Implemented dynamic HCT palette calculation and state layer tokens",
+                "Added multi-page capabilities: Timeline, Skills, Projects, and Protected Albums",
+                "Zero-error strict type-checking and automated visual regression locks"
+              ],
+              "tags": [
+                "Astro",
+                "Svelte 5",
+                "M3E",
+                "Tailwind 4"
+              ],
+              "links": [
+                {
+                  "label": "GitHub Repository",
+                  "url": "https://github.com/LyraVoid/Shirone",
+                  "icon": "fa7-brands:github"
+                }
+              ],
+              "icon": "material-symbols:rocket-launch-rounded",
+              "featured": true
+            },
+            {
+              "title": "Senior Frontend Engineer",
+              "date": "2025.03 – Present",
+              "category": "career",
+              "subtitle": "Technology Lab",
+              "location": "Tokyo, Japan",
+              "description": "Leading frontend architecture, web performance optimization, and interactive design system development for modern web platforms.",
+              "highlights": [
+                "Spearheaded design system unification across web products",
+                "Reduced core bundle load times by 40% using modern SSR and asset pipelines"
+              ],
+              "tags": [
+                "TypeScript",
+                "Architecture",
+                "Performance",
+                "Design System"
+              ],
+              "icon": "material-symbols:work-rounded",
+              "featured": true
+            },
+            {
+              "title": "Full-Stack Web Application Launch",
+              "date": "2024.11",
+              "category": "project",
+              "subtitle": "Independent Creation",
+              "description": "Designed and built an end-to-end creative workflow application with real-time collaboration and cloud synchronization.",
+              "highlights": [
+                "Designed intuitive fluid canvas interface with low-latency interaction",
+                "Built serverless backend APIs with edge caching and relational persistence"
+              ],
+              "tags": [
+                "Svelte",
+                "Node.js",
+                "PostgreSQL",
+                "Cloudflare"
+              ],
+              "icon": "material-symbols:deployed-code-outline-rounded"
+            },
+            {
+              "title": "Computer Science & Engineering Degree",
+              "date": "2020.09 – 2024.06",
+              "category": "education",
+              "subtitle": "University of Technology",
+              "location": "Hangzhou, China",
+              "description": "Focused on computer systems, software engineering, human-computer interaction, and distributed architectures.",
+              "highlights": [
+                "Graduated with honors and outstanding graduate thesis award",
+                "Led university open source student community and hackathons"
+              ],
+              "tags": [
+                "Computer Science",
+                "Algorithms",
+                "Software Engineering"
+              ],
+              "icon": "material-symbols:school-rounded"
+            },
+            {
+              "title": "Started Personal Blog & Tech Notes",
+              "date": "2022.04",
+              "category": "life",
+              "subtitle": "First Step into Tech Writing",
+              "description": "Published my first article online and began documenting frontend exploration, creative coding, and personal reflections.",
+              "tags": [
+                "Blogging",
+                "Writing",
+                "Open Web"
+              ],
+              "icon": "material-symbols:edit-note-rounded"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "enable": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                ],
+                "description": "可选独立开关；关闭后不参与渲染与计数（优先使用 config.disabledTitles）。"
+              },
+              "title": {
+                "type": "string",
+                "description": "节点标题（事件、职位或里程碑名称）。"
+              },
+              "date": {
+                "type": "string",
+                "description": "时间或时间范围（如 \"2026.08\", \"2024.09 – 2026.06\"）。"
+              },
+              "category": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "归属分类 key（对应 TimelineCategory.key）。"
+              },
+              "subtitle": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "副标题 / 机构 / 学校 / 公司 / 角色。"
+              },
+              "location": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "地点信息（如 \"Tokyo, Japan\", \"Hangzhou, China\"）。"
+              },
+              "description": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "详细描述或背景说明。"
+              },
+              "highlights": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "description": "要点 / 关键成就清单。"
+              },
+              "tags": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "description": "技术栈 / 关联标签。"
+              },
+              "links": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "description": "链接显示名称。"
+                        },
+                        "url": {
+                          "type": "string",
+                          "description": "目标 URL。"
+                        },
+                        "icon": {
+                          "anyOf": [
+                            {},
+                            {
+                              "type": "string"
+                            }
+                          ],
+                          "description": "可选图标（Iconify 名）。"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                ],
+                "description": "关联链接列表（项目仓库、演示站、证书、文章等）。"
+              },
+              "icon": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "节点自定义图标（Iconify 名），未指定时使用分类图标或默认节点图标。"
+              },
+              "featured": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                ],
+                "description": "是否为重点里程碑节点（带突出徽标与重点渲染）。"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "date"
+            ]
+          },
+          "description": "内容条目"
+        },
         {
           "path": [
             "enable"
@@ -1694,18 +2845,9 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "页面副标题：同上"
-        },
-        {
-          "path": [
-            "categories"
-          ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "筛选分类清单（决定 Chips 顺序）。"
+          "editable": true,
+          "description": "页面副标题：同上",
+          "default": "$t:timelineBanner"
         },
         {
           "path": [
@@ -1719,6 +2861,68 @@
             "desc",
             "asc"
           ]
+        },
+        {
+          "path": [
+            "categories"
+          ],
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "key": "milestone",
+              "label": "Milestones",
+              "icon": "material-symbols:flag-rounded"
+            },
+            {
+              "key": "project",
+              "label": "Projects",
+              "icon": "material-symbols:code-rounded"
+            },
+            {
+              "key": "career",
+              "label": "Career",
+              "icon": "material-symbols:work-rounded"
+            },
+            {
+              "key": "education",
+              "label": "Education",
+              "icon": "material-symbols:school-rounded"
+            },
+            {
+              "key": "life",
+              "label": "Life",
+              "icon": "material-symbols:favorite-rounded"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "稳定标识，供时间线条目引用与筛选。"
+              },
+              "label": {
+                "type": "string",
+                "description": "用户可编辑的分类名称。"
+              },
+              "icon": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Iconify 图标名。"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label"
+            ]
+          },
+          "description": "分类列表"
         }
       ]
     },
@@ -1728,6 +2932,238 @@
       "lifecycle": "build",
       "status": "configurable",
       "fields": [
+        {
+          "path": [
+            "items"
+          ],
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "id": "macbook-pro-16",
+              "name": "MacBook Pro 16\"",
+              "brand": "Apple",
+              "category": "desk",
+              "status": "active",
+              "specs": "M3 Max / 64GB / 2TB",
+              "description": "Primary workstation for development, design, and heavy rendering workloads.",
+              "icon": "material-symbols:laptop-mac-rounded",
+              "featured": true,
+              "year": "2024",
+              "link": "https://www.apple.com/macbook-pro/"
+            },
+            {
+              "id": "iphone-16-pro",
+              "name": "iPhone 16 Pro",
+              "brand": "Apple",
+              "category": "mobile",
+              "status": "active",
+              "specs": "Natural Titanium / 256GB",
+              "description": "Daily driver smartphone with outstanding cameras and a smooth 120Hz ProMotion display.",
+              "icon": "material-symbols:phone-iphone",
+              "featured": true,
+              "year": "2024"
+            },
+            {
+              "id": "sony-wh1000xm5",
+              "name": "Sony WH-1000XM5",
+              "brand": "Sony",
+              "category": "audio",
+              "status": "active",
+              "specs": "Silver / ANC / LDAC",
+              "description": "Industry-leading noise-canceling headphones for immersive coding sessions and travels.",
+              "icon": "material-symbols:headphones-rounded",
+              "year": "2023"
+            },
+            {
+              "id": "custom-keyboard-75",
+              "name": "Custom 75% Mechanical Keyboard",
+              "brand": "Custom",
+              "category": "peripheral",
+              "status": "active",
+              "specs": "Anodized Aluminum / Linear Switches",
+              "description": "Custom gasket-mounted keyboard tuned for deep, quiet typing acoustics.",
+              "icon": "material-symbols:keyboard-outline-rounded",
+              "year": "2025"
+            },
+            {
+              "id": "ipad-pro-11",
+              "name": "iPad Pro 11\"",
+              "brand": "Apple",
+              "category": "mobile",
+              "status": "backup",
+              "specs": "Space Gray / 128GB",
+              "description": "Secondary mobile screen and digital notepad for sketching ideas and reading papers.",
+              "icon": "material-symbols:tablet-mac-rounded",
+              "year": "2021"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "enable": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                ],
+                "description": "可选独立开关；关闭后不参与渲染与计数（优先使用 config.disabledIds）。"
+              },
+              "id": {
+                "type": "string",
+                "description": "稳定标识（URL 片段 / 测试选择器）。"
+              },
+              "name": {
+                "type": "string",
+                "description": "设备名称（如 MacBook Pro 16\"）。"
+              },
+              "brand": {
+                "type": "string",
+                "description": "品牌/厂商（如 Apple, Sony）。"
+              },
+              "category": {
+                "type": "string",
+                "description": "所属场景分类（对应 DeviceCategory.key）。"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "active"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "backup"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "archived"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "wishlist"
+                    ]
+                  }
+                ],
+                "description": "使用状态。"
+              },
+              "specs": {
+                "type": "string",
+                "description": "核心规格简述（卡片醒目位置，如 M3 Max / 64GB / 2TB）。"
+              },
+              "specDetails": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                ],
+                "description": "可选详细规格列表。"
+              },
+              "description": {
+                "type": "string",
+                "description": "设备使用感受/简评。"
+              },
+              "image": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "设备展示图片（站内绝对路径，建议本地 WebP/AVIF）。"
+              },
+              "icon": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "无图片时使用的 Iconify 图标。"
+              },
+              "link": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "官方主页、测评或购买链接。"
+              },
+              "featured": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                ],
+                "description": "主力/特别推荐标记（渲染 Featured 徽章）。"
+              },
+              "year": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "购入或开始使用年份（自由格式，如 \"2024\"）。"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "brand",
+              "category",
+              "status",
+              "specs",
+              "description"
+            ]
+          },
+          "description": "内容条目"
+        },
         {
           "path": [
             "enable"
@@ -1751,18 +3187,79 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "页面副标题：同上"
+          "editable": true,
+          "description": "页面副标题：同上",
+          "default": "$t:devicesBanner"
         },
         {
           "path": [
             "categories"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "场景分类列表（决定 Chips 渲染顺序）。"
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "key": "desk",
+              "label": "Desk Setup",
+              "icon": "material-symbols:desktop-windows-outline-rounded",
+              "description": "Workstation & home office hardware"
+            },
+            {
+              "key": "mobile",
+              "label": "Mobile & EDC",
+              "icon": "material-symbols:phone-iphone",
+              "description": "Daily portable devices & smart gadgets"
+            },
+            {
+              "key": "audio",
+              "label": "Audio & Visual",
+              "icon": "material-symbols:headphones-rounded",
+              "description": "Headphones, speakers & monitoring gears"
+            },
+            {
+              "key": "peripheral",
+              "label": "Peripherals",
+              "icon": "material-symbols:keyboard-outline-rounded",
+              "description": "Keyboards, mice & desk accessories"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "稳定标识，供设备引用与筛选。"
+              },
+              "label": {
+                "type": "string",
+                "description": "用户可编辑的分类名称。"
+              },
+              "icon": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Iconify 图标名（筛选 Chip 前置图标）。"
+              },
+              "description": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "可选的分类说明。"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label"
+            ]
+          },
+          "description": "分类列表"
         }
       ]
     },
@@ -1772,6 +3269,231 @@
       "lifecycle": "build",
       "status": "configurable",
       "fields": [
+        {
+          "path": [
+            "items"
+          ],
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "id": "nte-neverness-to-everness",
+              "name": "NTE: Neverness to Everness",
+              "developer": "Hotta Studio",
+              "category": "open-world",
+              "status": "playing",
+              "cover": "assets/games/yihuan-hero.jpg",
+              "icon": "material-symbols:explore-outline-rounded",
+              "rating": 4.5,
+              "hours": 86,
+              "platform": "PC",
+              "year": "2026",
+              "tags": [
+                "Open World",
+                "Urban",
+                "Supernatural"
+              ],
+              "description": "A supernatural urban open-world RPG. As an anomaly-user who senses the “waves” of people and anomalies, you join E.T.D Squad Six and investigate the city's paranormal events.",
+              "link": "https://yh.wanmei.com/main.html",
+              "featured": true
+            },
+            {
+              "id": "minecraft",
+              "name": "Minecraft",
+              "developer": "Mojang Studios",
+              "category": "sandbox",
+              "status": "playing",
+              "cover": "assets/games/minecraft-hero.jpg",
+              "icon": "material-symbols:widgets-rounded",
+              "rating": 5,
+              "hours": 420,
+              "platform": "PC",
+              "year": "2011",
+              "tags": [
+                "Sandbox",
+                "Survival",
+                "Building"
+              ],
+              "description": "A blocky sandbox where you mine, craft and build across procedurally generated worlds. Survive the night, or just keep building — alone or with friends.",
+              "link": "https://www.minecraft.net/"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "enable": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                ],
+                "description": "可选独立开关；关闭后不参与渲染与计数（优先使用 config.disabledIds）。"
+              },
+              "id": {
+                "type": "string",
+                "description": "稳定标识（URL 片段 / 测试选择器）。"
+              },
+              "name": {
+                "type": "string",
+                "description": "游戏名称。"
+              },
+              "developer": {
+                "type": "string",
+                "description": "开发商/工作室（如 miHoYo, FromSoftware）。"
+              },
+              "category": {
+                "type": "string",
+                "description": "所属分类（对应 GameCategory.key）。"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "wishlist"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "playing"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "completed"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "backlog"
+                    ]
+                  }
+                ],
+                "description": "游玩状态。"
+              },
+              "cover": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "横屏封面图（站内绝对路径，建议 16:9 或更宽的本地 WebP/AVIF）。"
+              },
+              "icon": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "无封面时使用的 Iconify 图标。"
+              },
+              "rating": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "number"
+                  }
+                ],
+                "description": "评分（0–5，支持 0.5 步进）。"
+              },
+              "hours": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "number"
+                  }
+                ],
+                "description": "已游玩时长（小时）。"
+              },
+              "platform": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "平台（如 PC / PlayStation / Switch / Mobile）。"
+              },
+              "year": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "发行年份（自由格式，如 \"2024\"）。"
+              },
+              "tags": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "description": "类型标签（渲染为卡片上的 chips）。"
+              },
+              "description": {
+                "type": "string",
+                "description": "游戏简评/感受。"
+              },
+              "link": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "商店页、官网或评测链接。"
+              },
+              "featured": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                ],
+                "description": "特别推荐标记（渲染 Featured 徽章）。"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "developer",
+              "category",
+              "status",
+              "description"
+            ]
+          },
+          "description": "内容条目"
+        },
         {
           "path": [
             "enable"
@@ -1795,18 +3517,85 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "页面副标题：同上"
+          "editable": true,
+          "description": "页面副标题：同上",
+          "default": "$t:gamesBanner"
         },
         {
           "path": [
             "categories"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "游戏分类列表（决定 Chips 渲染顺序）。"
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "key": "open-world",
+              "label": "Open World",
+              "icon": "material-symbols:explore-outline-rounded",
+              "description": "Open-world adventures"
+            },
+            {
+              "key": "sandbox",
+              "label": "Sandbox",
+              "icon": "material-symbols:widgets-rounded",
+              "description": "Building, crafting & creative worlds"
+            },
+            {
+              "key": "rpg",
+              "label": "RPG",
+              "icon": "material-symbols:shield-outline-rounded",
+              "description": "Role-playing stories & builds"
+            },
+            {
+              "key": "action",
+              "label": "Action",
+              "icon": "material-symbols:swords-outline-rounded",
+              "description": "Action, fighting & shooters"
+            },
+            {
+              "key": "casual",
+              "label": "Casual",
+              "icon": "material-symbols:extension-outline-rounded",
+              "description": "Cozy, casual & party games"
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "稳定标识，供游戏引用与筛选。"
+              },
+              "label": {
+                "type": "string",
+                "description": "用户可编辑的分类名称。"
+              },
+              "icon": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Iconify 图标名（筛选 Chip 前置图标）。"
+              },
+              "description": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "可选的分类说明。"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label"
+            ]
+          },
+          "description": "分类列表"
         }
       ]
     },
@@ -1816,6 +3605,197 @@
       "lifecycle": "build",
       "status": "configurable",
       "fields": [
+        {
+          "path": [
+            "tracks"
+          ],
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "id": "world-execute",
+              "title": "world.execute (me) ;",
+              "artist": "Mili",
+              "cover": "assets/images/music/world-execute.webp",
+              "source": "/assets/music/url/world-execute.mp3",
+              "duration": 212
+            },
+            {
+              "id": "colorful-array",
+              "title": "Colorful Array",
+              "artist": "Neuro-sama / pb",
+              "cover": "assets/images/music/colorful-array.webp",
+              "source": "/assets/music/url/colorful-array.mp3",
+              "duration": 273
+            },
+            {
+              "id": "pattern-recog",
+              "title": "Pattern Recognition (feat. ODDEEO)",
+              "artist": "Neuro-sama / ODDEEO",
+              "cover": "assets/images/music/pattern-recog.webp",
+              "source": "/assets/music/url/pattern-recog.mp3",
+              "duration": 287
+            },
+            {
+              "id": "life",
+              "title": "Life (feat. Neuro-sama)",
+              "artist": "Misanthropist / Neuro-sama",
+              "cover": "assets/images/music/life.webp",
+              "source": "/assets/music/url/life.mp3",
+              "duration": 188
+            },
+            {
+              "id": "boom",
+              "title": "BOOM",
+              "artist": "Evil Neuro",
+              "cover": "assets/images/music/boom.webp",
+              "source": "/assets/music/url/boom.mp3",
+              "duration": 205
+            },
+            {
+              "id": "crazy-robot",
+              "title": "Crazy in' Robot Body",
+              "artist": "Evil Neuro",
+              "cover": "assets/images/music/crazy-robot.webp",
+              "source": "/assets/music/url/crazy-robot.mp3",
+              "duration": 172
+            },
+            {
+              "id": "fanwutuobang",
+              "title": "反乌托邦",
+              "artist": "乌托邦P",
+              "cover": "assets/images/music/fanwutuobang.webp",
+              "source": "/assets/music/url/fanwutuobang.mp3",
+              "duration": 152
+            },
+            {
+              "id": "sekai-to-iun",
+              "title": "それを世界と言うんだね (Chinese Ver.)",
+              "artist": "花譜",
+              "cover": "assets/images/music/sekai-to-iun.webp",
+              "source": "/assets/music/url/sekai-to-iun.mp3",
+              "duration": 239
+            },
+            {
+              "id": "fanwutuobang2",
+              "title": "反乌托邦Pt.2",
+              "artist": "亞細亞曠世奇才 / 洛天依 / 乌托邦P",
+              "cover": "assets/images/music/fanwutuobang2.webp",
+              "source": "/assets/music/url/fanwutuobang2.mp3",
+              "duration": 179
+            },
+            {
+              "id": "shinkai",
+              "title": "深海少女 -deep sea girl- (feat. 初音ミク)",
+              "artist": "ゆうゆ / 初音ミク",
+              "cover": "assets/images/music/shinkai.webp",
+              "source": "/assets/music/url/shinkai.mp3",
+              "duration": 222
+            },
+            {
+              "id": "retto-aika",
+              "title": "劣等哀歌 (feat. 初音ミク & 重音テト)",
+              "artist": "MIMI / 初音ミク / 重音テト",
+              "cover": "assets/images/music/retto-aika.webp",
+              "source": "/assets/music/url/retto-aika.mp3",
+              "duration": 153
+            },
+            {
+              "id": "feixue",
+              "title": "沸雪煮相思",
+              "artist": "Newbiao好梦一场 / 洛天依 / 星尘",
+              "cover": "assets/images/music/feixue.webp",
+              "source": "/assets/music/url/feixue.mp3",
+              "duration": 201
+            },
+            {
+              "id": "mousou-hello",
+              "title": "妄想感傷代償連盟 -Hello ver.-",
+              "artist": "DECO*27",
+              "cover": "assets/images/music/mousou-hello.webp",
+              "source": "/assets/music/url/mousou-hello.mp3",
+              "duration": 259
+            },
+            {
+              "id": "sora-ni-menjite",
+              "title": "空に免じて (feat. 初音ミク)",
+              "artist": "傘村トータ / 初音ミク",
+              "cover": "assets/images/music/sora-ni-menjite.webp",
+              "source": "/assets/music/url/sora-ni-menjite.mp3",
+              "duration": 273
+            },
+            {
+              "id": "mousou-25ji",
+              "title": "妄想感傷代償連盟 (feat. 宵崎奏&東雲絵名&初音ミク)",
+              "artist": "25時、ナイトコードで。 / 初音ミク",
+              "cover": "assets/images/music/mousou-25ji.webp",
+              "source": "/assets/music/url/mousou-25ji.mp3",
+              "duration": 268
+            },
+            {
+              "id": "kokushi",
+              "title": "告死鸟",
+              "artist": "ilem",
+              "cover": "assets/images/music/kokushi.webp",
+              "source": "/assets/music/url/kokushi.mp3",
+              "duration": 241
+            },
+            {
+              "id": "chou-chou",
+              "title": "超超超计算机世纪",
+              "artist": "灼音Choir / 洛天依",
+              "cover": "assets/images/music/chou-chou.webp",
+              "source": "/assets/music/url/chou-chou.mp3",
+              "duration": 291
+            },
+            {
+              "id": "never",
+              "title": "NEVER (feat. Evil Neuro)",
+              "artist": "Neuro-sama / Evil Neuro",
+              "cover": "assets/images/music/never.webp",
+              "source": "/assets/music/url/never.mp3",
+              "duration": 230
+            },
+            {
+              "id": "dennou",
+              "title": "電脳",
+              "artist": "V.W.P",
+              "cover": "assets/images/music/dennou.webp",
+              "source": "/assets/music/url/dennou.mp3",
+              "duration": 238
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "artist": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "cover": {
+                "type": "string"
+              },
+              "duration": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "description": "内容条目"
+        },
         {
           "path": [
             "enable"
@@ -1830,9 +3810,15 @@
             "provider"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "音频数据源模式：local（本地曲目） | meting（Meting 远端歌单） | custom（显式传入 tracks） | mixed（本地与远端歌单合并）"
+          "editable": true,
+          "description": "音频数据源模式：local（本地曲目） | meting（Meting 远端歌单） | custom（显式传入 tracks） | mixed（本地与远端歌单合并）",
+          "default": "local",
+          "choices": [
+            "local",
+            "meting",
+            "custom",
+            "mixed"
+          ]
         },
         {
           "path": [
@@ -1840,8 +3826,16 @@
             "server"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "音乐平台，默认 netease（网易云音乐）",
+          "default": "netease",
+          "choices": [
+            "netease",
+            "tencent",
+            "kugou",
+            "xiami",
+            "baidu"
+          ]
         },
         {
           "path": [
@@ -1849,8 +3843,15 @@
             "type"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "资源类型，默认 playlist（歌单）",
+          "default": "playlist",
+          "choices": [
+            "playlist",
+            "song",
+            "album",
+            "artist"
+          ]
         },
         {
           "path": [
@@ -1858,8 +3859,9 @@
             "id"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "歌单 / 单曲 / 专辑 ID",
+          "default": "18533949398"
         },
         {
           "path": [
@@ -1867,8 +3869,13 @@
             "preload"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter"
+          "editable": true,
+          "description": "是否在音乐组件进入视口时预取歌单元数据：\n- \"metadata\"：进入视口即请求一次歌单，**仅取元信息**（曲名/歌手/封面，不预取音频流），\n  返回后卡片直接显示第一首曲目；\n- \"none\"（默认）：不预取，等用户播放/展开播放列表时才请求（卡片显示「尚未请求」占位）。",
+          "default": "none",
+          "choices": [
+            "none",
+            "metadata"
+          ]
         },
         {
           "path": [
@@ -1904,6 +3911,222 @@
       "fields": [
         {
           "path": [
+            "items"
+          ],
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "title": "Lycoris Recoil",
+              "aliases": [
+                "莉可丽丝",
+                "Lycoris",
+                "Recoil",
+                "リコリス・リコイル"
+              ],
+              "cover": "/assets/anime/lkls.webp",
+              "link": "https://www.bilibili.com/bangumi/media/md28338623",
+              "status": "completed",
+              "rating": 9,
+              "progress": {
+                "watched": 13,
+                "total": 13
+              },
+              "description": "少女们的咖啡馆日常，与不动声色的枪战。",
+              "year": "2022",
+              "studio": "A-1 Pictures",
+              "genres": [
+                "Action",
+                "Slice of Life"
+              ],
+              "period": {
+                "start": "2022-07",
+                "end": "2022-09"
+              }
+            },
+            {
+              "title": "Bocchi the Rock!",
+              "aliases": [
+                "孤独摇滚！",
+                "ぼっち・ざ・ろっく！"
+              ],
+              "link": "https://bgm.tv/subject/328609",
+              "status": "completed",
+              "rating": 9,
+              "progress": {
+                "watched": 12,
+                "total": 12
+              },
+              "description": "社恐吉他手与结束乐队。",
+              "year": "2022",
+              "studio": "CloverWorks",
+              "genres": [
+                "Music",
+                "Comedy"
+              ],
+              "period": {
+                "start": "2022-10",
+                "end": "2022-12"
+              }
+            },
+            {
+              "title": "Frieren: Beyond Journey’s End",
+              "aliases": [
+                "葬送的芙莉莲",
+                "葬送のフリーレン"
+              ],
+              "link": "https://bgm.tv/subject/400602",
+              "status": "completed",
+              "rating": 9.5,
+              "progress": {
+                "watched": 28,
+                "total": 28
+              },
+              "description": "勇者一行之后，魔法使漫长的余生。",
+              "year": "2023",
+              "studio": "Madhouse",
+              "genres": [
+                "Fantasy",
+                "Adventure"
+              ],
+              "period": {
+                "start": "2023-09",
+                "end": "2024-03"
+              }
+            },
+            {
+              "title": "Laid-Back Camp",
+              "aliases": [
+                "摇曳露营△",
+                "ゆるキャン△"
+              ],
+              "link": "https://bgm.tv/subject/207195",
+              "status": "watching",
+              "rating": 0,
+              "progress": {
+                "watched": 5,
+                "total": 12
+              },
+              "description": "冬夜、篝火与慢悠悠的露营。",
+              "year": "2018",
+              "studio": "C-Station",
+              "genres": [
+                "Slice of Life",
+                "Healing"
+              ]
+            },
+            {
+              "title": "K-ON!",
+              "aliases": [
+                "轻音少女",
+                "けいおん！"
+              ],
+              "link": "https://bgm.tv/subject/1424",
+              "status": "planned",
+              "rating": 0,
+              "description": "放学后的轻音部茶会。",
+              "year": "2009",
+              "studio": "Kyoto Animation",
+              "genres": [
+                "Music",
+                "Slice of Life"
+              ]
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "aliases": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cover": {
+                "type": "string"
+              },
+              "link": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "watching",
+                  "completed",
+                  "planned",
+                  "onHold",
+                  "dropped"
+                ]
+              },
+              "rating": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "progress": {
+                "type": "object",
+                "properties": {
+                  "watched": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "watched",
+                  "total"
+                ],
+                "additionalProperties": false
+              },
+              "description": {
+                "type": "string"
+              },
+              "year": {
+                "type": "string"
+              },
+              "studio": {
+                "type": "string"
+              },
+              "genres": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "period": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "rating",
+              "year",
+              "genres"
+            ],
+            "additionalProperties": false
+          },
+          "description": "手动番剧条目（外部同步源保持独立）"
+        },
+        {
+          "path": [
             "enable"
           ],
           "type": "boolean",
@@ -1925,9 +4148,9 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "页面副标题：同上"
+          "editable": true,
+          "description": "页面副标题：同上",
+          "default": "$t:animeBanner"
         },
         {
           "path": [
@@ -1949,9 +4172,14 @@
             "provider"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "指定 provider（当 kind 为 \"snapshot\" 时建议指定）"
+          "editable": true,
+          "description": "指定 provider（当 kind 为 \"snapshot\" 时建议指定）",
+          "default": "kazumi",
+          "choices": [
+            "kazumi",
+            "bangumi",
+            "bilibili"
+          ]
         },
         {
           "path": [
@@ -1959,9 +4187,10 @@
             "file"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "指定快照文件名（必须限定在快照目录内，仅允许安全文件名字符）。\n- 省略或使用 `<provider>.json`：文件由 `anime:sync` 生成与覆盖（基线 / last-known-good）；\n- 自定义文件名（如 \"manual.json\"）：使用者的纯静态 JSON 输入，`anime:sync` 永不写入；\n  不填 provider 仅填 file 即为纯静态数据源，不发起任何外部请求。"
+          "editable": true,
+          "description": "指定快照文件名（必须限定在快照目录内，仅允许安全文件名字符）。\n- 省略或使用 `<provider>.json`：文件由 `anime:sync` 生成与覆盖（基线 / last-known-good）；\n- 自定义文件名（如 \"manual.json\"）：使用者的纯静态 JSON 输入，`anime:sync` 永不写入；\n  不填 provider 仅填 file 即为纯静态数据源，不发起任何外部请求。",
+          "default": "kazumi.json",
+          "pattern": "^[a-zA-Z0-9_-]+\\.json$"
         },
         {
           "path": [
@@ -1984,9 +4213,9 @@
             "enable"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "restricted",
-          "description": "是否启用 Bangumi 同步能力"
+          "editable": true,
+          "description": "是否启用 Bangumi 同步能力",
+          "default": false
         },
         {
           "path": [
@@ -1995,9 +4224,9 @@
             "userId"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "Bangumi 用户 ID 或公开个性域名（必填，未填时自动禁用）"
+          "editable": true,
+          "description": "Bangumi 用户 ID 或公开个性域名（必填，未填时自动禁用）",
+          "default": ""
         },
         {
           "path": [
@@ -2007,8 +4236,12 @@
             "pageSize"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "description": "单页拉取大小（默认由各 provider 适配器安全上限约束）",
+          "default": 50,
+          "min": 1,
+          "max": 100,
+          "integer": true
         },
         {
           "path": [
@@ -2018,8 +4251,12 @@
             "maxItems"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "description": "最大拉取条目数上限（防止过度抓取，默认 300）",
+          "default": 300,
+          "min": 1,
+          "max": 2000,
+          "integer": true
         },
         {
           "path": [
@@ -2029,8 +4266,12 @@
             "minDelayMs"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "description": "请求节流延迟毫秒数（防止触发 API 限流，默认 300ms）",
+          "default": 200,
+          "min": 100,
+          "max": 10000,
+          "integer": true
         },
         {
           "path": [
@@ -2039,9 +4280,9 @@
             "enable"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "restricted",
-          "description": "是否启用 Bilibili 同步能力"
+          "editable": true,
+          "description": "是否启用 Bilibili 同步能力",
+          "default": false
         },
         {
           "path": [
@@ -2050,9 +4291,9 @@
             "vmid"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "Bilibili 用户 UID / vmid（必填，未填时自动禁用）"
+          "editable": true,
+          "description": "Bilibili 用户 UID / vmid（必填，未填时自动禁用）",
+          "default": ""
         },
         {
           "path": [
@@ -2073,8 +4314,13 @@
             "mode"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "default": "local",
+          "choices": [
+            "none",
+            "local",
+            "remote"
+          ]
         },
         {
           "path": [
@@ -2084,8 +4330,13 @@
             "useWebp"
           ],
           "type": "boolean",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "description": "是否使用 WebP 图片优化参数（默认 true）",
+          "default": true,
+          "choices": [
+            false,
+            true
+          ]
         },
         {
           "path": [
@@ -2095,8 +4346,12 @@
             "pageSize"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "description": "单页拉取大小（默认由各 provider 适配器安全上限约束）",
+          "default": 30,
+          "min": 1,
+          "max": 100,
+          "integer": true
         },
         {
           "path": [
@@ -2106,8 +4361,12 @@
             "maxItems"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "description": "最大拉取条目数上限（防止过度抓取，默认 300）",
+          "default": 300,
+          "min": 1,
+          "max": 2000,
+          "integer": true
         },
         {
           "path": [
@@ -2117,8 +4376,12 @@
             "minDelayMs"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted"
+          "editable": true,
+          "description": "请求节流延迟毫秒数（防止触发 API 限流，默认 300ms）",
+          "default": 300,
+          "min": 100,
+          "max": 10000,
+          "integer": true
         },
         {
           "path": [
@@ -2176,9 +4439,257 @@
           "path": [
             "fontFamilies"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "id": "outfit-body",
+              "family": "Outfit",
+              "role": "body",
+              "source": "fontsource",
+              "variants": [
+                {
+                  "file": "@fontsource/outfit/400.css",
+                  "weight": 400,
+                  "style": "normal"
+                },
+                {
+                  "file": "@fontsource/outfit/500.css",
+                  "weight": 500,
+                  "style": "normal"
+                },
+                {
+                  "file": "@fontsource/outfit/700.css",
+                  "weight": 700,
+                  "style": "normal"
+                }
+              ],
+              "fallback": [
+                "ui-sans-serif",
+                "system-ui",
+                "sans-serif"
+              ],
+              "display": "swap",
+              "preload": false
+            },
+            {
+              "id": "yozai-cjk",
+              "family": "Yozai Medium",
+              "role": "cjk",
+              "source": "local",
+              "variants": [
+                {
+                  "file": "src/assets/fonts/Yozai-Medium.ttf",
+                  "weight": 500,
+                  "style": "normal"
+                }
+              ],
+              "fallback": [
+                "system-ui",
+                "sans-serif"
+              ],
+              "display": "swap",
+              "preload": false
+            },
+            {
+              "id": "jetbrains-mono",
+              "family": "JetBrains Mono",
+              "role": "mono",
+              "source": "fontsource",
+              "variants": [
+                {
+                  "file": "@fontsource-variable/jetbrains-mono/index.css",
+                  "weight": "100 800",
+                  "style": "normal"
+                },
+                {
+                  "file": "@fontsource-variable/jetbrains-mono/wght-italic.css",
+                  "weight": "100 800",
+                  "style": "italic"
+                }
+              ],
+              "fallback": [
+                "ui-monospace",
+                "SFMono-Regular",
+                "Menlo",
+                "Monaco",
+                "Consolas",
+                "monospace"
+              ],
+              "display": "swap",
+              "preload": false
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "配置唯一标识符（使用小写字母与连字符，如 \"roboto-body\"、\"zen-maru-cjk\"），非 CSS family 名称。"
+              },
+              "family": {
+                "type": "string",
+                "description": "真实的 CSS `font-family` 名称（如 \"Roboto\"、\"Zen Maru Gothic\"、\"JetBrains Mono Variable\"）。"
+              },
+              "role": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "body"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "cjk"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "mono"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "mono-cjk"
+                    ]
+                  }
+                ],
+                "description": "绑定的角色：\"body\" | \"cjk\" | \"mono\" | \"mono-cjk\"，每个角色最多定义一个字体族"
+              },
+              "source": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "local"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "fontsource"
+                    ]
+                  }
+                ],
+                "description": "字体来源：\"local\"（本地 .woff2）或 \"fontsource\"（npm 包）"
+              },
+              "variants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "description": "字体文件路径或导入标识：\n- 若 source 为 \"local\"：填写以 \"src/assets/fonts/\" 开头的 .woff2 路径，例如 \"src/assets/fonts/ZenMaruGothic-Medium.woff2\"。\n- 若 source 为 \"fontsource\"：填写已安装的 npm 包 css 路径，例如 \"@fontsource/roboto/400.css\"。"
+                    },
+                    "weight": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "字体字重（数字或可变字体区间）"
+                    },
+                    "style": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "normal"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "italic"
+                          ]
+                        }
+                      ],
+                      "description": "字体字形风格"
+                    },
+                    "subset": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "稳定子集名称（如 \"latin\", \"chinese-simplified\" 等，供构建与清单检查使用，可选）"
+                    },
+                    "unicodeRange": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "明确的 Unicode 字符范围（如 \"U+0000-00FF, U+0131\"，可选）"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "description": "包含的字体变体列表（至少提供一个变体）"
+              },
+              "fallback": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "回退字体列表（必须以通用系统字体结尾），例如：\n- 正文/CJK：`[\"ui-sans-serif\", \"system-ui\", \"sans-serif\"]`\n- 代码等宽：`[\"ui-monospace\", \"SFMono-Regular\", \"Menlo\", \"Monaco\", \"Consolas\", \"monospace\"]`"
+              },
+              "display": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "swap"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "optional"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "block"
+                    ]
+                  }
+                ],
+                "description": "字体加载 display 策略，默认推荐 \"swap\""
+              },
+              "preload": {
+                "type": "boolean",
+                "description": "是否在 HTML `<head>` 中生成 `<link rel=\"preload\">` 进行关键资源预加载"
+              },
+              "licenseFile": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "本地自托管字体的开源许可证说明文件路径（可选，推荐随字体一同存放，如 \"src/assets/fonts/LICENSE.txt\"）"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "family",
+              "role",
+              "source",
+              "variants"
+            ]
+          },
           "description": "字体族清单列表"
         },
         {
@@ -2294,53 +4805,150 @@
             "siteSummary"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "站点在大模型眼中的自我介绍短语。\n省略或留空时自动回退为 siteConfig.subtitle 或 profileConfig.bio。"
+          "editable": true,
+          "description": "站点在大模型眼中的自我介绍短语。\n省略或留空时自动回退为 siteConfig.subtitle 或 profileConfig.bio。",
+          "default": ""
         },
         {
           "path": [
             "descriptionMaxLength"
           ],
           "type": "number",
-          "editable": false,
-          "reason": "restricted",
-          "description": "单篇文章摘要的最大字符截断长度（默认 200 字）。"
+          "editable": true,
+          "description": "单篇文章摘要的最大字符截断长度（默认 200 字）。",
+          "default": 200,
+          "integer": false
         },
         {
           "path": [
             "excludeTags"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "敏感/私有标签黑名单（命中该标签的文章不暴露给大模型）。"
+          "type": "string-list",
+          "editable": true,
+          "description": "敏感/私有标签黑名单（命中该标签的文章不暴露给大模型）。",
+          "default": [
+            "secret",
+            "private"
+          ]
         },
         {
           "path": [
             "excludeCategories"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "敏感分类黑名单（命中该分类的文章不暴露给大模型）。"
+          "type": "string-list",
+          "editable": true,
+          "description": "敏感分类黑名单（命中该分类的文章不暴露给大模型）。",
+          "default": []
         },
         {
           "path": [
             "corePages"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "title": "Home",
+              "url": "/",
+              "description": "Main blog entrance and latest post stream."
+            },
+            {
+              "title": "About",
+              "url": "/about/",
+              "description": "Author profile, technical stack, and background."
+            },
+            {
+              "title": "Archive",
+              "url": "/archive/",
+              "description": "Chronological index of all published writings."
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "页面或资源标题（展示在 Markdown 链接文本中）"
+              },
+              "url": {
+                "type": "string",
+                "description": "相对站内路径（如 \"/about/\"）或以 http(s) 开头的完整外链"
+              },
+              "description": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "简短说明或摘要（展示在链接冒号之后，帮助大模型理解该页面用途）"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "url"
+            ]
+          },
           "description": "自定义前置核心页面清单（如 Home, About, Archive 等）。\n省略或为空数组时，系统将使用默认的核心导航页面。"
         },
         {
           "path": [
             "customSections"
           ],
-          "type": "array",
-          "editable": false,
-          "reason": "requires-adapter",
+          "type": "records",
+          "editable": true,
+          "default": [],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "章节标题（如 \"Documentation\", \"Open Source Projects\"）"
+              },
+              "description": {
+                "anyOf": [
+                  {},
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "章节总体说明文本（可选，展示在章节标题下方）"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "description": "页面或资源标题（展示在 Markdown 链接文本中）"
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "相对站内路径（如 \"/about/\"）或以 http(s) 开头的完整外链"
+                    },
+                    "description": {
+                      "anyOf": [
+                        {},
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "description": "简短说明或摘要（展示在链接冒号之后，帮助大模型理解该页面用途）"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "description": "本章节包含的链接与条目清单"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "items"
+            ]
+          },
           "description": "自定义扩展章节列表（用于推荐外部项目或文档库，可选）。"
         }
       ]
@@ -2365,18 +4973,19 @@
             "shareUrl"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "Umami 分享链接（必填）"
+          "editable": true,
+          "description": "Umami 分享链接（必填）",
+          "default": "",
+          "pattern": "^https://[^\\s]+$"
         },
         {
           "path": [
             "websiteId"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "requires-adapter",
-          "description": "Umami Website ID；与 scriptUrl 同时配置时启用访问采集。"
+          "editable": true,
+          "description": "Umami Website ID；与 scriptUrl 同时配置时启用访问采集。",
+          "default": ""
         },
         {
           "path": [
@@ -2422,9 +5031,9 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "页面副标题：同上"
+          "editable": true,
+          "description": "页面副标题：同上",
+          "default": "$t:about"
         }
       ]
     },
@@ -2434,6 +5043,136 @@
       "lifecycle": "build",
       "status": "configurable",
       "fields": [
+        {
+          "path": [
+            "items"
+          ],
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "id": 1,
+              "title": "深流科技",
+              "imgurl": "/assets/friends/shenliu.svg",
+              "desc": "AI 原生软件开发。和包子一起整理想法，从需求走向系统。",
+              "siteurl": "https://www.shenliu.cc/v2/",
+              "tags": [
+                "AI",
+                "技术"
+              ],
+              "translations": {
+                "title": "Shenliu",
+                "desc": "AI-native software development, from an initial idea to a working system.",
+                "tags": [
+                  "AI",
+                  "Technology"
+                ]
+              }
+            },
+            {
+              "id": 2,
+              "group": "blogs",
+              "title": "Terence Tao · What's new",
+              "imgurl": "/assets/friends/tao.jpg",
+              "desc": "陶哲轩的数学博客：研究进展、公开问题与数学随笔。",
+              "siteurl": "https://terrytao.wordpress.com/",
+              "tags": [
+                "数学"
+              ],
+              "translations": {
+                "desc": "Terence Tao’s notes on mathematics, research and open problems.",
+                "tags": [
+                  "Mathematics"
+                ]
+              }
+            },
+            {
+              "id": 3,
+              "group": "projects",
+              "title": "Astro",
+              "imgurl": "/assets/friends/astro.svg",
+              "desc": "本站的建站框架。为内容站点而生的现代 Web 框架。",
+              "siteurl": "https://astro.build/",
+              "tags": [
+                "技术",
+                "工具"
+              ],
+              "translations": {
+                "desc": "The web framework behind this blog.",
+                "tags": [
+                  "Technology",
+                  "Tools"
+                ]
+              }
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              },
+              "imgurl": {
+                "type": "string"
+              },
+              "desc": {
+                "type": "string"
+              },
+              "siteurl": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "group": {
+                "type": "string",
+                "enum": [
+                  "sites",
+                  "blogs",
+                  "projects"
+                ]
+              },
+              "translations": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "desc": {
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "desc",
+                  "tags"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "imgurl",
+              "desc",
+              "siteurl",
+              "tags"
+            ],
+            "additionalProperties": false
+          },
+          "description": "内容条目"
+        },
         {
           "path": [
             "enable"
@@ -2461,9 +5200,9 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "页面副标题：同上"
+          "editable": true,
+          "description": "页面副标题：同上",
+          "default": "$t:friendsBanner"
         }
       ]
     },
@@ -2500,9 +5239,9 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "页面副标题：同上"
+          "editable": true,
+          "description": "页面副标题：同上",
+          "default": "$t:momentsBanner"
         }
       ]
     },
@@ -2539,9 +5278,9 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "页面副标题：同上"
+          "editable": true,
+          "description": "页面副标题：同上",
+          "default": "$t:albumsBanner"
         }
       ]
     },
@@ -2551,6 +5290,153 @@
       "lifecycle": "build",
       "status": "configurable",
       "fields": [
+        {
+          "path": [
+            "items"
+          ],
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "key": "dev",
+              "name": "Development",
+              "icon": "material-symbols:code-rounded",
+              "blurb": "Sites I keep open while writing code",
+              "entries": [
+                {
+                  "label": "GitHub",
+                  "href": "https://github.com",
+                  "note": "Code hosting & collaboration",
+                  "icon": "fa7-brands:github"
+                },
+                {
+                  "label": "MDN",
+                  "href": "https://developer.mozilla.org",
+                  "note": "Authoritative web docs",
+                  "icon": "material-symbols:menu-book-rounded"
+                },
+                {
+                  "label": "Stack Overflow",
+                  "href": "https://stackoverflow.com",
+                  "note": "Q&A and debugging"
+                }
+              ]
+            },
+            {
+              "key": "design",
+              "name": "Design",
+              "icon": "material-symbols:palette-outline-rounded",
+              "blurb": "Colors, icons and inspiration",
+              "entries": [
+                {
+                  "label": "Iconify",
+                  "href": "https://icon-sets.iconify.design",
+                  "note": "Searchable open-source icon sets"
+                },
+                {
+                  "label": "Material Symbols",
+                  "href": "https://fonts.google.com/icons",
+                  "note": "Official M3 icon set",
+                  "icon": "material-symbols:star-rounded"
+                },
+                {
+                  "label": "Excalidraw",
+                  "href": "https://excalidraw.com",
+                  "note": "Hand-drawn whiteboard collaboration"
+                }
+              ]
+            },
+            {
+              "key": "tools",
+              "name": "Tools",
+              "icon": "material-symbols:build-outline-rounded",
+              "entries": [
+                {
+                  "label": "Squoosh",
+                  "href": "https://squoosh.app",
+                  "note": "Image compression & conversion"
+                },
+                {
+                  "label": "Regex101",
+                  "href": "https://regex101.com",
+                  "note": "Regex testing & debugging"
+                }
+              ]
+            },
+            {
+              "key": "reads",
+              "name": "Reading",
+              "icon": "material-symbols:auto-stories-outline-rounded",
+              "entries": [
+                {
+                  "label": "Hacker News",
+                  "href": "https://news.ycombinator.com"
+                },
+                {
+                  "label": "V2EX",
+                  "href": "https://www.v2ex.com"
+                },
+                {
+                  "label": "Solidot",
+                  "href": "https://www.solidot.org",
+                  "note": "Tech and culture news"
+                }
+              ]
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              },
+              "blurb": {
+                "type": "string"
+              },
+              "entries": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "href": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string"
+                    },
+                    "image": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "href"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "key",
+              "name",
+              "entries"
+            ],
+            "additionalProperties": false
+          },
+          "description": "内容条目"
+        },
         {
           "path": [
             "enable"
@@ -2578,9 +5464,9 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "页面副标题：同上"
+          "editable": true,
+          "description": "页面副标题：同上",
+          "default": "$t:compassBanner"
         }
       ]
     },
@@ -2620,9 +5506,9 @@
             "description"
           ],
           "type": "string",
-          "editable": false,
-          "reason": "restricted",
-          "description": "系列索引页描述（SEO meta）：$t: 前缀取 i18n 词条，普通字符串为字面量覆盖；\n空字符串 = 使用动态汇总（「x 个系列 · y 篇文章」）。"
+          "editable": true,
+          "description": "系列索引页描述（SEO meta）：$t: 前缀取 i18n 词条，普通字符串为字面量覆盖；\n空字符串 = 使用动态汇总（「x 个系列 · y 篇文章」）。",
+          "default": ""
         },
         {
           "path": [
@@ -2644,7 +5530,494 @@
       "source": "src/config/navBarConfig.ts",
       "lifecycle": "build",
       "status": "requires-adapter",
-      "fields": []
+      "fields": [
+        {
+          "path": [
+            "layout"
+          ],
+          "type": "navigation",
+          "editable": true,
+          "default": [
+            {
+              "preset": "Home",
+              "label": "首页",
+              "group": "main",
+              "enable": true
+            },
+            {
+              "preset": "Archive",
+              "label": "归档",
+              "group": "main",
+              "enable": true
+            },
+            {
+              "preset": "Reports",
+              "label": "报告",
+              "group": "knowledge",
+              "enable": true
+            },
+            {
+              "preset": "Thinking",
+              "label": "思考",
+              "group": "knowledge",
+              "enable": true
+            },
+            {
+              "preset": "Wiki",
+              "label": "知识库",
+              "group": "knowledge",
+              "enable": true
+            },
+            {
+              "preset": "Moments",
+              "label": "动态",
+              "group": "life",
+              "enable": true
+            },
+            {
+              "preset": "Books",
+              "label": "书单",
+              "group": "life",
+              "enable": true
+            },
+            {
+              "preset": "Anime",
+              "label": "番剧",
+              "group": "life",
+              "enable": true
+            },
+            {
+              "preset": "Albums",
+              "label": "相册",
+              "group": "life",
+              "enable": true
+            },
+            {
+              "preset": "Projects",
+              "label": "项目",
+              "group": "main",
+              "enable": true
+            },
+            {
+              "preset": "Friends",
+              "label": "友链",
+              "group": "main",
+              "enable": true
+            },
+            {
+              "preset": "About",
+              "label": "关于",
+              "group": "main",
+              "enable": true
+            },
+            {
+              "preset": "Compass",
+              "label": "探索",
+              "group": "knowledge",
+              "enable": false
+            },
+            {
+              "preset": "Skills",
+              "label": "技能",
+              "group": "main",
+              "enable": false
+            },
+            {
+              "preset": "Devices",
+              "label": "设备",
+              "group": "life",
+              "enable": false
+            },
+            {
+              "preset": "Games",
+              "label": "游戏",
+              "group": "life",
+              "enable": false
+            },
+            {
+              "preset": "Timeline",
+              "label": "时间线",
+              "group": "life",
+              "enable": false
+            },
+            {
+              "preset": "Categories",
+              "label": "分类",
+              "group": "knowledge",
+              "enable": false
+            },
+            {
+              "preset": "Tags",
+              "label": "标签",
+              "group": "knowledge",
+              "enable": false
+            },
+            {
+              "preset": "Series",
+              "label": "系列文章",
+              "group": "knowledge",
+              "enable": false
+            },
+            {
+              "preset": "GitHub",
+              "label": "GitHub",
+              "group": "main",
+              "enable": false
+            }
+          ],
+          "description": "组织导航入口"
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "source": "src/data/books.ts",
+      "lifecycle": "build",
+      "status": "configurable",
+      "fields": [
+        {
+          "path": [
+            "items"
+          ],
+          "type": "records",
+          "editable": true,
+          "default": [
+            {
+              "slug": "geb",
+              "title": "Gödel, Escher, Bach: An Eternal Golden Braid",
+              "originalTitle": "集异璧之大成",
+              "author": "Douglas R. Hofstadter",
+              "cover": "/assets/books/geb.jpg",
+              "isbn": "9780465026562",
+              "douban": "Gödel Escher Bach 集异璧",
+              "status": "reading",
+              "rating": 0,
+              "progress": 35,
+              "description": "自指、递归与意识的怪圈。我的博客开场动画就是这本书的注脚。",
+              "yearPublished": "1979",
+              "genres": [
+                "Math",
+                "Cognition"
+              ],
+              "featured": true
+            },
+            {
+              "slug": "consciousness-explained",
+              "title": "Consciousness Explained",
+              "originalTitle": "意识的解释",
+              "author": "Daniel C. Dennett",
+              "cover": "/assets/books/consciousness-explained.jpg",
+              "isbn": "9780316180665",
+              "coverId": "3964666",
+              "douban": "Consciousness Explained 意识的解释",
+              "status": "planned",
+              "rating": 0,
+              "yearPublished": "1991",
+              "genres": [
+                "Philosophy of Mind"
+              ]
+            },
+            {
+              "slug": "feeling-of-what-happens",
+              "title": "The Feeling of What Happens",
+              "originalTitle": "感受发生的一切",
+              "author": "Antonio Damasio",
+              "cover": "/assets/books/feeling-of-what-happens.jpg",
+              "isbn": "9780156010757",
+              "douban": "The Feeling of What Happens 感受发生的一切",
+              "status": "planned",
+              "rating": 0,
+              "yearPublished": "1999",
+              "genres": [
+                "Neuroscience"
+              ]
+            }
+          ],
+          "recordSchema": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "originalTitle": {
+                "type": "string"
+              },
+              "author": {
+                "type": "string"
+              },
+              "isbn": {
+                "type": "string"
+              },
+              "coverId": {
+                "type": "string"
+              },
+              "cover": {
+                "type": "string"
+              },
+              "link": {
+                "type": "string"
+              },
+              "douban": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "reading",
+                  "planned",
+                  "completed",
+                  "onHold"
+                ]
+              },
+              "rating": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "description": {
+                "type": "string"
+              },
+              "year": {
+                "type": "string"
+              },
+              "yearPublished": {
+                "type": "string"
+              },
+              "genres": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "progress": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "featured": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "rating",
+              "genres"
+            ],
+            "additionalProperties": false
+          },
+          "description": "手动书单（自动同步的番茄书架保持独立）"
+        }
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "id": "nav.archive",
+      "group": "导航",
+      "label": "文章归档"
+    },
+    {
+      "id": "nav.reports",
+      "group": "导航",
+      "label": "报告"
+    },
+    {
+      "id": "nav.thinking",
+      "group": "导航",
+      "label": "思考"
+    },
+    {
+      "id": "nav.wiki",
+      "group": "导航",
+      "label": "知识库"
+    },
+    {
+      "id": "nav.moments",
+      "group": "导航",
+      "label": "动态"
+    },
+    {
+      "id": "nav.books",
+      "group": "导航",
+      "label": "书单"
+    },
+    {
+      "id": "nav.anime",
+      "group": "导航",
+      "label": "番剧"
+    },
+    {
+      "id": "nav.albums",
+      "group": "导航",
+      "label": "相册"
+    },
+    {
+      "id": "nav.projects",
+      "group": "导航",
+      "label": "项目"
+    },
+    {
+      "id": "nav.friends",
+      "group": "导航",
+      "label": "友链"
+    },
+    {
+      "id": "nav.about",
+      "group": "导航",
+      "label": "关于"
+    },
+    {
+      "id": "nav.compass",
+      "group": "导航",
+      "label": "探索"
+    },
+    {
+      "id": "nav.skills",
+      "group": "导航",
+      "label": "技能"
+    },
+    {
+      "id": "nav.devices",
+      "group": "导航",
+      "label": "设备"
+    },
+    {
+      "id": "nav.games",
+      "group": "导航",
+      "label": "游戏"
+    },
+    {
+      "id": "nav.timeline",
+      "group": "导航",
+      "label": "时间线"
+    },
+    {
+      "id": "nav.categories",
+      "group": "导航",
+      "label": "分类"
+    },
+    {
+      "id": "nav.tags",
+      "group": "导航",
+      "label": "标签"
+    },
+    {
+      "id": "nav.series",
+      "group": "导航",
+      "label": "系列文章"
+    },
+    {
+      "id": "nav.github",
+      "group": "导航",
+      "label": "GitHub"
+    },
+    {
+      "id": "widget.profile",
+      "group": "侧栏",
+      "label": "个人资料"
+    },
+    {
+      "id": "widget.music",
+      "group": "侧栏",
+      "label": "音乐播放器",
+      "lifecycle": "runtime"
+    },
+    {
+      "id": "widget.announcement",
+      "group": "侧栏",
+      "label": "公告"
+    },
+    {
+      "id": "widget.categories",
+      "group": "侧栏",
+      "label": "分类"
+    },
+    {
+      "id": "widget.series",
+      "group": "侧栏",
+      "label": "系列文章"
+    },
+    {
+      "id": "widget.tags",
+      "group": "侧栏",
+      "label": "标签"
+    },
+    {
+      "id": "widget.stats",
+      "group": "侧栏",
+      "label": "站点统计"
+    },
+    {
+      "id": "widget.calendar",
+      "group": "侧栏",
+      "label": "日历"
+    },
+    {
+      "id": "widget.toc",
+      "group": "侧栏",
+      "label": "文章目录"
+    },
+    {
+      "id": "fab.top",
+      "group": "快捷操作",
+      "label": "返回顶部"
+    },
+    {
+      "id": "fab.toc",
+      "group": "快捷操作",
+      "label": "悬浮目录"
+    },
+    {
+      "id": "fab.comment",
+      "group": "快捷操作",
+      "label": "评论定位"
+    },
+    {
+      "id": "fab.home",
+      "group": "快捷操作",
+      "label": "返回首页"
+    },
+    {
+      "id": "fab.replay",
+      "group": "快捷操作",
+      "label": "重播开场"
+    },
+    {
+      "id": "reader.discovery",
+      "group": "阅读",
+      "label": "继续阅读推荐"
+    },
+    {
+      "id": "reader.share",
+      "group": "阅读",
+      "label": "文章分享"
+    },
+    {
+      "id": "reader.categoryBar",
+      "group": "阅读",
+      "label": "分类导航"
+    },
+    {
+      "id": "reader.contextMenu",
+      "group": "阅读",
+      "label": "自定义右键菜单",
+      "lifecycle": "runtime"
+    },
+    {
+      "id": "markdown.github-card",
+      "group": "写作扩展",
+      "label": "GitHub 卡片实时信息",
+      "lifecycle": "runtime"
+    },
+    {
+      "id": "markdown.video-preload",
+      "group": "写作扩展",
+      "label": "视频自动预加载",
+      "lifecycle": "runtime"
     }
   ],
   "markdown": [
@@ -2844,7 +6217,7 @@
     "src/config/llmsConfig.ts": "6bbf5c267a3d53edef013c2beea7e025653ecdcd",
     "src/config/momentsConfig.ts": "bfcf4fc9ddf0326709d6c9e95847368a97f26971",
     "src/config/musicConfig.ts": "3851e634895ba28c5b20e342a2b5f11d766d7036",
-    "src/config/navBarConfig.ts": "763e3119effdc803c99ea7825cb431e70cf8c00b",
+    "src/config/navBarConfig.ts": "d9b6dc1a01c4f58bab7e74ed3baffd5274d0d06c",
     "src/config/permalinkConfig.ts": "d00b555c78b4e80cfe147c1913b8f49ab5cfcef4",
     "src/config/postListConfig.ts": "4fc3223a148920d647c6af351669ac6d97e4b04e",
     "src/config/profileConfig.ts": "95a7f7375c98d9c591b1369132debd06ed0fae2c",
@@ -2856,7 +6229,19 @@
     "src/config/skillsConfig.ts": "79c9d0e362ad36a33b90b75f49b5358b2c3e99ff",
     "src/config/timelineConfig.ts": "a4284d85f02faa12d6585134b0223965ebaafe6e",
     "src/config/umamiConfig.ts": "519726de1739d6cb09e901b3a8a9763ea9919034",
-    "src/plugins/markdown/manifest.json": "8e92e4a595980cf5fd6b145ea00a4369dc505f29"
+    "src/data/anime.ts": "504c1eda9432536bf661862ed806949462c59c19",
+    "src/data/books.ts": "2d85f57789d53f55ae09842008ac6b329efa2a12",
+    "src/data/compass.ts": "b8780fa6d7fa3e5f9a19a635b7f025a4ff36c505",
+    "src/data/devices.ts": "86c90b1ae100cc38bb8f53daaaae0d108d277687",
+    "src/data/friends.ts": "0b6684fd3b0cf93fb71b02d2db2a55006233767a",
+    "src/data/games.ts": "a644517e375cafa8801f40bd7c82349b7edda4b3",
+    "src/data/music.ts": "cd159c6a95f0311ba8d9015e9c2699a55204a3b0",
+    "src/data/projects.ts": "f7a245e452f51333998d9d383992ff7ed1863174",
+    "src/data/skills.ts": "ad863ebe322a668fad88508e0305c7242ff5ca0d",
+    "src/data/timeline.ts": "80975b88038e07bf2896b3b8a47014727739b800",
+    "src/plugins/markdown/manifest.json": "8e92e4a595980cf5fd6b145ea00a4369dc505f29",
+    "src/user/studio-navigation.json": "2401361c6b945f232c881ccfe6eb788f055c9bc2",
+    "src/user/studio-runtime.json": "d939d0fb1e5ad36a7fe34337b5096e120d9d53f6"
   },
   "introspectionErrors": []
 }

@@ -1,3 +1,5 @@
+import { readerModuleEnabled } from "./studio-runtime";
+
 type MarkdownRuntimeDescriptor = {
 	selector: string;
 	initialize: (root: ParentNode) => Promise<void>;
@@ -98,8 +100,17 @@ const runtimeDescriptors: MarkdownRuntimeDescriptor[] = [
 	{
 		selector: "[data-github-card][data-github-repo]",
 		initialize: async (root) => {
+			if (!readerModuleEnabled("markdown.github-card")) {
+				root
+					.querySelectorAll<HTMLElement>("[data-github-card]")
+					.forEach((card) => {
+						card.classList.remove("fetch-waiting");
+						card.setAttribute("aria-busy", "false");
+					});
+				return;
+			}
 			const { initGithubCards } = await import("./github-cards");
-			initGithubCards(root);
+			if (readerModuleEnabled("markdown.github-card")) initGithubCards(root);
 		},
 	},
 ];
@@ -138,6 +149,13 @@ export function bindMarkdownRuntime(): void {
 	document.documentElement.dataset[RUNTIME_BOUND_KEY] = "true";
 
 	void initMarkdownRuntime();
+	document.addEventListener(
+		"reader-modules:change",
+		() =>
+			void initMarkdownRuntime(
+				document.getElementById("swup-container") ?? document,
+			),
+	);
 	document.addEventListener("swup:content:replace", () => {
 		queueMicrotask(() => {
 			const container = document.getElementById("swup-container");

@@ -2,11 +2,10 @@
 
 /* Page transition animations with Swup */
 html.is-changing .transition-swup-fade {
-    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1), transform 200ms cubic-bezier(0.2, 0, 0, 1);
+    transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard);
 }
 html.is-animating .transition-swup-fade {
     opacity: 0;
-    transform: translateY(1rem);
 }
 
 /* Fade-in animations for components */
@@ -24,15 +23,10 @@ html.is-animating .transition-swup-fade {
 /* Main components */
 .onload-animation {
     opacity: 0;
-    animation: 300ms fade-in-up;
+    animation: var(--m3e-duration-medium) touch-fade-in;
     animation-fill-mode: forwards;
 }
-/* Keep touch targets at their final position throughout the entrance. */
-@media (pointer: coarse) {
-    .onload-animation {
-        animation-name: touch-fade-in;
-    }
-}
+/* Content enters in place, so the first pointer or touch activation is reliable. */
 @keyframes touch-fade-in {
     from { opacity: 0; }
     to { opacity: 1; }

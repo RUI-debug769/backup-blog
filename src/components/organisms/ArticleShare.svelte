@@ -206,6 +206,7 @@ function downloadPoster() {
 <section
 	class={`article-share relative transition overflow-hidden bg-[var(--license-block-bg)] py-5 px-6 rounded-xl ${className}`}
 	data-article-share
+	data-reader-module="reader.share"
 	aria-labelledby="article-share-title"
 >
 	<div class="article-share__content relative z-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

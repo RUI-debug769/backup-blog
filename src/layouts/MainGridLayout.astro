@@ -169,6 +169,8 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
 </Layout>
 
 <script>
+	import { initReaderSettings } from "@utils/studio-runtime";
+	initReaderSettings();
 	const loadGraph = () => import("@utils/wiki-graph-runtime");
 	let mounted: HTMLElement | null = null;
 	let dispose: (() => void) | undefined;

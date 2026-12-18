@@ -1,0 +1,209 @@
+{
+	"site": "https://murdok.me",
+	"modules": [
+		{
+			"id": "nav.archive",
+			"group": "导航",
+			"label": "文章归档"
+		},
+		{
+			"id": "nav.reports",
+			"group": "导航",
+			"label": "报告"
+		},
+		{
+			"id": "nav.thinking",
+			"group": "导航",
+			"label": "思考"
+		},
+		{
+			"id": "nav.wiki",
+			"group": "导航",
+			"label": "知识库"
+		},
+		{
+			"id": "nav.moments",
+			"group": "导航",
+			"label": "动态"
+		},
+		{
+			"id": "nav.books",
+			"group": "导航",
+			"label": "书单"
+		},
+		{
+			"id": "nav.anime",
+			"group": "导航",
+			"label": "番剧"
+		},
+		{
+			"id": "nav.albums",
+			"group": "导航",
+			"label": "相册"
+		},
+		{
+			"id": "nav.projects",
+			"group": "导航",
+			"label": "项目"
+		},
+		{
+			"id": "nav.friends",
+			"group": "导航",
+			"label": "友链"
+		},
+		{
+			"id": "nav.about",
+			"group": "导航",
+			"label": "关于"
+		},
+		{
+			"id": "nav.compass",
+			"group": "导航",
+			"label": "探索"
+		},
+		{
+			"id": "nav.skills",
+			"group": "导航",
+			"label": "技能"
+		},
+		{
+			"id": "nav.devices",
+			"group": "导航",
+			"label": "设备"
+		},
+		{
+			"id": "nav.games",
+			"group": "导航",
+			"label": "游戏"
+		},
+		{
+			"id": "nav.timeline",
+			"group": "导航",
+			"label": "时间线"
+		},
+		{
+			"id": "nav.categories",
+			"group": "导航",
+			"label": "分类"
+		},
+		{
+			"id": "nav.tags",
+			"group": "导航",
+			"label": "标签"
+		},
+		{
+			"id": "nav.series",
+			"group": "导航",
+			"label": "系列文章"
+		},
+		{
+			"id": "nav.github",
+			"group": "导航",
+			"label": "GitHub"
+		},
+		{
+			"id": "widget.profile",
+			"group": "侧栏",
+			"label": "个人资料"
+		},
+		{
+			"id": "widget.music",
+			"group": "侧栏",
+			"label": "音乐播放器",
+			"lifecycle": "runtime"
+		},
+		{
+			"id": "widget.announcement",
+			"group": "侧栏",
+			"label": "公告"
+		},
+		{
+			"id": "widget.categories",
+			"group": "侧栏",
+			"label": "分类"
+		},
+		{
+			"id": "widget.series",
+			"group": "侧栏",
+			"label": "系列文章"
+		},
+		{
+			"id": "widget.tags",
+			"group": "侧栏",
+			"label": "标签"
+		},
+		{
+			"id": "widget.stats",
+			"group": "侧栏",
+			"label": "站点统计"
+		},
+		{
+			"id": "widget.calendar",
+			"group": "侧栏",
+			"label": "日历"
+		},
+		{
+			"id": "widget.toc",
+			"group": "侧栏",
+			"label": "文章目录"
+		},
+		{
+			"id": "fab.top",
+			"group": "快捷操作",
+			"label": "返回顶部"
+		},
+		{
+			"id": "fab.toc",
+			"group": "快捷操作",
+			"label": "悬浮目录"
+		},
+		{
+			"id": "fab.comment",
+			"group": "快捷操作",
+			"label": "评论定位"
+		},
+		{
+			"id": "fab.home",
+			"group": "快捷操作",
+			"label": "返回首页"
+		},
+		{
+			"id": "fab.replay",
+			"group": "快捷操作",
+			"label": "重播开场"
+		},
+		{
+			"id": "reader.discovery",
+			"group": "阅读",
+			"label": "继续阅读推荐"
+		},
+		{
+			"id": "reader.share",
+			"group": "阅读",
+			"label": "文章分享"
+		},
+		{
+			"id": "reader.categoryBar",
+			"group": "阅读",
+			"label": "分类导航"
+		},
+		{
+			"id": "reader.contextMenu",
+			"group": "阅读",
+			"label": "自定义右键菜单",
+			"lifecycle": "runtime"
+		},
+		{
+			"id": "markdown.github-card",
+			"group": "写作扩展",
+			"label": "GitHub 卡片实时信息",
+			"lifecycle": "runtime"
+		},
+		{
+			"id": "markdown.video-preload",
+			"group": "写作扩展",
+			"label": "视频自动预加载",
+			"lifecycle": "runtime"
+		}
+	]
+}

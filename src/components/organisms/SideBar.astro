@@ -118,6 +118,7 @@ const hasVisibleSticky = stickyWidgets.some(isVisible);
 				return (
 					<div
 						data-sidebar-pages={pagesToAttribute(widget.pages)}
+						data-sidebar-widget={widget.type}
 						class:list={["sidebar-widget", { hidden: !isVisible(widget) }]}
 					>
 						<Component
@@ -145,6 +146,7 @@ const hasVisibleSticky = stickyWidgets.some(isVisible);
 				return (
 					<div
 						data-sidebar-pages={pagesToAttribute(widget.pages)}
+						data-sidebar-widget={widget.type}
 						class:list={["sidebar-widget", { hidden: !isVisible(widget) }]}
 					>
 						<Component
@@ -178,6 +180,7 @@ const hasVisibleSticky = stickyWidgets.some(isVisible);
 		revealIn,
 	} from "@utils/motion";
 	import { attributeToPages, isWidgetVisibleOnPage } from "@utils/sidebar-page";
+	import { readerModuleEnabled } from "@utils/studio-runtime";
 
 	// 页面过滤同步：侧栏静态渲染在 Swup 容器外，导航后不重渲染。
 	// 当前页面标识由 MainGridLayout 输出到 #swup-container 的
@@ -221,7 +224,7 @@ const hasVisibleSticky = stickyWidgets.some(isVisible);
 		const my = ++generation;
 		const currentPage = readCurrentPage();
 		const willShow = (widget: HTMLElement) =>
-			isWidgetVisibleOnPage(
+			readerModuleEnabled(`widget.${widget.dataset.sidebarWidget}`) && isWidgetVisibleOnPage(
 				attributeToPages(widget.dataset.sidebarPages),
 				currentPage,
 			);
@@ -260,6 +263,7 @@ const hasVisibleSticky = stickyWidgets.some(isVisible);
 	}
 
 	void syncSidebarPages();
+	document.addEventListener("reader-modules:change", () => void syncSidebarPages());
 
 	let navigationGeneration = 0;
 	let navigationActive = false;

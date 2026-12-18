@@ -15,8 +15,8 @@
  * 零额外开销。契约见 `docs/content-separation/config-overlay.md`。
  */
 
-import { userConfigOverrides } from "../user/user-config.ts";
 import studioConfig from "../user/studio-config.json" with { type: "json" };
+import { userConfigOverrides } from "../user/user-config.ts";
 
 const studioOverrides: Readonly<Record<string, unknown>> = studioConfig;
 
@@ -42,7 +42,8 @@ function deepMerge(base: unknown, override: unknown): unknown {
  */
 export function withUserConfig<T>(domain: string, defaults: T): T {
 	const override = userConfigOverrides[domain];
-	const base = override === undefined ? defaults : deepMerge(defaults, override);
+	const base =
+		override === undefined ? defaults : deepMerge(defaults, override);
 	const studio = studioOverrides[domain];
 	return (studio === undefined ? base : deepMerge(base, studio)) as T;
 }
@@ -55,4 +56,9 @@ export function withUserConfig<T>(domain: string, defaults: T): T {
  */
 export function getUserConfig(domain: string): unknown {
 	return userConfigOverrides[domain];
+}
+
+/** Studio's dedicated adapters use the same overlay without altering content-repo overrides. */
+export function getStudioConfig(domain: string): unknown {
+	return studioOverrides[domain];
 }

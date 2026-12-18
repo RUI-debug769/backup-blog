@@ -64,23 +64,38 @@ const umami = resolveUmamiOptions(umamiConfig);
 				if (intro) root.classList.add("intro-on");
 				if (navigator.connection?.saveData) return;
 				const sceneUrl = document.currentScript?.dataset.roomModule;
+				const roomWork = new AbortController();
+				const preloads = [];
+				document.addEventListener("click", (event) => {
+					if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !event.target.closest?.(".intro-enter,[data-room-exit]")) return;
+					root.dataset.roomLeaving = "true";
+					roomWork.abort();
+					for (const link of preloads) link.remove();
+					document.dispatchEvent(new Event("room:leave"));
+				}, true);
+				window.addEventListener("pageshow", (event) => {
+					if (event.persisted && root.dataset.roomLeaving) location.reload();
+				});
 
 				function preloadScene() {
-					if (!sceneUrl) return;
+					if (!sceneUrl || roomWork.signal.aborted) return;
 					const preload = document.createElement("link");
 					preload.rel = "modulepreload";
 					preload.crossOrigin = "anonymous";
 					preload.fetchPriority = "low";
 					preload.href = sceneUrl;
+					preloads.push(preload);
 					document.head.append(preload);
 				}
 
 				function preloadModel() {
+					if (roomWork.signal.aborted) return;
 					const preload = document.createElement("link");
 					preload.rel = "preload";
 					preload.as = "fetch";
 					preload.crossOrigin = "anonymous";
 					preload.href = model;
+					preloads.push(preload);
 					document.head.append(preload);
 				}
 
@@ -97,7 +112,7 @@ const umami = resolveUmamiOptions(umamiConfig);
 				let acceptFrame;
 				let frameAvailable = false;
 				const data = new Promise(resolve => { acceptFrame = resolve; });
-				const screens = fetch(packet, { priority: "high" })
+				const screens = fetch(packet, { priority: "high", signal: roomWork.signal })
 					.then(async response => {
 						if (!response.ok || !response.body) throw new Error("Room depth unavailable");
 						const decoded = response.body.pipeThrough(new DecompressionStream("gzip"));

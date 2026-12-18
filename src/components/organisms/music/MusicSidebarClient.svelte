@@ -4,6 +4,7 @@ import ProgressIndicator from "@components/atoms/feedback/ProgressIndicator.svel
 import Tooltip from "@components/atoms/overlay/Tooltip.svelte";
 import Icon from "@iconify/svelte";
 import { collapse } from "@utils/motion";
+import { initReaderSettings, readerModuleEnabled } from "@utils/studio-runtime";
 import { onMount } from "svelte";
 import type { ResolvedMusicOptions } from "@/config/musicConfig";
 import type {
@@ -131,45 +132,72 @@ const liveMessage = $derived.by(() => {
 });
 
 onMount(() => {
+	initReaderSettings();
 	let unsubscribe = () => {};
 	let active = true;
 	let viewportObserver: IntersectionObserver | null = null;
-	void import("@utils/music").then(({ getMusicRuntime }) => {
-		if (!active) return;
-		runtime = getMusicRuntime(options);
-		unsubscribe = runtime.subscribe((next) => {
-			snapshot = next;
-		});
-		if (playerEl) {
-			playerEl.dataset.ready = "true";
-			playerEl.dispatchEvent(new Event("music:ready"));
+	let generation = 0;
+	let destroy = () => {};
+	const syncModule = () => {
+		const my = ++generation;
+		if (!readerModuleEnabled("widget.music")) {
+			viewportObserver?.disconnect();
+			viewportObserver = null;
+			unsubscribe();
+			destroy();
+			runtime = null;
+			if (playerEl) delete playerEl.dataset.ready;
+			return;
 		}
-		// preload: "metadata" —— 组件进入视口时预取歌单元数据（仅元信息，不预取音频）。
-		// 未配置/配置 "none" 时保持按需：等用户播放或展开播放列表才请求。
-		if (
-			hasMeting &&
-			!hasInitialTracks &&
-			options.meting?.preload === "metadata" &&
-			playerEl &&
-			typeof IntersectionObserver !== "undefined"
-		) {
-			viewportObserver = new IntersectionObserver(
-				(entries) => {
-					for (const entry of entries) {
-						if (entry.isIntersecting) {
-							viewportObserver?.disconnect();
-							viewportObserver = null;
-							void runtime?.initialize();
-						}
-					}
-				},
-				{ rootMargin: "0px", threshold: 0 },
-			);
-			viewportObserver.observe(playerEl);
-		}
-	});
+		if (runtime) return;
+		void import("@utils/music").then(
+			({ getMusicRuntime, destroyMusicRuntime }) => {
+				if (
+					!active ||
+					my !== generation ||
+					!readerModuleEnabled("widget.music")
+				)
+					return;
+				destroy = destroyMusicRuntime;
+				runtime = getMusicRuntime(options);
+				unsubscribe = runtime.subscribe((next) => {
+					snapshot = next;
+				});
+				if (playerEl) {
+					playerEl.dataset.ready = "true";
+					playerEl.dispatchEvent(new Event("music:ready"));
+				}
+				// preload: "metadata" —— 组件进入视口时预取歌单元数据（仅元信息，不预取音频）。
+				// 未配置/配置 "none" 时保持按需：等用户播放或展开播放列表才请求。
+				if (
+					hasMeting &&
+					!hasInitialTracks &&
+					options.meting?.preload === "metadata" &&
+					playerEl &&
+					typeof IntersectionObserver !== "undefined"
+				) {
+					viewportObserver = new IntersectionObserver(
+						(entries) => {
+							for (const entry of entries) {
+								if (entry.isIntersecting) {
+									viewportObserver?.disconnect();
+									viewportObserver = null;
+									void runtime?.initialize();
+								}
+							}
+						},
+						{ rootMargin: "0px", threshold: 0 },
+					);
+					viewportObserver.observe(playerEl);
+				}
+			},
+		);
+	};
+	syncModule();
+	document.addEventListener("reader-modules:change", syncModule);
 	return () => {
 		active = false;
+		document.removeEventListener("reader-modules:change", syncModule);
 		viewportObserver?.disconnect();
 		viewportObserver = null;
 		unsubscribe();

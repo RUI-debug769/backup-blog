@@ -42,6 +42,7 @@ const softCategory = !isHome && !isArchive && postCategory ? postCategory : "";
      axe region 规则（内容必须处于某个 landmark 区域内） -->
 <nav
 	id="category-bar-region"
+	data-reader-module="reader.categoryBar"
 	aria-label={i18n(I18nKey.categories)}
 	class:list={{ hidden: Astro.url.pathname.startsWith("/categories") || Astro.url.pathname.startsWith("/tags") }}
 >
