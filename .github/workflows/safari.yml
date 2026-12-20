@@ -15,6 +15,7 @@ jobs:
           persist-credentials: false
       - name: Verify production in Safari
         run: |
+          defaults write com.apple.universalaccess reduceMotion -bool false
           sudo safaridriver --enable
           python3 -m venv "$RUNNER_TEMP/safari"
           "$RUNNER_TEMP/safari/bin/pip" install selenium==4.32.0

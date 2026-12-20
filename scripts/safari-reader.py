@@ -15,12 +15,19 @@ def verify(driver, prefix):
     def visible(selector):
         return wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, selector)))
 
-    driver.get(base + "/room/#intro")
+    driver.get(base + "/room/?check=full#intro")
+    wait.until(lambda _: js("return location.search === '?check=full' && !!document.querySelector('#intro')"))
+    print("Room state", js("""
+        return [location.pathname, document.readyState, document.documentElement.className,
+        matchMedia('(prefers-reduced-motion: reduce)').matches, performance.now(),
+        document.querySelector('#intro')?.className, document.querySelector('[data-intro-image]')?.currentSrc]
+    """), flush=True)
     visible(".intro-enter")
     wait.until(EC.invisibility_of_element_located((By.ID, "intro")))
     visible("quine-room")
     print(prefix, "intro complete", flush=True)
     driver.get(base + "/room/?check=skip#intro")
+    wait.until(lambda _: js("return location.search === '?check=skip' && !!document.querySelector('#intro')"))
     visible(".intro-enter").click()
     visible("#post-list")
     article = visible("#featured-posts a")
@@ -60,8 +67,12 @@ def verify(driver, prefix):
 
 if __name__ == "__main__":
     options = webdriver.SafariOptions()
-    options.page_load_strategy = "eager"
+    options.page_load_strategy = "none"
     with webdriver.Safari(options=options) as browser:
         print(browser.capabilities["browserName"], browser.capabilities["browserVersion"], flush=True)
         for language in ("", "/en"):
-            verify(browser, language)
+            try:
+                verify(browser, language)
+            except Exception:
+                print(browser.execute_script("return [location.href,document.readyState,document.title,document.body?.innerText.slice(0,250)]"), flush=True)
+                raise
