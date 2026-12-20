@@ -153,6 +153,12 @@ html.motion-reduced *::after {
     scroll-behavior: auto !important;
 }
 
+@media (min-width: 64rem) and (max-width: 70rem) {
+    #navbar .top-app-bar__nav-link {
+        padding-inline: 0.25rem;
+        column-gap: 0.25rem;
+    }
+}
 #navbar[data-use-drawer] .top-app-bar__nav-track {
     visibility: hidden;
 }
