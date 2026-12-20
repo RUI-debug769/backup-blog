@@ -703,3 +703,23 @@ test("desktop decoration waits for load and uses sized images in both editions",
 		await page.unroute(delayed);
 	}
 });
+
+test("graph remains interactive if Safari cannot read its canvas", async ({page}) => {
+	await page.addInitScript(() => {
+		const read = CanvasRenderingContext2D.prototype.getImageData;
+		CanvasRenderingContext2D.prototype.getImageData = function(...args) {
+			if (this.canvas.id === "wiki-graph") throw new DOMException("Unavailable", "InvalidStateError");
+			return read.apply(this, args);
+		};
+	});
+	await page.goto("/wiki/");
+	await page.locator(".wiki-graph-link").click();
+	const dots = page.locator(".graph-stage svg circle");
+	await expect(dots.first()).toBeVisible();
+	const n = await page.locator("#wiki-data").evaluate(el => JSON.parse(el.textContent!).nodes.length);
+	await expect(dots).toHaveCount(n);
+	await dots.first().scrollIntoViewIfNeeded();
+	const bounds = await dots.first().boundingBox();
+	await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+	await expect(page.locator("#graph-tip")).toBeVisible();
+});

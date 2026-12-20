@@ -29,13 +29,60 @@ const KIND_COLOR: Record<string, string> = {
 	post: "#4fd1c5",
 };
 
+// Keep the original pointer target and force simulation when a browser
+// allocates a canvas but cannot read or paint its backing surface.
+function createVectorLayer(canvas: HTMLCanvasElement, count: number) {
+	const ns = "http://www.w3.org/2000/svg";
+	const layer = document.createElementNS(ns, "svg");
+	layer.setAttribute("aria-hidden", "true");
+	layer.style.cssText =
+		"position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+	const lines = document.createElementNS(ns, "path");
+	lines.setAttribute("fill", "none");
+	lines.setAttribute("stroke", "rgba(139,155,255,0.16)");
+	layer.append(lines);
+	const dots = Array.from({ length: count }, () => {
+		const dot = document.createElementNS(ns, "circle");
+		layer.append(dot);
+		return dot;
+	});
+	canvas.after(layer);
+	return {
+		remove: () => layer.remove(),
+		draw(
+			nodes: SimNode[],
+			edges: [SimNode, SimNode][],
+			hovered: SimNode | null,
+		) {
+			lines.setAttribute(
+				"d",
+				edges
+					.map(
+						([a, b]) =>
+							`M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`,
+					)
+					.join(""),
+			);
+			nodes.forEach((node, i) => {
+				const color = KIND_COLOR[node.kind] ?? "#8b9bff";
+				const dot = dots[i];
+				dot.setAttribute("cx", String(node.x));
+				dot.setAttribute("cy", String(node.y));
+				dot.setAttribute("r", String(node.r));
+				dot.setAttribute("fill", node === hovered ? "white" : color);
+				dot.setAttribute("stroke", node === hovered ? color : "none");
+			});
+		},
+	};
+}
+
 export function initWikiGraph(
 	canvas: HTMLCanvasElement,
 	data: GraphData,
 ): (() => void) | undefined {
 	if (!canvas || !data?.nodes?.length) return;
-	const ctx = canvas.getContext("2d");
-	if (!ctx) return;
+	let ctx = canvas.getContext("2d");
+	let vector: ReturnType<typeof createVectorLayer> | undefined;
 
 	const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const tip = document.getElementById("graph-tip") as HTMLElement | null;
@@ -91,7 +138,16 @@ export function initWikiGraph(
 		H = Math.max(240, Math.floor(rect.height));
 		canvas.width = W * dpr;
 		canvas.height = H * dpr;
-		ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+		if (ctx) {
+			try {
+				ctx.fillRect(0, 0, 1, 1);
+				if (!ctx.getImageData(0, 0, 1, 1).data[3]) ctx = null;
+				else ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			} catch {
+				ctx = null;
+			}
+		}
+		if (!ctx && !vector) vector = createVectorLayer(canvas, data.nodes.length);
 		layoutInit();
 	}
 
@@ -161,27 +217,31 @@ export function initWikiGraph(
 	}
 
 	function draw() {
-		ctx!.clearRect(0, 0, W, H);
+		if (!ctx) {
+			vector?.draw(sim, edges, hovered);
+			return;
+		}
+		ctx.clearRect(0, 0, W, H);
 		// 边
-		ctx!.strokeStyle = "rgba(139, 155, 255, 0.16)";
-		ctx!.lineWidth = 1;
+		ctx.strokeStyle = "rgba(139, 155, 255, 0.16)";
+		ctx.lineWidth = 1;
 		for (const [a, b] of edges) {
-			ctx!.beginPath();
-			ctx!.moveTo(a.x, a.y);
-			ctx!.lineTo(b.x, b.y);
-			ctx!.stroke();
+			ctx.beginPath();
+			ctx.moveTo(a.x, a.y);
+			ctx.lineTo(b.x, b.y);
+			ctx.stroke();
 		}
 		// 节点
 		for (const n of sim) {
 			const c = KIND_COLOR[n.kind] ?? "#8b9bff";
-			ctx!.beginPath();
-			ctx!.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-			ctx!.fillStyle = n === hovered ? "#ffffff" : c;
-			ctx!.fill();
+			ctx.beginPath();
+			ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+			ctx.fillStyle = n === hovered ? "#ffffff" : c;
+			ctx.fill();
 			if (n === hovered) {
-				ctx!.strokeStyle = c;
-				ctx!.lineWidth = 1.5;
-				ctx!.stroke();
+				ctx.strokeStyle = c;
+				ctx.lineWidth = 1.5;
+				ctx.stroke();
 			}
 		}
 	}
@@ -284,6 +344,7 @@ export function initWikiGraph(
 	document.addEventListener("visibilitychange", wake);
 	return () => {
 		cancelAnimationFrame(raf);
+		vector?.remove();
 		observer.disconnect();
 		resizeObserver.disconnect();
 		document.removeEventListener("visibilitychange", wake);
