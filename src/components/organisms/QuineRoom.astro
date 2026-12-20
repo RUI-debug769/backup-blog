@@ -263,7 +263,9 @@ const optimized = "/assets/room/optimized";
 				else showStill();
 			}, { signal: lifetime.signal });
 			if (document.documentElement.classList.contains("room-light")) showStill();
-			else launch();
+			else if (document.documentElement.classList.contains("room-preview-only")) {
+				document.addEventListener("room:upgrade", launch, { once: true, signal: lifetime.signal });
+			} else launch();
 		}
 
 		disconnectedCallback() {

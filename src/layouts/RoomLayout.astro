@@ -85,8 +85,20 @@ const umami = resolveUmamiOptions(umamiConfig);
 
 				if (root.classList.contains("room-light")) return;
 
+				// Keep the depth preview immediate. Give an early reading click a
+				// chance to cancel both modulepreload and the matching import.
+				if (intro) {
+					root.classList.add("room-preview-only");
+					setTimeout(() => {
+						if (roomWork.signal.aborted) return;
+						root.classList.remove("room-preview-only");
+						preloadScene();
+						document.dispatchEvent(new Event("room:upgrade"));
+					}, 1100);
+				}
+
 				function preloadScene() {
-					if (!sceneUrl || roomWork.signal.aborted) return;
+					if (!sceneUrl || roomWork.signal.aborted || root.classList.contains("room-preview-only")) return;
 					const preload = document.createElement("link");
 					preload.rel = "modulepreload";
 					preload.crossOrigin = "anonymous";
@@ -97,6 +109,10 @@ const umami = resolveUmamiOptions(umamiConfig);
 				}
 
 				function preloadModel() {
+					if (root.classList.contains("room-preview-only")) {
+						document.addEventListener("room:upgrade", preloadModel, { once: true, signal: roomWork.signal });
+						return;
+					}
 					if (roomWork.signal.aborted) return;
 					const preload = document.createElement("link");
 					preload.rel = "preload";
