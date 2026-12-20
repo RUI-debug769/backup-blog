@@ -73,3 +73,82 @@ test("reader changes from Studio persist across navigation and restore cleanly",
 	await expect(page.locator("#category-bar-region")).toBeVisible();
 	await expect(page.locator("[data-article-share]")).toBeVisible();
 });
+
+test("Markdown tools detach and return on the same article without duplicate handlers", async ({
+	page,
+}) => {
+	test.setTimeout(90000);
+	await page.goto("/wiki/", { waitUntil: "domcontentloaded" });
+	await page.evaluate(async () => {
+		const fixture = document.createElement("div");
+		fixture.id = "reader-fixture";
+		fixture.className = "custom-md";
+		fixture.innerHTML = `
+		<div class="expressive-code"><div class="frame"><pre>${'<span class="ec-line">x</span>'.repeat(100)}</pre><button class="copy-btn">Copy</button></div></div>
+		<div data-audio-reader><audio data-audio-reader-media></audio><button data-audio-reader-toggle>Play</button></div>
+		<div class="markdown-mermaid" data-mermaid><pre class="markdown-mermaid__fallback">graph TD; A-->B;</pre><div class="markdown-mermaid__diagram"></div></div>
+		<div class="katex-display">x</div>
+		<abbr class="m3-abbreviation" data-abbreviation-expansion aria-describedby="fixture-popover" tabindex="0">ABC</abbr><span popover="manual" id="fixture-popover">Definition</span>`;
+		document.body.prepend(fixture);
+		const audio = fixture.querySelector("audio")!;
+		audio.play = async () => {
+			audio.dataset.calls = String(Number(audio.dataset.calls ?? 0) + 1);
+		};
+		const path = "/src/utils/markdown-runtime.ts";
+		const runtime = await import(path);
+		runtime.bindMarkdownRuntime();
+		await runtime.initMarkdownRuntime(fixture);
+	});
+	const fixture = page.locator("#reader-fixture");
+	const toggle = fixture.locator(".collapse-toggle-btn");
+	const svg = fixture.locator("[data-mermaid-svg]");
+	const math = fixture.locator(".katex-display");
+	const change = async (version: number, enabled: boolean) =>
+		page.evaluate(
+			async ({ version, enabled }) => {
+				const path = "/src/utils/studio-runtime.ts";
+				const { applyReaderSettings } = await import(path);
+				applyReaderSettings({
+					version,
+					disabled: enabled
+						? []
+						: [
+								"markdown.collapse",
+								"markdown.audio",
+								"markdown.copy",
+								"markdown.mermaid",
+								"markdown.math",
+								"markdown.abbreviation",
+							],
+				});
+			},
+			{ version, enabled },
+		);
+	for (let i = 0; i < 2; i++) {
+		await expect(toggle).toHaveCount(1);
+		await expect(svg).toHaveCount(1, { timeout: 30000 });
+		await math.scrollIntoViewIfNeeded();
+		await expect(math).toHaveAttribute("data-scrollbar-initialized", "true");
+		await fixture
+			.locator("[data-audio-reader-toggle]")
+			.evaluate((el: HTMLElement) => el.click());
+		await expect(fixture.locator("audio")).toHaveAttribute(
+			"data-calls",
+			String(i + 1),
+		);
+		await fixture.locator("abbr").focus();
+		await expect(fixture.locator("#fixture-popover")).toBeVisible();
+		await change(i * 2 + 1, false);
+		await expect(toggle).toHaveCount(0);
+		await expect(svg).toHaveCount(0);
+		await expect(fixture.locator(".copy-btn")).toBeHidden();
+		await expect(fixture.locator("#fixture-popover")).toBeHidden();
+		await expect(math).not.toHaveAttribute(
+			"data-scrollbar-initialized",
+			"true",
+		);
+		await fixture.locator("abbr").blur();
+		await change(i * 2 + 2, true);
+	}
+	await expect(toggle).toHaveCount(1);
+});

@@ -18,7 +18,13 @@
 			const target = event.target;
 			if (!(target instanceof Element)) return;
 			const button = target.closest(".copy-btn");
-			if (!button) return;
+			if (
+				!button ||
+				document.documentElement.matches(
+					'[data-reader-disabled~="markdown.copy"]',
+				)
+			)
+				return;
 
 			try {
 				await navigator.clipboard.writeText(readCode(button));
