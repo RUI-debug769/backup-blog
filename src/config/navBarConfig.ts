@@ -19,6 +19,7 @@ import type {
 	NavBarLinkOverride,
 } from "@/types/navBarConfig";
 import studioNavigation from "../user/studio-navigation.json";
+import readerManifest from "../user/studio-runtime.json";
 import { getStudioConfig, getUserConfig } from "../utils/config-overlay.ts";
 import { pruneUnavailableNavLinks } from "../utils/nav-utils.ts";
 
@@ -163,14 +164,23 @@ export const LinkPresets: Record<string, NavBarLink> = {
 	},
 };
 
+const livePages = process.env.STUDIO_LIVE_PAGES === "true";
+const optionalRoutes = new Set(
+	readerManifest.modules
+		.filter((item) => item.fallback)
+		.map((item) => `/${item.id.slice(4)}`),
+);
 type StudioNavigationItem = (typeof studioNavigation)[number];
 function studioLinks(items: StudioNavigationItem[]): NavBarLink[] {
 	const result: NavBarLink[] = [];
 	const groups = new Map<string, NavBarLink>();
 	for (const item of items) {
-		if (!item.enable) continue;
-		const link = LinkPresets[item.preset];
-		if (!link) continue;
+		const preset = LinkPresets[item.preset];
+		if (!preset || (!item.enable && !livePages)) continue;
+		const route = preset.url?.replace(/\/$/, "") ?? "";
+		const defaultOff =
+			!item.enable || (livePages && unavailableFeatureRoutes.has(route));
+		const link = defaultOff ? { ...preset, defaultOff: true } : preset;
 		if (item.group === "main") {
 			result.push(link);
 			continue;
@@ -196,9 +206,6 @@ function studioLinks(items: StudioNavigationItem[]): NavBarLink[] {
 	}
 	return result;
 }
-const defaultNavBarConfig: NavBarConfig = {
-	links: studioLinks(studioNavigation),
-};
 
 import { resolveI18nText } from "../utils/i18n-utils.ts";
 
@@ -287,13 +294,17 @@ const studioNavBar = getStudioConfig("navBar") as
  */
 export const navBarConfig: NavBarConfig = {
 	links: pruneUnavailableNavLinks(
-		resolveNavBarLinks(
-			studioNavBar?.layout
-				? studioLinks(studioNavBar.layout)
-				: userNavBar
-					? userNavBar.links
-					: defaultNavBarConfig.links,
-		),
-		unavailableFeatureRoutes,
+		studioNavBar?.layout
+			? studioLinks(studioNavBar.layout)
+			: userNavBar
+				? resolveNavBarLinks(userNavBar.links)
+				: studioLinks(studioNavigation),
+		livePages
+			? new Set(
+					[...unavailableFeatureRoutes].filter(
+						(route) => !optionalRoutes.has(route),
+					),
+				)
+			: unavailableFeatureRoutes,
 	),
 };

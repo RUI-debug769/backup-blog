@@ -39,6 +39,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Astro site
+        env:
+          STUDIO_LIVE_PAGES: "true"
         run: pnpm build:bilingual
 
       - name: Install Chromium for deployment checks
@@ -57,7 +59,8 @@ jobs:
       - name: Deploy dist/ to ECS via rsync
         uses: burnett01/rsync-deployments@5.2
         with:
-          switches: -avzr --delete --chown=www-data:www-data
+          # Keep lazy chunks referenced by tabs opened before this deployment.
+          switches: -avzr --delay-updates --delete-delay --filter=P_/_astro/*.js --filter=P_/_astro/*.css --filter=P_/en/_astro/*.js --filter=P_/en/_astro/*.css --filter=P_/_astro/fonts/*** --filter=P_/en/_astro/fonts/*** --chown=www-data:www-data
           path: dist/
           remote_path: /var/www/blog/
           remote_host: ${{ secrets.ECS_HOST }}

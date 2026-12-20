@@ -59,27 +59,32 @@
 		{
 			"id": "nav.compass",
 			"group": "导航",
-			"label": "探索"
+			"label": "探索",
+			"fallback": "wiki"
 		},
 		{
 			"id": "nav.skills",
 			"group": "导航",
-			"label": "技能"
+			"label": "技能",
+			"fallback": "projects"
 		},
 		{
 			"id": "nav.devices",
 			"group": "导航",
-			"label": "设备"
+			"label": "设备",
+			"fallback": "projects"
 		},
 		{
 			"id": "nav.games",
 			"group": "导航",
-			"label": "游戏"
+			"label": "游戏",
+			"fallback": "anime"
 		},
 		{
 			"id": "nav.timeline",
 			"group": "导航",
-			"label": "时间线"
+			"label": "时间线",
+			"fallback": "moments"
 		},
 		{
 			"id": "nav.categories",

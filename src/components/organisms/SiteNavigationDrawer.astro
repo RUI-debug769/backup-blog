@@ -21,6 +21,7 @@ function linkProps(item: ResolvedNavBarLink) {
 		target: item.external ? "_blank" : undefined,
 		rel: item.external ? "noopener noreferrer" : undefined,
 		"data-drawer-key": item.pageKey,
+		"data-nav-default-off": item.defaultOff,
 		"aria-current": selected(item) ? ("page" as const) : undefined,
 	};
 }
@@ -35,7 +36,7 @@ function linkProps(item: ResolvedNavBarLink) {
 		</div>
 		<nav class="site-drawer__nav" aria-label={i18n(I18nKey.navigation)}>
 			{items.map(item => item.children ? (
-				<div class="site-drawer__group">
+				<div class="site-drawer__group" data-nav-default-off={item.children.every(child => child.defaultOff) || undefined}>
 					<button type="button" class="site-drawer__group-head" aria-expanded={item.children.some(selected)}>
 						{item.icon && <span class="site-drawer__group-icon" aria-hidden="true"><Icon icon={item.icon} /></span>}
 						<span class="site-drawer__group-label">{item.name}</span>

@@ -16,7 +16,7 @@ const shelves =
 	(getStudioConfig("compass") as { items?: CompassShelf[] } | undefined)
 		?.items ?? compassData;
 
-if (!compassConfig.enable) {
+if (!compassConfig.enable && process.env.STUDIO_LIVE_PAGES !== "true") {
 	return Astro.redirect(url("/wiki/"));
 }
 

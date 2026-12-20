@@ -103,6 +103,20 @@ if (process.argv.includes("--single")) {
 	linkLanguages(inventory(dist, "/"), inventory(distEn, "/en/"));
 	rmSync(path.join(dist, "en"), { recursive: true, force: true });
 	cpSync(distEn, path.join(dist, "en"), { recursive: true });
+	if (process.env.STUDIO_LIVE_PAGES === "true") {
+		const registry = JSON.parse(readFileSync(path.join(root, "src/user/studio-runtime.json"), "utf8"));
+		const overrides = JSON.parse(readFileSync(path.join(root, "src/user/studio-config.json"), "utf8"));
+		const defaults = [];
+		for (const module of registry.modules.filter(item => item.fallback)) {
+			const name = module.id.slice(4);
+			for (const locale of ["", "en"]) {
+				const html = readFileSync(path.join(dist, locale, name, "index.html"), "utf8");
+				assert(html.includes(`data-current-page="${name}"`), `Missing runtime page: ${locale}/${name}`);
+			}
+			if (overrides[name]?.enable === true) defaults.push(name);
+		}
+		writeFileSync(path.join(dist, "reader-page-defaults.json"), JSON.stringify(defaults));
+	}
 	checkBuiltLinks(dist);
 	writeEssayAliases(dist, "/");
 	writeEssayAliases(path.join(dist, "en"), "/en/");

@@ -8,7 +8,7 @@ import { url } from "@utils/url-utils";
 import { timelineConfig } from "@/config/timelineConfig";
 import { resolveTimelineData } from "@/utils/feature-data";
 
-if (!timelineConfig.enable) {
+if (!timelineConfig.enable && process.env.STUDIO_LIVE_PAGES !== "true") {
 	return Astro.redirect(url("/moments/"));
 }
 

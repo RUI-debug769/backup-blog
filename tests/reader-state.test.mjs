@@ -236,18 +236,11 @@ test("filter ownership: changes commute across disjoint keys, writes are idempot
 });
 
 test("opening automaton: no stale timer reopens a scene after Escape or bfcache restore", async () => {
-	const { default: ts } = await import("typescript");
 	const source = readFileSync(
 		new URL("../src/components/Intro.astro", import.meta.url),
 		"utf8",
 	);
-	const body = source
-		.split("<script>")[1]
-		.split("</script>")[0]
-		.replace(/^\s*import .*;/m, "");
-	const player = new Script(
-		ts.transpile(body, { target: ts.ScriptTarget.ES2022 }),
-	);
+	const player = new Script(source.split("<script is:inline>")[1].split("</script>")[0]);
 	async function simulate(decode, interrupt, event) {
 		let now = 0;
 		let frame = 0;
