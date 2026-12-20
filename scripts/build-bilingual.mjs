@@ -1,4 +1,4 @@
-import { readerImages } from "./reader-images.mjs";
+import { readerAssets } from "./reader-assets.mjs";
 import { checkBuiltLinks, writeEssayAliases } from "./check-built-links.mjs";
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
@@ -118,7 +118,8 @@ if (process.argv.includes("--single")) {
 		}
 		writeFileSync(path.join(dist, "reader-page-defaults.json"), JSON.stringify(defaults));
 	}
-	await readerImages(dist);
+	await readerAssets(dist);
+	run("fonts:check", { SITE_LANG: "zh_CN" });
 	checkBuiltLinks(dist);
 	writeEssayAliases(dist, "/");
 	writeEssayAliases(path.join(dist, "en"), "/en/");

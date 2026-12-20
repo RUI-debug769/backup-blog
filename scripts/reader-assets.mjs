@@ -1,3 +1,4 @@
+import { readerFonts } from "./fonts/reader-ranges.mjs";
 import { createHash } from "node:crypto";
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import path from "node:path";
@@ -11,8 +12,9 @@ const images = [
 	["figure-cut-ink", [96, 192, 288], "84px"],
 ];
 
-export async function readerImages(dist) {
+export async function readerAssets(dist) {
 	const variants = new Map();
+	const applyFonts = await readerFonts(dist);
 	for (const [name, widths, sizes] of images) {
 		const src = `/assets/${name}.webp`;
 		const input = await readFile(path.join(dist, src));
@@ -31,7 +33,7 @@ export async function readerImages(dist) {
 		if (!relative.endsWith(".html")) continue;
 		const filename = path.join(dist, relative);
 		const html = await readFile(filename, "utf8");
-		const result = html.replace(/<img\b[^>]*>/g, tag => {
+		const result = applyFonts(html).replace(/<img\b[^>]*>/g, tag => {
 			const source = tag.match(/\ssrc="([^"]+)"/)?.[1];
 			const variant = variants.get(source);
 			if (!variant || /\ssrcset=/.test(tag)) return tag;

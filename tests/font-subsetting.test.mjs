@@ -17,3 +17,14 @@ test("creates a WOFF2 subset without a system Python dependency", async () => {
 	assert.ok(subset.length > 0);
 	assert.ok(subset.length < sourceFont.length);
 });
+
+test("reader font buckets cover every collected character exactly once", async () => {
+	const { partition } = await import("../scripts/fonts/reader-ranges.mjs");
+	const input = "文网书页文A𠀀\u0301";
+	const groups = partition(input, ["页", "网页", "书"]);
+	assert.equal(groups.length, 4);
+	assert.deepEqual([...groups.join("")].sort(), [...new Set(input)].sort());
+	assert.ok(groups[0].includes("A") && groups[0].includes("\u0301"));
+	assert.equal(groups[2], "书");
+	assert.equal(groups[3], "文𠀀");
+});

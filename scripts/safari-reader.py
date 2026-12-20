@@ -2,14 +2,16 @@
 from urllib.parse import urlparse
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
+from selenium.common.exceptions import JavascriptException, StaleElementReferenceException
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 
 def verify(driver, prefix):
     base = "https://murdok.me" + prefix
-    wait = WebDriverWait(driver, 45, poll_frequency=0.2)
+    # Safari can discard the old document between a click and the next poll.
+    wait = WebDriverWait(driver, 45, poll_frequency=0.2,
+                         ignored_exceptions=(JavascriptException, StaleElementReferenceException))
     js = driver.execute_script
 
     def visible(selector):
@@ -40,6 +42,7 @@ def verify(driver, prefix):
 
     driver.get(base + "/wiki/")
     visible(".wiki-graph-link").click()
+    visible("#wiki-graph")
     wait.until(lambda _: js("""
         const c = document.querySelector('#wiki-graph');
         return !!(c?.width && c.height && c.getContext('2d')
@@ -52,13 +55,15 @@ def verify(driver, prefix):
 
     driver.get(base + "/books/")
     field = visible("#books-search")
+    wait.until(lambda _: js("return document.readyState !== 'loading' && !!document.querySelector('.book-card')"))
     cards = js("return Array.from(document.querySelectorAll('.book-card'), e=>e.dataset.search)")
     terms = [word for card in cards for word in card.split() if word.isascii() and word.isalnum() and len(word)>1]
     counts = {word: sum(word in card for card in cards) for word in terms}
     one = next(word for word in terms if counts[word] == 1)
     many = next(word for word in terms if 1 < counts[word] < len(cards))
     for query in ["missingqa39281", one, many]:
-        field.send_keys(Keys.COMMAND, "a", Keys.NULL, query)
+        field.clear()
+        field.send_keys(query)
         n = counts.get(query, 0)
         label = f"匹配 {n} 本" if not prefix else f"{n} " + ("match" if n == 1 else "matches")
         wait.until(lambda d: d.find_element(By.ID, "books-matches").text.strip() == label)
