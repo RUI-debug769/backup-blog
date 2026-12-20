@@ -124,7 +124,7 @@ html.dark .mac-dot {
 	inset: auto !important;
 	opacity: 1 !important;
 	visibility: visible !important;
-	display: inline-flex !important;
+	display: var(--reader-copy-display, inline-flex) !important;
 	align-items: center;
 	justify-content: center;
 	width: 36px !important;
