@@ -84,7 +84,7 @@ test("Markdown tools detach and return on the same article without duplicate han
 		fixture.id = "reader-fixture";
 		fixture.className = "custom-md";
 		fixture.innerHTML = `
-		<div class="expressive-code"><div class="frame"><pre>${'<span class="ec-line">x</span>'.repeat(100)}</pre><button class="copy-btn">Copy</button></div></div>
+		<div class="expressive-code"><figure class="frame"><figcaption class="header"><button class="copy-btn">Copy</button></figcaption><pre>${'<span class="ec-line">x</span>'.repeat(100)}</pre></figure></div>
 		<div data-audio-reader><audio data-audio-reader-media></audio><button data-audio-reader-toggle>Play</button></div>
 		<div class="markdown-mermaid" data-mermaid><pre class="markdown-mermaid__fallback">graph TD; A-->B;</pre><div class="markdown-mermaid__diagram"></div></div>
 		<div class="katex-display">x</div>
@@ -126,6 +126,7 @@ test("Markdown tools detach and return on the same article without duplicate han
 		);
 	for (let i = 0; i < 2; i++) {
 		await expect(toggle).toHaveCount(1);
+		await expect(fixture.locator(".copy-btn")).toBeVisible();
 		await expect(svg).toHaveCount(1, { timeout: 30000 });
 		await math.scrollIntoViewIfNeeded();
 		await expect(math).toHaveAttribute("data-scrollbar-initialized", "true");
