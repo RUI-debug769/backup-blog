@@ -72,17 +72,26 @@ def verify(driver, prefix):
     visible("#books-search")
     wait.until(lambda _: js("return document.readyState !== 'loading' && !!document.querySelector('.book-card')"))
     field = visible("#books-search")
-    cards = js("return Array.from(document.querySelectorAll('.book-card'), e=>e.dataset.search)")
+    # The live shelf paginates at 36 cards. Derive expectations from the complete edition.
+    cards = driver.execute_async_script("""
+        const done = arguments[arguments.length - 1];
+        fetch(location.pathname).then(r => r.text()).then(html => {
+          const full = new DOMParser().parseFromString(html, 'text/html');
+          done(Array.from(full.querySelectorAll('.book-card'), e => e.dataset.search));
+        }).catch(() => done([]));
+    """)
+    assert cards, "Missing shelf data"
     terms = [word for card in cards for word in card.split() if word.isascii() and word.isalnum() and len(word)>1]
     counts = {word: sum(word in card for card in cards) for word in terms}
     one = next(word for word in terms if counts[word] == 1)
-    many = next(word for word in terms if 1 < counts[word] < len(cards))
+    many = next(word for word in terms if 1 < counts[word] < 36)
     for query in ["missingqa39281", one, many]:
         field.clear()
         field.send_keys(query)
         n = counts.get(query, 0)
         label = f"匹配 {n} 本" if not prefix else f"{n} " + ("match" if n == 1 else "matches")
         wait.until(lambda d: d.find_element(By.ID, "books-matches").text.strip() == label)
+        wait.until(lambda _: js("return document.querySelectorAll('.book-card').length") == n)
         print(prefix, label, flush=True)
 
 
