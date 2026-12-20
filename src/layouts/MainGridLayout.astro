@@ -145,11 +145,11 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
                 </main>
             </div>
 
-			<!-- Explicit grid tracks keep the same layout while the post list
-			     reaches the parser before the calendar and player. -->
-			<SideBar class={sidebarClasses} currentPage={page} headings={headings}></SideBar>
+			<!-- Stream posts first, but paint both sidebars below main as before.
+			     Otherwise a sidebar intercepts clicks on fixed article dialogs. -->
+			<SideBar class={`order-first ${sidebarClasses}`} currentPage={page} headings={headings}></SideBar>
 			{isDualColumn(sidebarResponsive) && (
-				<SideBar id="sidebar-secondary" column="secondary" class={secondarySidebarClasses} currentPage={page} headings={headings}></SideBar>
+				<SideBar id="sidebar-secondary" column="secondary" class={`order-first ${secondarySidebarClasses}`} currentPage={page} headings={headings}></SideBar>
 			)}
 
             <div class="footer col-span-2 onload-animation block lg:hidden">
