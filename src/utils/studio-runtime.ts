@@ -78,12 +78,16 @@ function applyVisibility() {
 export function applyReaderSettings(settings: ReaderSettings): void {
 	if (settings.version < observedVersion) return;
 	observedVersion = settings.version;
-	const changed =
-		settings.disabled.length !== disabled.size ||
-		settings.disabled.some((id) => !disabled.has(id));
-	disabled = new Set(settings.disabled);
+	const next = new Set(settings.disabled);
+	const changed = new Set(
+		[...disabled, ...next].filter((id) => disabled.has(id) !== next.has(id)),
+	);
+	disabled = next;
 	applyVisibility();
-	if (changed) document.dispatchEvent(new Event("reader-modules:change"));
+	if (changed.size)
+		document.dispatchEvent(
+			new CustomEvent("reader-modules:change", { detail: changed }),
+		);
 }
 
 // Keep existing SSR output and defaults when the service is unavailable. A single

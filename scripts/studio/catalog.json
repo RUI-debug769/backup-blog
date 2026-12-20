@@ -6018,6 +6018,42 @@
       "group": "写作扩展",
       "label": "视频自动预加载",
       "lifecycle": "runtime"
+    },
+    {
+      "id": "markdown.audio",
+      "group": "写作扩展",
+      "label": "正文朗读",
+      "lifecycle": "runtime"
+    },
+    {
+      "id": "markdown.collapse",
+      "group": "写作扩展",
+      "label": "长代码折叠",
+      "lifecycle": "runtime"
+    },
+    {
+      "id": "markdown.copy",
+      "group": "写作扩展",
+      "label": "代码复制按钮",
+      "lifecycle": "runtime"
+    },
+    {
+      "id": "markdown.mermaid",
+      "group": "写作扩展",
+      "label": "流程图渲染",
+      "lifecycle": "runtime"
+    },
+    {
+      "id": "markdown.math",
+      "group": "写作扩展",
+      "label": "公式滚动条",
+      "lifecycle": "runtime"
+    },
+    {
+      "id": "markdown.abbreviation",
+      "group": "写作扩展",
+      "label": "缩写释义弹窗",
+      "lifecycle": "runtime"
     }
   ],
   "markdown": [
@@ -6241,7 +6277,7 @@
     "src/data/timeline.ts": "80975b88038e07bf2896b3b8a47014727739b800",
     "src/plugins/markdown/manifest.json": "8e92e4a595980cf5fd6b145ea00a4369dc505f29",
     "src/user/studio-navigation.json": "2401361c6b945f232c881ccfe6eb788f055c9bc2",
-    "src/user/studio-runtime.json": "d939d0fb1e5ad36a7fe34337b5096e120d9d53f6"
+    "src/user/studio-runtime.json": "32c26c81d6f48a228534c24cf729ff5351ee3421"
   },
   "introspectionErrors": []
 }

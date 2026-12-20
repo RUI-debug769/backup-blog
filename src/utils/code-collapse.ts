@@ -40,6 +40,7 @@ function readConfig(carrier: HTMLElement | null) {
 }
 
 export class CodeBlockCollapser {
+	private disposed = false;
 	private processedBlocks = new WeakSet<Element>();
 	private config: ReturnType<typeof readConfig>;
 
@@ -50,6 +51,7 @@ export class CodeBlockCollapser {
 	setupCodeBlocks(root: ParentNode = document): void {
 		if (!this.config.enabled) return;
 		requestAnimationFrame(() => {
+			if (this.disposed) return;
 			for (const codeBlock of root.querySelectorAll(".expressive-code")) {
 				if (this.processedBlocks.has(codeBlock)) continue;
 				this.processedBlocks.add(codeBlock);
@@ -58,6 +60,23 @@ export class CodeBlockCollapser {
 		});
 	}
 
+	dispose() {
+		this.disposed = true;
+		for (const block of document.querySelectorAll<HTMLElement>(
+			".expressive-code.auto-collapsible",
+		)) {
+			if (!this.processedBlocks.has(block)) continue;
+			block.querySelector(":scope > .frame > .collapse-toggle-btn")?.remove();
+			block.classList.remove(
+				"collapsible",
+				"auto-collapsible",
+				"collapsed",
+				"expanded",
+			);
+			delete block.dataset.codeLineCount;
+			block.style.removeProperty("--code-collapse-preview-height");
+		}
+	}
 	private enhanceCodeBlock(codeBlock: HTMLElement) {
 		// Code Tree owns a fixed-height scroll viewport. Collapsing an embedded
 		// block creates a second, conflicting height model and leaves dead space.
@@ -143,4 +162,9 @@ let codeBlockCollapser: CodeBlockCollapser | undefined;
 export function initCodeBlockCollapsing(root: ParentNode = document): void {
 	codeBlockCollapser ??= new CodeBlockCollapser();
 	codeBlockCollapser.setupCodeBlocks(root);
+}
+
+export function dispose() {
+	codeBlockCollapser?.dispose();
+	codeBlockCollapser = undefined;
 }

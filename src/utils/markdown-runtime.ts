@@ -2,6 +2,9 @@ import { readerModuleEnabled } from "./studio-runtime";
 
 type MarkdownRuntimeDescriptor = {
 	selector: string;
+	moduleId?: string;
+	refreshOn?: string;
+	dispose?: () => void;
 	initialize: (root: ParentNode) => Promise<void>;
 };
 
@@ -15,13 +18,17 @@ function hasMatch(root: ParentNode, selector: string): boolean {
 const runtimeDescriptors: MarkdownRuntimeDescriptor[] = [
 	{
 		selector: "[data-audio-reader]",
-		initialize: async (root) => {
-			const { initAudioReaders } = await import("./audio-reader");
+		moduleId: "markdown.audio",
+		async initialize(root) {
+			const { initAudioReaders, dispose } = await import("./audio-reader");
+			if (this.moduleId && !readerModuleEnabled(this.moduleId)) return;
+			this.dispose = dispose;
 			initAudioReaders(root);
 		},
 	},
 	{
 		selector: "[data-acfun]",
+		refreshOn: "markdown.video-preload",
 		initialize: async (root) => {
 			const { initAcFunEmbeds } = await import("./acfun");
 			initAcFunEmbeds(root);
@@ -29,6 +36,7 @@ const runtimeDescriptors: MarkdownRuntimeDescriptor[] = [
 	},
 	{
 		selector: "[data-bilibili]",
+		refreshOn: "markdown.video-preload",
 		initialize: async (root) => {
 			const { initBilibiliEmbeds } = await import("./bilibili");
 			initBilibiliEmbeds(root);
@@ -36,6 +44,7 @@ const runtimeDescriptors: MarkdownRuntimeDescriptor[] = [
 	},
 	{
 		selector: "[data-youtube]",
+		refreshOn: "markdown.video-preload",
 		initialize: async (root) => {
 			const { initYouTubeEmbeds } = await import("./youtube");
 			initYouTubeEmbeds(root);
@@ -43,13 +52,19 @@ const runtimeDescriptors: MarkdownRuntimeDescriptor[] = [
 	},
 	{
 		selector: ".expressive-code",
-		initialize: async (root) => {
-			const { initCodeBlockCollapsing } = await import("./code-collapse");
+		moduleId: "markdown.collapse",
+		async initialize(root) {
+			const { initCodeBlockCollapsing, dispose } = await import(
+				"./code-collapse"
+			);
+			if (this.moduleId && !readerModuleEnabled(this.moduleId)) return;
+			this.dispose = dispose;
 			initCodeBlockCollapsing(root);
 		},
 	},
 	{
 		selector: ".copy-btn",
+		moduleId: "markdown.copy",
 		initialize: async () => {
 			if (document.documentElement.dataset.codeCopyBound !== "true")
 				await import("./code-copy.js");
@@ -71,8 +86,11 @@ const runtimeDescriptors: MarkdownRuntimeDescriptor[] = [
 	},
 	{
 		selector: "abbr.m3-abbreviation[data-abbreviation-expansion]",
-		initialize: async (root) => {
-			const { initAbbreviations } = await import("./abbreviations");
+		moduleId: "markdown.abbreviation",
+		async initialize(root) {
+			const { initAbbreviations, dispose } = await import("./abbreviations");
+			if (this.moduleId && !readerModuleEnabled(this.moduleId)) return;
+			this.dispose = dispose;
 			initAbbreviations(root);
 		},
 	},
@@ -85,20 +103,27 @@ const runtimeDescriptors: MarkdownRuntimeDescriptor[] = [
 	},
 	{
 		selector: ".katex-display",
-		initialize: async (root) => {
-			const { initKaTeXScrollbars } = await import("./katex-scroll");
+		moduleId: "markdown.math",
+		async initialize(root) {
+			const { initKaTeXScrollbars, dispose } = await import("./katex-scroll");
+			if (this.moduleId && !readerModuleEnabled(this.moduleId)) return;
+			this.dispose = dispose;
 			initKaTeXScrollbars(root);
 		},
 	},
 	{
 		selector: ".markdown-mermaid[data-mermaid]",
-		initialize: async () => {
-			const { initMermaidDiagrams } = await import("./mermaid");
+		moduleId: "markdown.mermaid",
+		async initialize() {
+			const { initMermaidDiagrams, dispose } = await import("./mermaid");
+			if (this.moduleId && !readerModuleEnabled(this.moduleId)) return;
+			this.dispose = dispose;
 			await initMermaidDiagrams();
 		},
 	},
 	{
 		selector: "[data-github-card][data-github-repo]",
+		refreshOn: "markdown.github-card",
 		initialize: async (root) => {
 			if (!readerModuleEnabled("markdown.github-card")) {
 				root
@@ -121,11 +146,22 @@ const runtimeDescriptors: MarkdownRuntimeDescriptor[] = [
  */
 export async function initMarkdownRuntime(
 	root: ParentNode = document,
+	changed?: Set<string>,
 ): Promise<void> {
 	if (typeof document === "undefined") return;
 
 	await Promise.all(
 		runtimeDescriptors.map(async (descriptor) => {
+			if (
+				changed &&
+				!changed.has(descriptor.moduleId ?? descriptor.refreshOn ?? "")
+			)
+				return;
+			if (descriptor.moduleId && !readerModuleEnabled(descriptor.moduleId)) {
+				descriptor.dispose?.();
+				descriptor.dispose = undefined;
+				return;
+			}
 			if (!hasMatch(root, descriptor.selector)) return;
 			try {
 				await descriptor.initialize(root);
@@ -151,9 +187,10 @@ export function bindMarkdownRuntime(): void {
 	void initMarkdownRuntime();
 	document.addEventListener(
 		"reader-modules:change",
-		() =>
+		(event) =>
 			void initMarkdownRuntime(
-				document.getElementById("swup-container") ?? document,
+				document,
+				(event as CustomEvent<Set<string>>).detail,
 			),
 	);
 	document.addEventListener("swup:content:replace", () => {

@@ -204,6 +204,42 @@
 			"group": "写作扩展",
 			"label": "视频自动预加载",
 			"lifecycle": "runtime"
+		},
+		{
+			"id": "markdown.audio",
+			"group": "写作扩展",
+			"label": "正文朗读",
+			"lifecycle": "runtime"
+		},
+		{
+			"id": "markdown.collapse",
+			"group": "写作扩展",
+			"label": "长代码折叠",
+			"lifecycle": "runtime"
+		},
+		{
+			"id": "markdown.copy",
+			"group": "写作扩展",
+			"label": "代码复制按钮",
+			"lifecycle": "runtime"
+		},
+		{
+			"id": "markdown.mermaid",
+			"group": "写作扩展",
+			"label": "流程图渲染",
+			"lifecycle": "runtime"
+		},
+		{
+			"id": "markdown.math",
+			"group": "写作扩展",
+			"label": "公式滚动条",
+			"lifecycle": "runtime"
+		},
+		{
+			"id": "markdown.abbreviation",
+			"group": "写作扩展",
+			"label": "缩写释义弹窗",
+			"lifecycle": "runtime"
 		}
 	]
 }

@@ -33,6 +33,9 @@ const THEME_PROPERTIES = [
 const MERMAID_TEXT_CONTRAST = 4.5;
 const MERMAID_LINE_CONTRAST = 3;
 
+let enabled = false;
+let generation = 0;
+let themeObserver: MutationObserver | undefined;
 let initializationPromise: Promise<void> | undefined;
 let renderTimer: number | undefined;
 let renderSequence = 0;
@@ -48,7 +51,7 @@ const interactionHosts = new Set<HTMLElement>();
 
 function cleanupDisconnectedInteractions() {
 	for (const host of interactionHosts) {
-		if (host.isConnected) continue;
+		if (enabled && host.isConnected) continue;
 		interactionControllers.get(host)?.destroy();
 		interactionControllers.delete(host);
 		interactionHosts.delete(host);
@@ -420,6 +423,8 @@ function findDiagramHeading(diagram: HTMLElement): HTMLElement | null {
 }
 
 async function renderDiagrams() {
+	if (!enabled) return;
+	const current = generation;
 	if (rendering) {
 		rerenderRequested = true;
 		return;
@@ -440,6 +445,7 @@ async function renderDiagrams() {
 	rendering = true;
 	try {
 		const { default: mermaid } = await import("mermaid");
+		if (current !== generation) return;
 		const themeVariables = createThemeVariables(theme.values, theme.isDark);
 		mermaid.initialize({
 			startOnLoad: false,
@@ -542,6 +548,7 @@ async function renderDiagrams() {
 			try {
 				const id = `shirone-mermaid-${++renderSequence}`;
 				const { svg } = await mermaid.render(id, source);
+				if (current !== generation) return;
 				if (!diagram.isConnected || readTheme().signature !== theme.signature) {
 					rerenderRequested = true;
 					continue;
@@ -576,6 +583,7 @@ async function renderDiagrams() {
 						const { attachMermaidInteraction } = await import(
 							"./mermaid-interaction"
 						);
+						if (current !== generation) return;
 						if (!diagram.isConnected) continue;
 						const nextController = attachMermaidInteraction(
 							diagram,
@@ -589,6 +597,7 @@ async function renderDiagrams() {
 					}
 				}
 			} catch (error) {
+				if (current !== generation) return;
 				diagram.dataset.mermaidState = "error";
 				console.error("Failed to render Mermaid diagram", error);
 			}
@@ -603,6 +612,7 @@ async function renderDiagrams() {
 }
 
 export function scheduleMermaidRender(): void {
+	if (!enabled) return;
 	window.clearTimeout(renderTimer);
 	renderTimer = window.setTimeout(() => void renderDiagrams());
 }
@@ -610,7 +620,7 @@ export function scheduleMermaidRender(): void {
 async function initializeMermaidDiagrams(): Promise<void> {
 	lastThemeSignature = readTheme().signature;
 
-	const themeObserver = new MutationObserver(() => {
+	themeObserver = new MutationObserver(() => {
 		const nextSignature = readTheme().signature;
 		if (nextSignature === lastThemeSignature) return;
 		lastThemeSignature = nextSignature;
@@ -638,6 +648,24 @@ async function initializeMermaidDiagrams(): Promise<void> {
 }
 
 export function initMermaidDiagrams(): Promise<void> {
+	enabled = true;
+	if (initializationPromise) scheduleMermaidRender();
 	initializationPromise ??= initializeMermaidDiagrams();
 	return initializationPromise;
+}
+
+export function dispose() {
+	enabled = false;
+	generation++;
+	window.clearTimeout(renderTimer);
+	themeObserver?.disconnect();
+	initializationPromise = undefined;
+	cleanupDisconnectedInteractions();
+	for (const diagram of document.querySelectorAll<HTMLElement>(
+		DIAGRAM_SELECTOR,
+	)) {
+		delete diagram.dataset.mermaidTheme;
+		delete diagram.dataset.mermaidState;
+		diagram.querySelector("[data-mermaid-svg]")?.remove();
+	}
 }

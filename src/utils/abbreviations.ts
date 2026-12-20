@@ -59,65 +59,97 @@ function open(abbr: HTMLElement): void {
 	}
 }
 
+let bindings = new AbortController();
 let listenersBound = false;
 
 function bindDocumentListeners(): void {
 	if (listenersBound) return;
 	listenersBound = true;
 
-	document.addEventListener("keydown", (event) => {
-		if (event.key !== "Escape") return;
-		document
-			.querySelectorAll<HTMLElement>(ABBREVIATION_SELECTOR)
-			.forEach(close);
-	});
+	document.addEventListener(
+		"keydown",
+		(event) => {
+			if (event.key !== "Escape") return;
+			document
+				.querySelectorAll<HTMLElement>(ABBREVIATION_SELECTOR)
+				.forEach(close);
+		},
+		{ signal: bindings.signal },
+	);
 
 	// Light dismiss when tapping/clicking outside any abbreviation and its popover.
-	document.addEventListener("pointerdown", (event) => {
-		const target = event.target;
-		if (!(target instanceof Element)) return;
-		if (target.closest(ABBREVIATION_SELECTOR)) return;
-		document
-			.querySelectorAll<HTMLElement>(ABBREVIATION_SELECTOR)
-			.forEach(close);
-	});
+	document.addEventListener(
+		"pointerdown",
+		(event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			if (target.closest(ABBREVIATION_SELECTOR)) return;
+			document
+				.querySelectorAll<HTMLElement>(ABBREVIATION_SELECTOR)
+				.forEach(close);
+		},
+		{ signal: bindings.signal },
+	);
 }
 
-const boundAbbreviations = new WeakSet<HTMLElement>();
+let boundAbbreviations = new WeakSet<HTMLElement>();
 
 function wire(abbr: HTMLElement): void {
 	if (boundAbbreviations.has(abbr)) return;
 	boundAbbreviations.add(abbr);
 
+	const { signal } = bindings;
 	let hoverTimer: ReturnType<typeof setTimeout> | null = null;
 	let touchDismissTimer: ReturnType<typeof setTimeout> | null = null;
 
-	abbr.addEventListener("mouseenter", () => {
-		if (hoverTimer) clearTimeout(hoverTimer);
-		hoverTimer = setTimeout(() => open(abbr), HOVER_DELAY_MS);
-	});
-	abbr.addEventListener("mouseleave", () => {
-		if (hoverTimer) clearTimeout(hoverTimer);
-		hoverTimer = null;
-		close(abbr);
-	});
-	abbr.addEventListener("focusin", () => {
-		if (hoverTimer) clearTimeout(hoverTimer);
-		open(abbr);
-	});
-	abbr.addEventListener("focusout", () => close(abbr));
-
-	abbr.addEventListener("pointerdown", (event) => {
-		if (event.pointerType !== "touch") return;
-		if (touchDismissTimer) clearTimeout(touchDismissTimer);
-		touchDismissTimer = null;
-		if (isOpen(abbr)) {
+	abbr.addEventListener(
+		"mouseenter",
+		() => {
+			if (hoverTimer) clearTimeout(hoverTimer);
+			hoverTimer = setTimeout(() => {
+				if (!signal.aborted) open(abbr);
+			}, HOVER_DELAY_MS);
+		},
+		{ signal: bindings.signal },
+	);
+	abbr.addEventListener(
+		"mouseleave",
+		() => {
+			if (hoverTimer) clearTimeout(hoverTimer);
+			hoverTimer = null;
 			close(abbr);
-			return;
-		}
-		open(abbr);
-		touchDismissTimer = setTimeout(() => close(abbr), TOUCH_DISMISS_MS);
+		},
+		{ signal: bindings.signal },
+	);
+	abbr.addEventListener(
+		"focusin",
+		() => {
+			if (hoverTimer) clearTimeout(hoverTimer);
+			open(abbr);
+		},
+		{ signal: bindings.signal },
+	);
+	abbr.addEventListener("focusout", () => close(abbr), {
+		signal: bindings.signal,
 	});
+
+	abbr.addEventListener(
+		"pointerdown",
+		(event) => {
+			if (event.pointerType !== "touch") return;
+			if (touchDismissTimer) clearTimeout(touchDismissTimer);
+			touchDismissTimer = null;
+			if (isOpen(abbr)) {
+				close(abbr);
+				return;
+			}
+			open(abbr);
+			touchDismissTimer = setTimeout(() => {
+				if (!signal.aborted) close(abbr);
+			}, TOUCH_DISMISS_MS);
+		},
+		{ signal: bindings.signal },
+	);
 }
 
 /**
@@ -129,4 +161,12 @@ export function initAbbreviations(container: ParentNode = document): void {
 	if (typeof document === "undefined") return;
 	bindDocumentListeners();
 	container.querySelectorAll<HTMLElement>(ABBREVIATION_SELECTOR).forEach(wire);
+}
+
+export function dispose() {
+	bindings.abort();
+	bindings = new AbortController();
+	listenersBound = false;
+	boundAbbreviations = new WeakSet();
+	document.querySelectorAll<HTMLElement>(ABBREVIATION_SELECTOR).forEach(close);
 }

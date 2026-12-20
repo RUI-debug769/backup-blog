@@ -1,13 +1,17 @@
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 
-const observed = new WeakSet<HTMLElement>();
+let observed = new WeakSet<HTMLElement>();
+const scrollbars = new WeakMap<HTMLElement, { destroy(): void }>();
 
 async function enhanceKaTeXDisplay(element: HTMLElement): Promise<void> {
 	if (!element.parentNode || element.dataset.scrollbarInitialized === "true") {
 		return;
 	}
 
+	const generation = observed;
+	const { OverlayScrollbars } = await import("overlayscrollbars");
+	if (!element.isConnected || generation !== observed) return;
 	const existingContainer = element.parentElement?.classList.contains(
 		"katex-display-container",
 	)
@@ -21,8 +25,7 @@ async function enhanceKaTeXDisplay(element: HTMLElement): Promise<void> {
 	}
 	container.setAttribute("aria-label", i18n(I18nKey.formulaScrollable));
 
-	const { OverlayScrollbars } = await import("overlayscrollbars");
-	OverlayScrollbars(container, {
+	const scrollbar = OverlayScrollbars(container, {
 		scrollbars: {
 			theme: "scrollbar-base scrollbar-auto",
 			autoHide: "leave",
@@ -30,6 +33,7 @@ async function enhanceKaTeXDisplay(element: HTMLElement): Promise<void> {
 			autoHideSuspend: false,
 		},
 	});
+	scrollbars.set(element, scrollbar);
 	element.dataset.scrollbarInitialized = "true";
 }
 
@@ -39,7 +43,11 @@ const observer =
 		: new IntersectionObserver(
 				(entries, currentObserver) => {
 					for (const entry of entries) {
-						if (!entry.isIntersecting) continue;
+						if (
+							!observed.has(entry.target as HTMLElement) ||
+							!entry.isIntersecting
+						)
+							continue;
 						void enhanceKaTeXDisplay(entry.target as HTMLElement);
 						currentObserver.unobserve(entry.target);
 					}
@@ -58,5 +66,17 @@ export function initKaTeXScrollbars(root: ParentNode = document): void {
 		observed.add(element);
 		if (observer) observer.observe(element);
 		else void enhanceKaTeXDisplay(element);
+	}
+}
+
+export function dispose() {
+	observer?.disconnect();
+	observed = new WeakSet();
+	for (const element of document.querySelectorAll<HTMLElement>(
+		".katex-display",
+	)) {
+		scrollbars.get(element)?.destroy();
+		scrollbars.delete(element);
+		delete element.dataset.scrollbarInitialized;
 	}
 }

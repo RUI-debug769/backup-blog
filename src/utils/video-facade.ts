@@ -1,5 +1,20 @@
 import { readerModuleEnabled } from "./studio-runtime";
 
+const pending = new Map<HTMLElement, () => void>();
+function cancelPending() {
+	for (const [facade, cancel] of pending) {
+		cancel();
+		delete facade.dataset.videoPreloadBound;
+	}
+	pending.clear();
+}
+if (typeof document !== "undefined") {
+	document.addEventListener("reader-modules:change", () => {
+		if (!readerModuleEnabled("markdown.video-preload")) cancelPending();
+	});
+	document.addEventListener("swup:content:replace", cancelPending);
+}
+
 type VideoFacade = HTMLElement & { dataset: DOMStringMap };
 
 export function bindVideoFacadePreload(
@@ -18,7 +33,10 @@ export function bindVideoFacadePreload(
 		if (facade.dataset.videoPreloadBound === "true") continue;
 		facade.dataset.videoPreloadBound = "true";
 
+		let cancel: () => void;
 		const prepare = () => {
+			if (pending.get(facade) !== cancel) return;
+			pending.delete(facade);
 			if (
 				!facade.isConnected ||
 				!readerModuleEnabled("markdown.video-preload")
@@ -37,6 +55,7 @@ export function bindVideoFacadePreload(
 				},
 				{ rootMargin: "240px 0px" },
 			);
+			cancel = () => observer.disconnect();
 			observer.observe(facade);
 		} else {
 			const idleWindow = window as Window & {
@@ -46,10 +65,15 @@ export function bindVideoFacadePreload(
 				) => number;
 			};
 			if (idleWindow.requestIdleCallback) {
-				idleWindow.requestIdleCallback(prepare, { timeout: 1500 });
+				const handle = idleWindow.requestIdleCallback(prepare, {
+					timeout: 1500,
+				});
+				cancel = () => window.cancelIdleCallback?.(handle);
 			} else {
-				setTimeout(prepare, 0);
+				const handle = setTimeout(prepare, 0);
+				cancel = () => clearTimeout(handle);
 			}
 		}
+		pending.set(facade, cancel);
 	}
 }

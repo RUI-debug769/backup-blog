@@ -154,6 +154,8 @@ html.motion-reduced *::after {
 }
 
 /* Reader visibility follows the document state even when a Svelte island hydrates or Swup replaces its container. */
+html[data-reader-disabled~="markdown.audio"] [data-audio-reader-toggle],
+html[data-reader-disabled~="markdown.copy"] .expressive-code .copy-btn,
 html[data-reader-disabled~="reader.share"] [data-reader-module="reader.share"],
 html[data-reader-disabled~="reader.discovery"] [data-reader-module="reader.discovery"],
 html[data-reader-disabled~="reader.categoryBar"] [data-reader-module="reader.categoryBar"] {
