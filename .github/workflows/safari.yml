@@ -6,6 +6,10 @@ on:
       - ".github/workflows/safari.yml"
       - "scripts/safari-reader.py"
       - "src/utils/wiki-graph-runtime.ts"
+      - "src/layouts/RoomLayout.astro"
+      - "src/components/Intro.astro"
+      - "src/components/organisms/QuineRoom.astro"
+      - "scripts/reader-assets.mjs"
 permissions:
   contents: read
 jobs:

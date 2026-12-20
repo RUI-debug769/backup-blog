@@ -262,8 +262,7 @@ const optimized = "/assets/room/optimized";
 				if (this.dataset.render === "still") launch();
 				else showStill();
 			}, { signal: lifetime.signal });
-			const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-			if (connection?.saveData) showStill();
+			if (document.documentElement.classList.contains("room-light")) showStill();
 			else launch();
 		}
 

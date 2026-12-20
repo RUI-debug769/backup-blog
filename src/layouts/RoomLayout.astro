@@ -62,7 +62,13 @@ const umami = resolveUmamiOptions(umamiConfig);
 				const intro = (explicit || direct) && animate;
 				if (explicit) history.replaceState(history.state, "", location.pathname + location.search);
 				if (intro) root.classList.add("intro-on");
-				if (navigator.connection?.saveData) return;
+				// Decide once so a changing connection estimate cannot start a second
+				// download path during the intro. Safari may only expose navigation timing.
+				const network = navigator.connection;
+				const slow = ["slow-2g", "2g", "3g"].includes(network?.effectiveType) ||
+					(network?.downlink > 0 && network.downlink <= 1.5) || network?.rtt >= 400 ||
+					(!network && navigation?.requestStart > 0 && navigation.responseStart - navigation.requestStart >= 450);
+				root.classList.toggle("room-light", Boolean(network?.saveData || slow));
 				const sceneUrl = document.currentScript?.dataset.roomModule;
 				const roomWork = new AbortController();
 				const preloads = [];
@@ -76,6 +82,8 @@ const umami = resolveUmamiOptions(umamiConfig);
 				window.addEventListener("pageshow", (event) => {
 					if (event.persisted && root.dataset.roomLeaving) location.reload();
 				});
+
+				if (root.classList.contains("room-light")) return;
 
 				function preloadScene() {
 					if (!sceneUrl || roomWork.signal.aborted) return;

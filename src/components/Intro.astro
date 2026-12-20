@@ -18,12 +18,13 @@ import { url } from "@utils/url-utils";
 
   <picture class="sr-manga" aria-hidden="true">
     <source media="(max-aspect-ratio: 4/5)" data-srcset={url("/assets/room/intro-manga-ink-mobile.webp")} />
-    <img data-intro-image data-src={url("/assets/room/intro-manga-ink.webp")} alt="" width="1440" height="901" />
+    <img fetchpriority="high" data-intro-image data-src={url("/assets/room/intro-manga-ink.webp")} alt="" width="1440" height="901" />
   </picture>
 </div>
 
 <style>
   .intro-enter { position: absolute; right: 1rem; top: 1rem; z-index: 5; color: var(--sr-text); background: var(--sr-bg); padding: .75rem 1rem; }
+  :global(html[data-room-leaving]) .intro-enter, .intro-enter:active { opacity: .65; text-decoration: underline; }
   /* 根遮罩：双主题变量（默认深夜暗色；html 无 .dark 即浅色主题时覆盖为纸白） */
   .intro {
     --sr-bg: #07080d;
@@ -248,8 +249,9 @@ import { url } from "@utils/url-utils";
 
     const source = intro.querySelector(".sr-manga source");
     const artwork = intro.querySelector("[data-intro-image]");
-    source.srcset = source.dataset.srcset;
-    artwork.src = artwork.dataset.src;
+    const light = rootEl.classList.contains("room-light");
+    source.srcset = (light && source.dataset.compact) || source.dataset.srcset;
+    artwork.src = (light && artwork.dataset.compact) || artwork.dataset.src;
     const inkReady = artwork.decode().then(() => true, () => false);
 
     const room = getRoom();
@@ -297,6 +299,7 @@ import { url } from "@utils/url-utils";
   window.addEventListener("pageshow", (event) => {
     if (event.persisted && rootEl.classList.contains("intro-on")) finish();
   });
-  requestAnimationFrame(() => play().catch(() => finish()));
+  document.addEventListener("room:leave", () => { runId++; }, { once: true });
+  requestAnimationFrame(() => { if (!rootEl.dataset.roomLeaving) play().catch(() => finish()); });
 })();
 </script>
