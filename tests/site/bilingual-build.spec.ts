@@ -683,3 +683,23 @@ test.describe("mobile tag identity", () => {
 		});
 	}
 });
+
+test("desktop decoration waits for load and uses sized images in both editions", async ({page}) => {
+	await page.emulateMedia({reducedMotion:"no-preference"});
+	for (const lang of ["", "/en"]) {
+		let release!: () => void;
+		const pending = new Promise<void>(resolve => { release = resolve; });
+		const delayed = /\/assets\/chars\/ai\.[a-f0-9]+\.webp$/;
+		await page.route(delayed, async route => { await pending; await route.continue(); });
+		const pixi = page.waitForRequest("**/live2d/js/pixi.min.js");
+		const image = page.waitForRequest(delayed);
+		await page.goto(lang + "/wiki/", {waitUntil:"domcontentloaded"});
+		await image;
+		await expect(page.locator('img[src="/assets/chars/murdo.webp"]').first()).toHaveAttribute("srcset", /256w, .*512w/);
+		expect(await page.evaluate(() => document.readyState)).toBe("interactive");
+		expect(await page.locator('script[src*="live2d/js"]').count()).toBe(0);
+		release();
+		await pixi;
+		await page.unroute(delayed);
+	}
+});

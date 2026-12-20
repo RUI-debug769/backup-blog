@@ -1,0 +1,67 @@
+"""Read-only smoke test on the public site using Apple's SafariDriver."""
+from urllib.parse import urlparse
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+
+
+def verify(driver, prefix):
+    base = "https://murdok.me" + prefix
+    wait = WebDriverWait(driver, 45, poll_frequency=0.2)
+    js = driver.execute_script
+
+    def visible(selector):
+        return wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, selector)))
+
+    driver.get(base + "/room/#intro")
+    visible(".intro-enter")
+    wait.until(EC.invisibility_of_element_located((By.ID, "intro")))
+    visible("quine-room")
+    print(prefix, "intro complete", flush=True)
+    driver.get(base + "/room/?check=skip#intro")
+    visible(".intro-enter").click()
+    visible("#post-list")
+    article = visible("#featured-posts a")
+    path = urlparse(article.get_attribute("href")).path
+    assert path.startswith(prefix + "/posts/"), path
+    article.click()
+    wait.until(lambda d: urlparse(d.current_url).path == path)
+    visible("#copy-post-link")
+    print(prefix, path, flush=True)
+
+    driver.get(base + "/wiki/")
+    visible(".wiki-graph-link").click()
+    wait.until(lambda _: js("""
+        const c = document.querySelector('#wiki-graph');
+        return !!(c?.width && c.height && c.getContext('2d')
+          .getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v));
+    """))
+    print(prefix, "graph", js("""
+        const data = JSON.parse(document.querySelector('#wiki-data').textContent);
+        return [data.nodes.length, data.edges.length, data.broken];
+    """), flush=True)
+
+    driver.get(base + "/books/")
+    field = visible("#books-search")
+    cards = js("return Array.from(document.querySelectorAll('.book-card'), e=>e.dataset.search)")
+    terms = [word for card in cards for word in card.split() if word.isascii() and word.isalnum() and len(word)>1]
+    counts = {word: sum(word in card for card in cards) for word in terms}
+    one = next(word for word in terms if counts[word] == 1)
+    many = next(word for word in terms if 1 < counts[word] < len(cards))
+    for query in ["missingqa39281", one, many]:
+        field.send_keys(Keys.COMMAND, "a", Keys.NULL, query)
+        n = counts.get(query, 0)
+        label = f"匹配 {n} 本" if not prefix else f"{n} " + ("match" if n == 1 else "matches")
+        wait.until(lambda d: d.find_element(By.ID, "books-matches").text.strip() == label)
+        print(prefix, label, flush=True)
+
+
+if __name__ == "__main__":
+    options = webdriver.SafariOptions()
+    options.page_load_strategy = "eager"
+    with webdriver.Safari(options=options) as browser:
+        print(browser.capabilities["browserName"], browser.capabilities["browserVersion"], flush=True)
+        for language in ("", "/en"):
+            verify(browser, language)

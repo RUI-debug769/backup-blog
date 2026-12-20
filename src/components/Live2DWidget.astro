@@ -47,6 +47,7 @@
 		const loadScript = (src: string) =>
 			new Promise((resolve, reject) => {
 				const s = document.createElement("script");
+				s.fetchPriority = "low";
 				s.src = src;
 				s.onload = resolve;
 				s.onerror = reject;
@@ -204,8 +205,26 @@
 			}
 		}
 
-		// 懒加载：首屏空闲后再初始化
-		const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));
-		idle(() => init());
+		// Idle callbacks can run while navigation, fonts and the intro are waiting on I/O.
+		let started = false;
+		function schedule() {
+			if (started || document.hidden || document.readyState !== "complete") return;
+			if (document.documentElement.classList.contains("intro-on")) {
+				window.setTimeout(schedule, 500);
+				return;
+			}
+			const start = () => {
+				if (started || document.hidden) return;
+				started = true;
+				document.removeEventListener("visibilitychange", schedule);
+				window.removeEventListener("pageshow", schedule);
+				void init();
+			};
+			if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 3000 });
+			else window.setTimeout(start, 1500);
+		}
+		document.addEventListener("visibilitychange", schedule);
+		window.addEventListener("pageshow", schedule);
+		schedule();
 	})();
 </script>
