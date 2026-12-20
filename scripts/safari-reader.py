@@ -48,17 +48,42 @@ def verify(driver, prefix):
     js("arguments[0].scrollIntoView({block:'center', behavior:'instant'})", canvas)
     wait.until(lambda _: js("return document.readyState !== 'loading' && !!document.querySelector('#wiki-data')"))
 
+    wait.until(lambda _: js("return document.readyState === 'complete'"))
+    print("graph details", js("""
+       const c=document.querySelector('#wiki-graph');
+       let ink;
+       try {
+         const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+         ink=data.some((v,i)=>i%4===3 && v);
+       } catch(e) {ink=e.message}
+       return [c.width,c.height,c.clientWidth,c.clientHeight,ink,
+          document.querySelector('#swup-container')?.dataset.currentPage,
+          document.querySelectorAll('#swup-container canvas').length,
+          !!window.swup, document.querySelector('#wiki-data')?.textContent.length];
+    """), flush=True)
+
     def painted(_):
         # Inspect the rendered element without requiring canvas pixel readback
         # from Safari's private automation window.
         pixels = Image.open(BytesIO(canvas.screenshot_as_png)).convert("RGB")
+        if not getattr(painted, "reported", False):
+            print("Canvas screen", pixels.size, pixels.getextrema(), flush=True)
+            painted.reported = True
         colors = pixels.getcolors(maxcolors=pixels.width * pixels.height)
         return sum(count for count, (r,g,b) in colors
                    if (115 < r < 165 and 130 < g < 185 and b > 225)
                    or (55 < r < 115 and 180 < g < 235 and 170 < b < 225)) > 150
 
     print("Canvas", js("return [arguments[0].width,arguments[0].height,document.visibilityState]", canvas), flush=True)
-    wait.until(painted)
+    def ink(_):
+        return js("""
+           const c=document.querySelector('#wiki-graph');
+           if(c.width<=300)return false;
+           try {
+             return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v)
+           }catch(e){return false}
+        """) or painted(None)
+    wait.until(ink)
     print(prefix, "graph", js("""
         const data = JSON.parse(document.querySelector('#wiki-data').textContent);
         return [data.nodes.length, data.edges.length, data.broken];
@@ -90,5 +115,6 @@ if __name__ == "__main__":
             try:
                 verify(browser, language)
             except Exception:
+                print(browser.execute_script("return [document.querySelector('#wiki-graph')?.width,document.querySelector('#wiki-graph')?.height]"),flush=True)
                 print(browser.execute_script("return [location.href,document.readyState,document.title,document.body?.innerText.slice(0,250)]"), flush=True)
                 raise
