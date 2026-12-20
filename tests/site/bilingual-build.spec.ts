@@ -723,3 +723,26 @@ test("graph remains interactive if Safari cannot read its canvas", async ({page}
 	await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
 	await expect(page.locator("#graph-tip")).toBeVisible();
 });
+
+for (const prefix of ["", "/en"]) {
+	test(`slow connection prioritizes the comic and keeps 3D opt-in at ${prefix}/room/`, async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await page.addInitScript(() => {
+			Object.defineProperty(navigator, "connection", { value: { effectiveType: "3g" } });
+		});
+		const urls: string[] = [];
+		page.on("request", request => urls.push(request.url()));
+		await page.goto(`${prefix}/room/#intro`, { waitUntil: "commit" });
+		await expect(page.locator(".intro-enter")).toBeVisible();
+		await expect(page.locator("quine-room")).toHaveAttribute("data-render", "still");
+		await expect(page.locator(".scene-manga img")).toBeVisible({ timeout: 12_000 });
+		expect(urls.filter(url => url.includes("intro-manga"))).toEqual([
+			expect.stringMatching(/\/compact-[\da-f]+-intro-manga-ink\.webp$/),
+		]);
+		expect(urls.filter(url => /room-scene\.|\.glb$|first-frame-|\/room\.[\w-]+\.css/.test(url))).toEqual([]);
+		await expect(page.locator("#intro")).toBeHidden();
+		const scene = page.waitForRequest(/\/room-scene\./);
+		await page.locator("[data-room-quality]").click();
+		await scene;
+	});
+}

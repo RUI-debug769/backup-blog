@@ -12,7 +12,36 @@ const images = [
 	["figure-cut-ink", [96, 192, 288], "84px"],
 ];
 
+// The standalone room has one small stylesheet. Keep the native reading
+// link and terminal paint independent of another network round trip.
+async function roomAssets(dist, locale, compact) {
+	const filename = path.join(dist, locale, "room/index.html");
+	let html = await readFile(filename, "utf8");
+	const style = html.match(/<link rel="stylesheet" href="(\/(?:en\/)?_astro\/room\.[\w-]+\.css)">/);
+	if (style) {
+		const css = await readFile(path.join(dist, style[1]), "utf8");
+		html = html.replace(style[0], () => `<style>${css}</style>`);
+	}
+	for (const { suffix, name, url } of compact) {
+		const src = `data-${suffix ? "srcset" : "src"}="/${locale}assets/room/${name}"`;
+		html = html.replace(src, `${src} data-compact="${url}"`);
+	}
+	await writeFile(filename, html);
+}
+
 export async function readerAssets(dist) {
+	const compact = [];
+	for (const [suffix, width] of [["", 896], ["-mobile", 480]]) {
+		const name = `intro-manga-ink${suffix}.webp`;
+		const input = path.join(dist, "assets/room", name);
+		const bytes = await sharp(input).resize(width).webp({ quality: 73 }).toBuffer();
+		const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 16);
+		const url = `/assets/room/compact-${hash}-${name}`;
+		await writeFile(path.join(dist, url), bytes);
+		compact.push({ suffix, name, url });
+	}
+	await roomAssets(dist, "", compact);
+	await roomAssets(dist, "en/", compact);
 	const variants = new Map();
 	const applyFonts = await readerFonts(dist);
 	for (const [name, widths, sizes] of images) {

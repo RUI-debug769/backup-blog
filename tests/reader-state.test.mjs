@@ -79,11 +79,14 @@ test("entry model: both editions, every playback gate, no redirect loop, query a
 										addEventListener(type, callback) { if (type === "DOMContentLoaded") onParsed = callback; },
 										documentElement: {
 											classList: {
-												toggle() {},
+												toggle(name, enabled) { if (enabled) classes.add(name); },
+											contains: (name) => classes.has(name),
 												add: (value) => classes.add(value),
 											},
 										},
 									},
+									window: { addEventListener() {} },
+									AbortController,
 									navigator: { connection: { saveData: true } },
 									matchMedia: (name) => ({
 										matches: name.includes("reduced-motion") && system,
@@ -291,7 +294,7 @@ test("opening automaton: no stale timer reopens a scene after Escape or bfcache 
 			querySelector: () => artwork,
 		};
 		const document = Object.assign(new EventTarget(), {
-			documentElement: { classList: track(root) },
+			documentElement: { dataset: {}, classList: track(root) },
 			getElementById: (id) =>
 				id === "intro" ? intro : id === "swup-container" ? room : node(),
 			createElement: node,
