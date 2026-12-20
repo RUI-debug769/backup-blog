@@ -3,26 +3,40 @@ import manifest from "../user/studio-runtime.json";
 export interface ReaderSettings {
 	version: number;
 	disabled: string[];
+	enabled?: string[];
 }
 
 const known = new Set(manifest.modules.map(({ id }) => id));
 const cacheKey = "murdo-reader-settings-v1";
+let enabled = new Set<string>();
 let disabled = new Set<string>();
 let initialized = false;
 let observedVersion = -1;
 
 export function parseReaderSettings(value: unknown): ReaderSettings | null {
 	if (!value || typeof value !== "object") return null;
-	const { version, disabled } = value as ReaderSettings;
+	const { version, disabled, enabled = [] } = value as ReaderSettings;
 	if (
 		!Number.isSafeInteger(version) ||
 		version < 0 ||
 		!Array.isArray(disabled) ||
+		!Array.isArray(enabled) ||
+		enabled.some(
+			(id) =>
+				typeof id !== "string" ||
+				!id.startsWith("nav.") ||
+				disabled.includes(id),
+		) ||
+		new Set(enabled).size !== enabled.length ||
 		disabled.some((id) => typeof id !== "string" || id.length > 100) ||
 		new Set(disabled).size !== disabled.length
 	)
 		return null;
-	return { version, disabled: disabled.filter((id) => known.has(id)) };
+	return {
+		version,
+		enabled: enabled.filter((id) => known.has(id)),
+		disabled: disabled.filter((id) => known.has(id)),
+	};
 }
 
 export function readerModuleEnabled(id: string): boolean {
@@ -51,16 +65,22 @@ function applyVisibility() {
 		"[data-nav-key], [data-drawer-key]",
 	)) {
 		const key = link.dataset.navKey ?? link.dataset.drawerKey;
-		setVisible(link, !key || readerModuleEnabled(`nav.${key}`));
+		const id = `nav.${key}`;
+		const visible =
+			!key ||
+			(readerModuleEnabled(id) &&
+				(!link.hasAttribute("data-nav-default-off") || enabled.has(id)));
+		link.toggleAttribute("data-nav-enabled", visible);
+		setVisible(link, visible);
 	}
 	for (const group of document.querySelectorAll<HTMLElement>(
 		"[data-nav-group], .site-drawer__group",
 	)) {
 		const links = [...group.querySelectorAll<HTMLElement>("a")];
-		setVisible(
-			group,
-			!links.length || links.some((link) => !link.dataset.runtimeHidden),
-		);
+		const visible =
+			!links.length || links.some((link) => !link.dataset.runtimeHidden);
+		group.toggleAttribute("data-nav-enabled", visible);
+		setVisible(group, visible);
 	}
 
 	for (const node of document.querySelectorAll<HTMLElement>(
@@ -77,13 +97,29 @@ function applyVisibility() {
 
 export function applyReaderSettings(settings: ReaderSettings): void {
 	if (settings.version < observedVersion) return;
+	const initial = observedVersion < 0;
 	observedVersion = settings.version;
+	const previousEnabled = enabled;
+	enabled = new Set(settings.enabled ?? []);
 	const next = new Set(settings.disabled);
 	const changed = new Set(
 		[...disabled, ...next].filter((id) => disabled.has(id) !== next.has(id)),
 	);
 	disabled = next;
 	applyVisibility();
+	const page = document.getElementById("swup-container")?.dataset.currentPage;
+	const optional = manifest.modules.find(
+		(item) => item.fallback && item.id === `nav.${page}`,
+	);
+	if (
+		optional &&
+		!initial &&
+		(disabled.has(optional.id) ||
+			(previousEnabled.has(optional.id) && !enabled.has(optional.id))) &&
+		location.pathname.endsWith(`/${page}/`)
+	) {
+		location.replace(new URL(`../${optional.fallback}/`, location.href));
+	}
 	if (changed.size)
 		document.dispatchEvent(
 			new CustomEvent("reader-modules:change", { detail: changed }),

@@ -9,7 +9,7 @@ import { url } from "@utils/url-utils";
 import { gamesConfig } from "@/config/gamesConfig";
 import { resolveGamesData } from "@/utils/feature-data";
 
-if (!gamesConfig.enable) {
+if (!gamesConfig.enable && process.env.STUDIO_LIVE_PAGES !== "true") {
 	return Astro.redirect(url("/anime/"));
 }
 

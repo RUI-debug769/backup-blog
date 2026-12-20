@@ -8,7 +8,7 @@ import { url } from "@utils/url-utils";
 import { skillsConfig } from "@/config/skillsConfig";
 import { resolveSkillsData } from "@/utils/feature-data";
 
-if (!skillsConfig.enable) {
+if (!skillsConfig.enable && process.env.STUDIO_LIVE_PAGES !== "true") {
 	return Astro.redirect(url("/projects/"));
 }
 

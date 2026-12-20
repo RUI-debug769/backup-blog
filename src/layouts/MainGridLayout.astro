@@ -24,6 +24,7 @@ import { contextMenuConfig } from "@/config";
 import { siteConfig } from "@/config/siteConfig";
 import type { SidebarPage } from "@/types/sidebarConfig";
 import Layout from "./Layout.astro";
+import readerManifest from "../user/studio-runtime.json";
 
 interface Props {
 	title?: string;
@@ -119,6 +120,7 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
                     id="swup-container" tabindex="-1"
                     data-current-post-category={postCategory || ""}
                     data-current-page={page}
+                    data-pagefind-ignore={process.env.STUDIO_LIVE_PAGES === "true" && readerManifest.modules.some(item => item.fallback && item.id === `nav.${page}`) ? "all" : undefined}
                     data-translation-key={translationKey}
                     data-has-comments={hasComments ? "true" : "false"}
                     data-banner-title={title || ""}

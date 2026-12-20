@@ -153,3 +153,52 @@ test("Markdown tools detach and return on the same article without duplicate han
 	}
 	await expect(toggle).toHaveCount(1);
 });
+
+test("dormant navigation entries can be enabled and restored without a reload", async ({
+	page,
+}) => {
+	test.skip(
+		process.env.STUDIO_LIVE_PAGES !== "true",
+		"Uses the ECS navigation layout",
+	);
+	await page.goto("/wiki/", { waitUntil: "domcontentloaded" });
+	const keys = [
+		"compass",
+		"skills",
+		"devices",
+		"timeline",
+		"games",
+		"categories",
+		"tags",
+		"series",
+		"github",
+	];
+	const links = page.locator(
+		"[data-nav-key][data-nav-default-off], [data-drawer-key][data-nav-default-off]",
+	);
+	await expect(links).toHaveCount(keys.length * 2);
+	const update = async (version: number, enabled: string[]) =>
+		page.evaluate(
+			async ({ version, enabled }) => {
+				const path = "/src/utils/studio-runtime.ts";
+				const { applyReaderSettings } = await import(path);
+				applyReaderSettings({ version, enabled, disabled: [] });
+			},
+			{ version, enabled },
+		);
+	await update(
+		1,
+		keys.map((key) => "nav." + key),
+	);
+	await expect(
+		page.locator(
+			"[data-nav-default-off][data-nav-enabled]:is([data-nav-key],[data-drawer-key])",
+		),
+	).toHaveCount(keys.length * 2);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.locator("#nav-drawer-switch").click();
+	await expect(page.locator('[data-drawer-key="skills"]')).toBeVisible();
+	await update(2, []);
+	await expect(page.locator('[data-drawer-key="skills"]')).toBeHidden();
+	await expect(page.locator('[data-drawer-key="projects"]')).toBeVisible();
+});

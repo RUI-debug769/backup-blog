@@ -5873,27 +5873,32 @@
     {
       "id": "nav.compass",
       "group": "导航",
-      "label": "探索"
+      "label": "探索",
+      "fallback": "wiki"
     },
     {
       "id": "nav.skills",
       "group": "导航",
-      "label": "技能"
+      "label": "技能",
+      "fallback": "projects"
     },
     {
       "id": "nav.devices",
       "group": "导航",
-      "label": "设备"
+      "label": "设备",
+      "fallback": "projects"
     },
     {
       "id": "nav.games",
       "group": "导航",
-      "label": "游戏"
+      "label": "游戏",
+      "fallback": "anime"
     },
     {
       "id": "nav.timeline",
       "group": "导航",
-      "label": "时间线"
+      "label": "时间线",
+      "fallback": "moments"
     },
     {
       "id": "nav.categories",
@@ -6253,7 +6258,7 @@
     "src/config/llmsConfig.ts": "6bbf5c267a3d53edef013c2beea7e025653ecdcd",
     "src/config/momentsConfig.ts": "bfcf4fc9ddf0326709d6c9e95847368a97f26971",
     "src/config/musicConfig.ts": "3851e634895ba28c5b20e342a2b5f11d766d7036",
-    "src/config/navBarConfig.ts": "d9b6dc1a01c4f58bab7e74ed3baffd5274d0d06c",
+    "src/config/navBarConfig.ts": "259af1e2410f994c7d7abdcef7db88a1adfcbd38",
     "src/config/permalinkConfig.ts": "d00b555c78b4e80cfe147c1913b8f49ab5cfcef4",
     "src/config/postListConfig.ts": "4fc3223a148920d647c6af351669ac6d97e4b04e",
     "src/config/profileConfig.ts": "95a7f7375c98d9c591b1369132debd06ed0fae2c",
@@ -6277,7 +6282,7 @@
     "src/data/timeline.ts": "80975b88038e07bf2896b3b8a47014727739b800",
     "src/plugins/markdown/manifest.json": "8e92e4a595980cf5fd6b145ea00a4369dc505f29",
     "src/user/studio-navigation.json": "2401361c6b945f232c881ccfe6eb788f055c9bc2",
-    "src/user/studio-runtime.json": "32c26c81d6f48a228534c24cf729ff5351ee3421"
+    "src/user/studio-runtime.json": "33ba46bae40da4e95b8bd2cf60bae69d432c1a21"
   },
   "introspectionErrors": []
 }

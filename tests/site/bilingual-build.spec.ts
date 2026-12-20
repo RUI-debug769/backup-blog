@@ -208,7 +208,7 @@ for (const base of ["", "/en"]) {
 		const drawer = page.locator(".site-drawer__panel");
 		await expect(drawer.locator("button,a").first()).toBeFocused();
 		await page.keyboard.press("Shift+Tab");
-		await expect(drawer.locator("button,a").last()).toBeFocused();
+		await expect(drawer.locator("button:visible,a:visible").last()).toBeFocused();
 		await page.keyboard.press("Escape");
 		await expect(trigger).toBeFocused();
 		await trigger.click();
