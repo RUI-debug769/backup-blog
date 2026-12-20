@@ -1,0 +1,45 @@
+name: Native Safari reader checks
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/safari.yml"
+      - "scripts/safari-reader.py"
+      - "src/utils/wiki-graph-runtime.ts"
+permissions:
+  contents: read
+jobs:
+  reader:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda
+        if: github.event_name == 'pull_request'
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'pull_request'
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build the candidate for pre-deployment Safari checks
+        if: github.event_name == 'pull_request'
+        env:
+          STUDIO_LIVE_PAGES: "true"
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:bilingual
+      - name: Exercise both language editions in native Safari
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            export READER_ORIGIN=http://127.0.0.1:4321
+            ASTRO_PREVIEW_BACKGROUND=false pnpm astro preview --host 127.0.0.1 --port 4321 &
+            trap 'kill $!' EXIT
+            curl -fsS --retry 12 --retry-connrefused "$READER_ORIGIN/wiki/" -o /dev/null
+          fi
+          defaults write com.apple.universalaccess reduceMotion -bool false
+          sudo safaridriver --enable
+          python3 -m venv "$RUNNER_TEMP/safari"
+          "$RUNNER_TEMP/safari/bin/pip" install selenium==4.32.0 pillow
+          "$RUNNER_TEMP/safari/bin/python" scripts/safari-reader.py
