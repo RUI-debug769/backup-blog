@@ -18,5 +18,5 @@ jobs:
           defaults write com.apple.universalaccess reduceMotion -bool false
           sudo safaridriver --enable
           python3 -m venv "$RUNNER_TEMP/safari"
-          "$RUNNER_TEMP/safari/bin/pip" install selenium==4.32.0
+          "$RUNNER_TEMP/safari/bin/pip" install selenium==4.32.0 pillow
           "$RUNNER_TEMP/safari/bin/python" scripts/safari-reader.py

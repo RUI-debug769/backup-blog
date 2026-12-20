@@ -1,5 +1,7 @@
 """Read-only smoke test on the public site using Apple's SafariDriver."""
+from io import BytesIO
 from urllib.parse import urlparse
+from PIL import Image
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import JavascriptException, StaleElementReferenceException
@@ -42,12 +44,21 @@ def verify(driver, prefix):
 
     driver.get(base + "/wiki/")
     visible(".wiki-graph-link").click()
-    visible("#wiki-graph")
-    wait.until(lambda _: js("""
-        const c = document.querySelector('#wiki-graph');
-        return !!(c?.width && c.height && c.getContext('2d')
-          .getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v));
-    """))
+    canvas = visible("#wiki-graph")
+    js("arguments[0].scrollIntoView({block:'center', behavior:'instant'})", canvas)
+    wait.until(lambda _: js("return document.readyState !== 'loading' && !!document.querySelector('#wiki-data')"))
+
+    def painted(_):
+        # Inspect the rendered element without requiring canvas pixel readback
+        # from Safari's private automation window.
+        pixels = Image.open(BytesIO(canvas.screenshot_as_png)).convert("RGB")
+        colors = pixels.getcolors(maxcolors=pixels.width * pixels.height)
+        return sum(count for count, (r,g,b) in colors
+                   if (115 < r < 165 and 130 < g < 185 and b > 225)
+                   or (55 < r < 115 and 180 < g < 235 and 170 < b < 225)) > 150
+
+    print("Canvas", js("return [arguments[0].width,arguments[0].height,document.visibilityState]", canvas), flush=True)
+    wait.until(painted)
     print(prefix, "graph", js("""
         const data = JSON.parse(document.querySelector('#wiki-data').textContent);
         return [data.nodes.length, data.edges.length, data.broken];

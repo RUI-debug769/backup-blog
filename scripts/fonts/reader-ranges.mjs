@@ -46,7 +46,7 @@ export async function readerFonts(dist) {
 	// Display settings and live search labels are hydrated after the HTML.
 	const labels = await readFile(new URL("../../src/i18n/languages/zh_CN.ts", import.meta.url), "utf8");
 	texts[0] += labels.split("\n").filter(line =>
-		/\[Key\.(reduceMotion|wallpaperMode|texture|layout|resultCount)/.test(line)).join("");
+		/\[Key\.(reduceMotion|wallpaperMode|texture|layout|resultCount|search|lightMode|darkMode|systemMode)/.test(line)).join("");
 	const pieces = [];
 	for (const chars of partition(charset, texts)) {
 		const bytes = await subsetFont(source, chars, { targetFormat: "woff2" });
