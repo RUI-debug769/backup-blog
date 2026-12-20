@@ -746,3 +746,25 @@ for (const prefix of ["", "/en"]) {
 		await scene;
 	});
 }
+
+for (const prefix of ["", "/en"]) {
+	test(`early skip paints the reading list with stylesheet requests blocked at ${prefix}/`, async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await page.addInitScript(() => {
+			Object.defineProperty(navigator, "connection", { value: { effectiveType: "4g" } });
+		});
+		const requested: string[] = [];
+		page.on("request", request => requested.push(request.url()));
+		await page.route("**/*.css", route => route.abort());
+		await page.goto(`${prefix}/room/#intro`, { waitUntil: "commit" });
+		await page.locator(".intro-enter").click({ noWaitAfter: true });
+		await expect(page.locator("#post-list")).toBeVisible();
+		await expect(page.locator("#main-grid")).toHaveCSS("display", "grid");
+		expect(await page.evaluate(() => location.pathname)).toBe(`${prefix}/`);
+		expect(await page.evaluate(() => document.querySelector("#post-list")!
+			.compareDocumentPosition(document.querySelector("#sidebar")!) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
+		expect(requested.filter(url => /\/room-scene\.|\.glb$/.test(url))).toEqual([]);
+		await expect(page.locator('head link[rel="stylesheet"][href*="/_astro/"]')).toHaveCount(0);
+	});
+}

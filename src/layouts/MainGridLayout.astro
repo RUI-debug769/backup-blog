@@ -23,8 +23,8 @@ import type { MarkdownHeading } from "astro";
 import { contextMenuConfig } from "@/config";
 import { siteConfig } from "@/config/siteConfig";
 import type { SidebarPage } from "@/types/sidebarConfig";
-import Layout from "./Layout.astro";
 import readerManifest from "../user/studio-runtime.json";
+import Layout from "./Layout.astro";
 
 interface Props {
 	title?: string;
@@ -107,11 +107,6 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
 		<div id="main-grid" class:list={["transition duration-[var(--m3e-duration-long)] w-full left-0 right-0 grid grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4", gridClasses]}>
-			<SideBar class={sidebarClasses} currentPage={page} headings={headings}></SideBar>
-			{isDualColumn(sidebarResponsive) && (
-				<SideBar id="sidebar-secondary" column="secondary" class={secondarySidebarClasses} currentPage={page} headings={headings}></SideBar>
-			)}
-
             <!-- 主内容列：分类导航栏静态渲染（位于 Swup 容器外），
                  页面切换时保持固定不重渲染；仅内容区随导航替换 -->
             <div id="main-content-column" class={mainContentClasses.replace("transition-swup-fade", "").trim()}>
@@ -149,6 +144,13 @@ const mainContentClasses = generateMainContentClasses(sidebarResponsive);
                     </div>
                 </main>
             </div>
+
+			<!-- Stream posts first, but paint both sidebars below main as before.
+			     Otherwise a sidebar intercepts clicks on fixed article dialogs. -->
+			<SideBar class={`order-first ${sidebarClasses}`} currentPage={page} headings={headings}></SideBar>
+			{isDualColumn(sidebarResponsive) && (
+				<SideBar id="sidebar-secondary" column="secondary" class={`order-first ${secondarySidebarClasses}`} currentPage={page} headings={headings}></SideBar>
+			)}
 
             <div class="footer col-span-2 onload-animation block lg:hidden">
                 <Footer></Footer>

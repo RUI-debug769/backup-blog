@@ -12,6 +12,19 @@ const images = [
 	["figure-cut-ink", [96, 192, 288], "84px"],
 ];
 
+// A cold #blog navigation should not need a second wave of connections
+// before it can paint. Keep the cascade in place and leave dependencies
+// with stylesheet-relative URLs, special attributes or imports external.
+async function inlineHomeStyles(dist, html) {
+	const links = html.matchAll(/<link rel="stylesheet" href="(\/(?:en\/)?_astro\/[\w.-]+\.css)">/g);
+	for (const [tag, href] of links) {
+		const css = await readFile(path.join(dist, href), "utf8");
+		if (/<\/style|@import|url\(\s*["']?(?!(?:data:|https?:|\/))[^"'\s]/i.test(css)) continue;
+		html = html.replace(tag, () => `<style data-home-css="${href}">${css}</style>`);
+	}
+	return html;
+}
+
 // The standalone room has one small stylesheet. Keep the native reading
 // link and terminal paint independent of another network round trip.
 async function roomAssets(dist, locale, compact) {
@@ -61,7 +74,9 @@ export async function readerAssets(dist) {
 	for (const relative of await readdir(dist, { recursive: true })) {
 		if (!relative.endsWith(".html")) continue;
 		const filename = path.join(dist, relative);
-		const html = await readFile(filename, "utf8");
+		const original = await readFile(filename, "utf8");
+		const home = relative === "index.html" || relative === path.join("en", "index.html");
+		const html = home ? await inlineHomeStyles(dist, original) : original;
 		const result = applyFonts(html).replace(/<img\b[^>]*>/g, tag => {
 			const source = tag.match(/\ssrc="([^"]+)"/)?.[1];
 			const variant = variants.get(source);
@@ -69,6 +84,6 @@ export async function readerAssets(dist) {
 			const sizes = /\ssizes=/.test(tag) ? "" : ` sizes="${variant.sizes}"`;
 			return tag.replace("<img ", `<img srcset="${variant.srcset}"${sizes} `);
 		});
-		if (result !== html) await writeFile(filename, result);
+		if (result !== original) await writeFile(filename, result);
 	}
 }
