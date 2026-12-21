@@ -108,7 +108,7 @@ const umami = resolveUmamiOptions(umamiConfig);
 				}
 
 				function preloadScene() {
-					if (!sceneUrl || roomWork.signal.aborted || root.classList.contains("room-preview-only")) return;
+					if (!sceneUrl || roomWork.signal.aborted || root.classList.contains("room-preview-only") || root.classList.contains("room-light")) return;
 					const preload = document.createElement("link");
 					preload.rel = "modulepreload";
 					preload.crossOrigin = "anonymous";
@@ -119,6 +119,7 @@ const umami = resolveUmamiOptions(umamiConfig);
 				}
 
 				function preloadModel() {
+					if (root.classList.contains("room-light")) return;
 					if (root.classList.contains("room-preview-only")) {
 						document.addEventListener("room:upgrade", preloadModel, { once: true, signal: roomWork.signal });
 						return;
