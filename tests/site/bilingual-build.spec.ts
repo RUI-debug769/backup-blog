@@ -768,3 +768,26 @@ for (const prefix of ["", "/en"]) {
 		await expect(page.locator('head link[rel="stylesheet"][href*="/_astro/"]')).toHaveCount(0);
 	});
 }
+
+test("a second tap cannot restart a pending skip, and a stalled navigation can be retried", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto("/en/room/#intro", { waitUntil: "commit" });
+	const link = page.locator(".intro-enter");
+	await expect(link).toBeVisible();
+	// Keep the old document alive just as a stalled response would. Observe
+	// the capture handler's decision before suppressing the actual navigation.
+	const tap = () => link.evaluate(anchor => {
+		let blocked = false;
+		anchor.addEventListener("click", event => {
+			blocked = event.defaultPrevented;
+			event.preventDefault();
+		}, { once: true });
+		anchor.click();
+		return blocked;
+	});
+	expect(await tap()).toBe(false);
+	await expect(link).toHaveAttribute("aria-busy", "true");
+	expect(await tap()).toBe(true);
+	await expect(link).not.toHaveAttribute("aria-busy", "true");
+	expect(await tap()).toBe(false);
+});

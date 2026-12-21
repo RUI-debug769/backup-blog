@@ -1,0 +1,22 @@
+# Include in the blog's HTTPS server. Directory requests reach index.html
+# through the index module. Leave every other route and content type alone.
+location ~ ^/(?:en/)?(?:room/)?index\.html$ {
+    # Conservative negotiation. Explicit weights (including br;q=0) fall
+    # back to the existing gzip/identity handler.
+    set $reader_variant $document_root;
+    if ($http_accept_encoding ~* "(^|,)\s*br\s*(,|$)") {
+        set $reader_variant $request_filename.br;
+    }
+    if (-f $reader_variant) {
+        rewrite ^ $uri.br last;
+    }
+}
+
+location ~ ^/(?:en/)?(?:room/)?index\.html\.br$ {
+    internal;
+    types { }
+    default_type text/html;
+    gzip off;
+    add_header Content-Encoding br;
+    add_header Vary Accept-Encoding;
+}

@@ -2,6 +2,7 @@ import { readerFonts } from "./fonts/reader-ranges.mjs";
 import { createHash } from "node:crypto";
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { brotliCompressSync, brotliDecompressSync, constants } from "node:zlib";
 import sharp from "sharp";
 
 // These originals live in public/ so Astro's asset pipeline cannot resize them.
@@ -85,5 +86,19 @@ export async function readerAssets(dist) {
 			return tag.replace("<img ", `<img srcset="${variant.srcset}"${sizes} `);
 		});
 		if (result !== original) await writeFile(filename, result);
+	}
+
+	// Compress only the four entry documents, after all HTML rewrites.
+	// Keep the originals available for gzip, identity and local previews.
+	for (const route of ["", "en", "room", "en/room"]) {
+		const file = path.join(dist, route, "index.html");
+		const html = await readFile(file);
+		const encoded = brotliCompressSync(html, {
+			params: { [constants.BROTLI_PARAM_MODE]: constants.BROTLI_MODE_TEXT },
+		});
+		if (encoded.length >= html.length || !brotliDecompressSync(encoded).equals(html)) {
+			throw new Error(`Invalid Brotli variant for ${file}`);
+		}
+		await writeFile(`${file}.br`, encoded);
 	}
 }
