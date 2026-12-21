@@ -73,7 +73,17 @@ const umami = resolveUmamiOptions(umamiConfig);
 				const roomWork = new AbortController();
 				const preloads = [];
 				document.addEventListener("click", (event) => {
-					if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !event.target.closest?.(".intro-enter,[data-room-exit]")) return;
+					if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+					// A second tap while the document is in flight restarts a native
+					// navigation. Allow a retry if it stalls or the user stops it.
+					const link = event.target.closest?.(".intro-enter,[data-room-exit]");
+					if (!link) return;
+					if (link.getAttribute("aria-busy") === "true") {
+						event.preventDefault();
+						return;
+					}
+					link.setAttribute("aria-busy", "true");
+					setTimeout(() => link.removeAttribute("aria-busy"), 3000);
 					root.dataset.roomLeaving = "true";
 					roomWork.abort();
 					for (const link of preloads) link.remove();
