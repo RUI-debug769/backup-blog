@@ -162,9 +162,34 @@ async function decodeScreens(bytes) {
 	};
 }
 
+// Reuse the preview context. CPU rasterization of the full desktop scene
+// can block input for seconds even when the network is fast.
+function usesSoftwareRendering(gl) {
+	try {
+		const info = gl.getExtension("WEBGL_debug_renderer_info");
+		return (
+			info &&
+			/swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(
+				gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+			)
+		);
+	} catch {
+		// Browsers may restrict renderer information.
+		return false;
+	}
+}
+
 async function showFirstFrame(root, canvas, seed) {
 	const gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
 	if (!gl) return;
+	if (
+		!seed.portrait &&
+		document.documentElement.classList.contains("room-preview-only") &&
+		usesSoftwareRendering(gl)
+	) {
+		document.documentElement.classList.add("room-light");
+		return;
+	}
 
 	// Compile the small program while the payload travels over the network.
 	const program = createProgram(gl);

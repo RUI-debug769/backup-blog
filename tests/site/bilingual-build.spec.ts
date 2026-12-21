@@ -747,6 +747,36 @@ for (const prefix of ["", "/en"]) {
 	});
 }
 
+test("desktop software rendering keeps the full intro and waits for an explicit 3D request", async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "connection", { value: { effectiveType: "4g", downlink: 10 } });
+		const original = HTMLCanvasElement.prototype.getContext;
+		Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+			value(this: HTMLCanvasElement, ...args: Parameters<typeof original>) {
+				if (this.hasAttribute("data-room-first-canvas") && args[0] === "webgl2") {
+					return {
+						getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 0x9246 }),
+						getParameter: () => "ANGLE (Google, SwiftShader Device)",
+					};
+				}
+				return original.apply(this, args);
+			},
+		});
+	});
+	const urls: string[] = [];
+	page.on("request", request => urls.push(request.url()));
+	await page.goto("/en/room/#intro", { waitUntil: "commit" });
+	await expect(page.locator(".scene-manga img")).toBeVisible({ timeout: 12_000 });
+	await expect(page.locator("#intro")).toBeHidden();
+	await expect(page.locator("quine-room")).toHaveAttribute("data-render", "still");
+	expect(urls.filter(url => /room-scene\.|\.glb$/.test(url))).toEqual([]);
+	const scene = page.waitForRequest(/\/room-scene\./);
+	await page.locator("[data-room-quality]").click();
+	await scene;
+});
+
 for (const prefix of ["", "/en"]) {
 	test(`early skip paints the reading list with stylesheet requests blocked at ${prefix}/`, async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
