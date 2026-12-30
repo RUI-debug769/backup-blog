@@ -4,7 +4,7 @@ title: "Lauren Tan 的 pstack 里，有个只写了一句话的 Skill"
 description: "从 Lauren Tan 的几次访谈聊到 pstack。让 AI 复述一遍需求，然后拿 36 组输入试试，看看一句听起来完全正确的话能放过什么样的 Bug。"
 category: "笔记/AI"
 tags: ["AI", "Agent", "pstack", "软件测试"]
-image: "https://gcore.jsdelivr.net/gh/RUI-debug769/image-host@main/images/post-covers/math-notes.webp"
+image: "https://gcore.jsdelivr.net/gh/RUI-debug769/image-host@ec271b31eb5d083de21f47d116d0ba4ffa5ee1f7/images/post-covers/neuro-evil-through-screen-owo-uou.jpg"
 epigraph: {"author": "Lauren Tan", "work": "pstack README", "url": "https://github.com/cursor/plugins/blob/main/pstack/README.md#pstack", "original": "if you want to go fast, go deep first.", "translation": "想做得快，先把问题钻透。"}
 ---
 
