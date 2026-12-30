@@ -1,10 +1,11 @@
 ---
 published: 2026-12-30
-title: "土豆姐的 pstack 里，有个只写了一句话的 Skill"
+title: "Lauren Tan 的 pstack 里，有个只写了一句话的 Skill"
 description: "从 Lauren Tan 的几次访谈聊到 pstack。让 AI 复述一遍需求，然后拿 36 组输入试试，看看一句听起来完全正确的话能放过什么样的 Bug。"
 category: "笔记/AI"
 tags: ["AI", "Agent", "pstack", "软件测试"]
-epigraph: {"author": "Murdo", "original": "How long should the second entry live if the first has one second left?", "translation": "第一项还剩一秒，第二项该活多久？"}
+image: "https://gcore.jsdelivr.net/gh/RUI-debug769/image-host@main/images/post-covers/math-notes.webp"
+epigraph: {"author": "Lauren Tan", "work": "pstack README", "url": "https://github.com/cursor/plugins/blob/main/pstack/README.md#pstack", "original": "if you want to go fast, go deep first.", "translation": "想做得快，先把问题钻透。"}
 ---
 
 假设我跟 AI 说，帮我修一下缓存，时钟往回拨以后，后写进去的东西不能比先写进去的更早过期。
